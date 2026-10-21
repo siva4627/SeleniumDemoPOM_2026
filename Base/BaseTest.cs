@@ -3,7 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Allure.Net.Commons;
+using Allure.NUnit;
+using Allure.NUnit.Attributes;
 using NUnit.Framework;
+using OpenQA.Selenium;
 using Selenium_POM_2026.Driver;
 using Selenium_POM_2026.Utilities;
 
@@ -21,7 +25,30 @@ namespace Selenium_POM_2026.Base
 
         [TearDown]
         public void TearDown()
-        { 
+        {
+            var status = TestContext.CurrentContext.Result.Outcome.Status;
+            Console.WriteLine(status);
+            if (status == NUnit.Framework.Interfaces.TestStatus.Failed)
+            {
+                var testName = TestContext.CurrentContext.Test.Name;
+                string folder = Path.GetFullPath(
+                    Path.Combine(TestContext.CurrentContext.TestDirectory,
+                    "..",
+                    "..",
+                    "..",
+                    "Screenshots"));
+                Directory.CreateDirectory(folder);
+                string path = Path.Combine(folder, $"{testName}_{Guid.NewGuid()}.png");
+                Screenshot ss = ScreenshotHelper.TakeScreenshot(DriverFactory.Driver, path);
+                TestContext.WriteLine(TestContext.CurrentContext.Result.Message);
+                
+                AllureApi.AddAttachment(
+                    "FailureScreenshot",
+                    "image/png",
+                    path);
+                TestContext.WriteLine(
+                    $"Test Failed : {testName}");
+            }
             DriverFactory.QuitDriver();
         }  
     }

@@ -5,7 +5,9 @@ using NUnit.Framework;
 using NUnit.Framework.Legacy;
 using OpenQA.Selenium;
 using Selenium_POM_2026.Base;
+using Selenium_POM_2026.Driver;
 using Selenium_POM_2026.Pages;
+using Selenium_POM_2026.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,23 +18,34 @@ namespace Selenium_POM_2026.Tests
 {
     [TestFixture]
     [AllureNUnit]
+    [Category("sanity")]
     internal class LoginTests : BaseTest
     {
-        private IWebDriver _driver;
-
         [Test]
         [AllureDescription("valid login function")]
         [AllureOwner("siva mohan")]
         [AllureSeverity(SeverityLevel.critical)]
-        
         public void VerifyLogin()
         {
-            LoginPage loginPage = new LoginPage(_driver);
+            LoginPage loginPage = new LoginPage(DriverFactory.Driver);
             AllureApi.Step("Enter valid user name and password and click submit button");
             loginPage.Login();
             AllureApi.Step("Successful Valid Assertions");
             ClassicAssert.AreEqual("OrangeHRM", loginPage.GetTitle());
+        }
 
+        [Test]
+        [Category("smoke")]
+        public void VerifyLoginUsingExcelReader()
+        {
+            LoginPage loginPage = new LoginPage(DriverFactory.Driver);
+            ExcelReader excel = new ExcelReader(@"TestData\LoginData.xlsx", "sheet1");
+            string name = excel.GetCellData(1, 0);
+            string pwd = excel.GetCellData(1, 1);
+            AllureApi.Step("Enter valid user name and password and click submit button");
+            loginPage.Login(name, pwd);
+            AllureApi.Step("Successful Valid Assertions");
+            ClassicAssert.AreEqual("OrangeHRM", loginPage.GetTitle());
         }
     }
 }

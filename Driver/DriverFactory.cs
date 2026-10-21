@@ -22,8 +22,6 @@ namespace Selenium_POM_2026.Driver
 
         public static IWebDriver InitializeDriver(string browser)
         {
-            //Driver = new ChromeDriver();
-            //Driver.Manage().Window.Maximize();
             Driver = browser.ToLower() switch
             {
                 "chrome" => new ChromeDriver(),
@@ -32,6 +30,7 @@ namespace Selenium_POM_2026.Driver
                 _ => throw new Exception(
                                 $"Browser {browser} is not supported"),
             };
+            Driver.Manage().Window.Maximize();
             return Driver;
         }
 
