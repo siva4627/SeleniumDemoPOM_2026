@@ -39,7 +39,7 @@ namespace Selenium_POM_2026.Tests
             //homepage.CollapseSidePanel();
             //homepage.ExpandSidePanel();
             homepage.NavigateTo(HomePage.Leftmenuitem.Admin);
-            homepage.DeleteUser();
+            homepage.AddNewUser();
            // homepage.NavigateTo("Buzz");
             
         }
