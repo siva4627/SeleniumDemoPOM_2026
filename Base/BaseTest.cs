@@ -20,10 +20,12 @@ namespace Selenium_POM_2026.Base
         {
             DriverFactory.InitializeDriver(ConfigReader.Browser);
             DriverFactory.Driver.Navigate().GoToUrl(ConfigReader.BaseUrl);
-            DriverFactory.Driver.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(45);
+            var locator = By.XPath("//button[@type='submit']");
+            WaitaHelper.ExplicitWait(DriverFactory.Driver, 45);
+            //WaitaHelper.WaitUntilElementVisible(DriverFactory.Driver,locator);
         }
 
-        [TearDown]
+        [TearDown]  
         public void TearDown()
         {
             var status = TestContext.CurrentContext.Result.Outcome.Status;

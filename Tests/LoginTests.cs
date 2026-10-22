@@ -28,10 +28,20 @@ namespace Selenium_POM_2026.Tests
         public void VerifyLogin()
         {
             LoginPage loginPage = new LoginPage(DriverFactory.Driver);
+            HomePage homepage = new HomePage(DriverFactory.Driver);
             AllureApi.Step("Enter valid user name and password and click submit button");
             loginPage.Login();
             AllureApi.Step("Successful Valid Assertions");
+            Assert.That(loginPage.GetTitle(), Is.EqualTo("OrangeHRM"));
             ClassicAssert.AreEqual("OrangeHRM", loginPage.GetTitle());
+            
+            //verify expand/collapse
+            //homepage.CollapseSidePanel();
+            //homepage.ExpandSidePanel();
+            homepage.NavigateTo(HomePage.Leftmenuitem.Admin);
+            homepage.DeleteUser();
+           // homepage.NavigateTo("Buzz");
+            
         }
 
         [Test]
