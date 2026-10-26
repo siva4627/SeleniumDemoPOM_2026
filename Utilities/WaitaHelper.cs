@@ -19,7 +19,7 @@ namespace Selenium_POM_2026.Utilities
  
         public static IWebElement WaitUntilElementVisible(IWebDriver driver, By locator)
         {
-            WebDriverWait wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
+            WebDriverWait wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
             return wait.Until(X =>
             {
               var element =  X.FindElement(locator);
