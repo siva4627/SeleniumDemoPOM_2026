@@ -1,0 +1,31 @@
+﻿using Allure.Net.Commons;
+using NUnit.Framework;
+using NUnit.Framework.Legacy;
+using Selenium_POM_2026.Base;
+using Selenium_POM_2026.Driver;
+using Selenium_POM_2026.Pages;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Selenium_POM_2026.Tests
+{
+    public class PimTest : BaseTest
+    {
+        [Test]
+        public void VerifyPagination()
+        {
+            LoginPage loginPage = new LoginPage(DriverFactory.Driver);
+            HomePage homepage = new HomePage(DriverFactory.Driver);
+            PimPage adminPage = new PimPage(DriverFactory.Driver);
+            AllureApi.Step("Enter valid user name and password and click submit button");
+            loginPage.Login();
+            AllureApi.Step("Successful Valid Assertions");
+            Assert.That(loginPage.GetTitle(), Is.EqualTo("OrangeHRM"));
+            ClassicAssert.AreEqual("OrangeHRM", loginPage.GetTitle());
+            homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
+        }
+    }
+}
