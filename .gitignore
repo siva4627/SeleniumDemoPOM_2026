@@ -2,5 +2,6 @@
 bin/
 obj/
 allure-results/
+allure-report/
 Reports/
 Screenshots/

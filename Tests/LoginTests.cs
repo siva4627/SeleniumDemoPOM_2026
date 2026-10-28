@@ -36,10 +36,10 @@ namespace Selenium_POM_2026.Tests
             Assert.That(loginPage.GetTitle(), Is.EqualTo("OrangeHRM"));
             ClassicAssert.AreEqual("OrangeHRM", loginPage.GetTitle());
             homepage.NavigateTo(HomePage.Leftmenuitem.Admin);
-            adminPage.CollapseSidePanel();
-            adminPage.ExpandSidePanel();
+            //adminPage.CollapseSidePanel();
+            //adminPage.ExpandSidePanel();
             var name = adminPage.AddNewUser();
-            adminPage.DeleteUser(name);   
+            adminPage.DeleteUser(name);
         }
 
         [Test]
