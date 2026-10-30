@@ -1,4 +1,5 @@
 ﻿using Allure.Net.Commons;
+using Allure.NUnit;
 using NUnit.Framework;
 using NUnit.Framework.Legacy;
 using Selenium_POM_2026.Base;
@@ -12,9 +13,13 @@ using System.Threading.Tasks;
 
 namespace Selenium_POM_2026.Tests
 {
-    public class PimTest : BaseTest
+    [TestFixture]
+    [AllureNUnit]
+    [Parallelizable(ParallelScope.All)]
+    public class PimTests : BaseTest
     {
         [Test]
+        //[Ignore("not needed now")]
         public void VerifyPagination()
         {
             LoginPage loginPage = new LoginPage(DriverFactory.Driver);
@@ -26,7 +31,7 @@ namespace Selenium_POM_2026.Tests
             Assert.That(loginPage.GetTitle(), Is.EqualTo("OrangeHRM"));
             ClassicAssert.AreEqual("OrangeHRM", loginPage.GetTitle());
             homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
-            pimPage.DeleteEmployee("0312");
+            pimPage.CopilotDelete("0249");
         }
     }
 }
