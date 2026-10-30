@@ -1,4 +1,5 @@
 ﻿using Allure.Net.Commons;
+using Allure.Net.Commons.Attributes;
 using Allure.NUnit;
 using NUnit.Framework;
 using NUnit.Framework.Legacy;
@@ -19,7 +20,16 @@ namespace Selenium_POM_2026.Tests
     public class PimTests : BaseTest
     {
         [Test]
-        //[Ignore("not needed now")]
+        [AllureSuite("PIM Modue")]
+        [AllureSubSuite("Pagination")]
+        [AllureOwner("siva")]
+        [AllureSeverityAttribute(SeverityLevel.normal)]
+        [AllureTag("smoke")]
+        [AllureFeature("Delete Employee")]
+        [AllureStory("Find the employee through list and delete it")]
+        [AllureDescription("Verify that user can navigate between pages using pagination controls.")]
+        [AllureLink("JIRA-125")]
+        [AllureIssue("BUG-201")]
         public void VerifyPagination()
         {
             LoginPage loginPage = new LoginPage(DriverFactory.Driver);
@@ -29,8 +39,9 @@ namespace Selenium_POM_2026.Tests
             loginPage.Login();
             AllureApi.Step("Successful Valid Assertions");
             Assert.That(loginPage.GetTitle(), Is.EqualTo("OrangeHRM"));
-            ClassicAssert.AreEqual("OrangeHRM", loginPage.GetTitle());
+            AllureApi.Step("Navigate to PIM");
             homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
+            AllureApi.Step("Verify Pagination");
             pimPage.CopilotDelete("0249");
         }
     }

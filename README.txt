@@ -104,5 +104,79 @@ Assert.Multiple(() =>
 		=> Ordered Collections
 int[] numbers = {1,2,3,4,5};
 Assert.That(numbers, Is.Ordered);
+
+Why do you use ThreadLocal in Selenium?
+
+A solid answer is:
+
+"When tests run in parallel, a static IWebDriver instance becomes shared across multiple threads, causing browsers to overwrite each other and resulting in flaky tests. 
+ThreadLocal provides each thread with its own WebDriver instance, ensuring test isolation and safe parallel execution. 
+We commonly initialise the driver in SetUp, access it through a DriverFactory property, and clean it up in TearDown."
 -------------------------------------------------------------------------------------------------------------------------------------
 
+---------------------------------------------Allure reports---------------------------------------------------------------------------
+Adding Nugetpackages: 
+Allure.Nunit
+Allure.net.commons
+
+Adding Allureconfig.json:
+{
+  "allure": {
+    "directory": "../../../allure-results"
+  }
+}
+
+Adding properties:
+Build action set to "content"
+Copy to output directory "copy if newer"
+
+Adding the allure attribute to fixture lelvel: 
+
+    [TestFixture]
+    [AllureNUnit]
+    [Parallelizable(ParallelScope.All)]
+    public class PimTests : BaseTest
+    {
+        [Test]
+        public void VerifyPagination()
+        {
+		}
+To generate and run the report: 
+allure generate allure-results --clean -o allure-report
+allure open allure-report
+
+
+
+Test Metadata Attributes   ================>
+[AllureSuite("PIM Module")]
+[AllureSubSuite("Employee List")]
+[AllureOwner("Siva")]
+[AllureSeverity(SeverityLevel.critical)]
+			SeverityLevel.blocker
+			SeverityLevel.critical
+			SeverityLevel.normal
+			SeverityLevel.minor
+			SeverityLevel.trivial
+[AllureTag("Smoke")]
+[AllureTag("Regression")]
+[AllureFeature("Employee Management")]
+[AllureStory("Search Employee")]
+[AllureDescription("Verify employee pagination functionality")]
+[AllureLink("JIRA-125",
+"https://company.atlassian.net/browse/JIRA-125")]
+[AllureTms("TC-101")] - Maps to Test Case Number.
+[AllureIssue("BUG-201")] - Maps test to known bug.
+AllureApi.Step("Launch Browser");
+
+AllureApi.AddAttachment(
+    "Failure Screenshot",
+    "image/png",
+    screenshotBytes
+);
+
+AllureApi.AddAttachment(
+    "Browser Log",
+    "text/plain",
+    Encoding.UTF8.GetBytes(logs)
+);
+---------------------------------------------------------------------------------------------------------------------------------------------------------
