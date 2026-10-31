@@ -36,7 +36,12 @@ namespace Selenium_POM_2026.Driver
 
         public static void QuitDriver()
         {
-            Driver.Quit();
+            if (Driver != null)
+            {
+                Driver.Quit();
+                Driver.Dispose();
+                Driver = null;
+            }
         }
     }
 }

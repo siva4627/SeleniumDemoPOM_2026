@@ -33,7 +33,7 @@ namespace Selenium_POM_2026.Pages
 
             IList<IWebElement> content = DriverFactory.Driver.FindElements(By.XPath("//div[@class='oxd-table-card']"));
             Console.WriteLine(content.Count);
-            for (int i = 0; i <= content.Count; i++)
+            for (int i = 0; i < content.Count; i++)
             {
                 //. is very important and ./(Immediate child) vs .//(Children, grandchildren, great-grandchildren, etc.)
                 var row = content[i].FindElement(By.XPath(".//div[@role='cell'][2]"));

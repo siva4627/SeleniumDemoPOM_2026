@@ -48,6 +48,12 @@ namespace Selenium_POM_2026.Base
                     "FailureScreenshot",
                     "image/png",
                     path);
+                var logs = DriverFactory.Driver.Manage().Logs;
+                //AllureApi.AddAttachment(
+                //    "Browser Log",
+                //    "text/plain",
+                //    File.ReadAllBytes(logs)
+                //);
                 TestContext.WriteLine(
                     $"Test Failed : {testName}");
             }
