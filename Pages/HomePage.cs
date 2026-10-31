@@ -46,6 +46,14 @@ namespace Selenium_POM_2026.Pages
             WaitaHelper.WaitUntilElementVisible(DriverFactory.Driver, loctor);
         }
         
+        public void LogOut()
+        {
+            DriverFactory.Driver.FindElement(By.XPath("//li[@class='oxd-userdropdown']")).Click();
+            WebDriverWait wait = new WebDriverWait(DriverFactory.Driver, TimeSpan.FromSeconds(10));
+            wait.Until(d => d.FindElements(By.XPath("//ul[@role='menu'] //li")).Count() > 0);
+            DriverFactory.Driver.FindElement(By.XPath("//*[text()='Logout']")).Click();
+            wait.Until(d => d.FindElement(By.CssSelector("[type='submit']")));
+        }
         public void NavigateTo(string leftMenu)
         {
             switch (leftMenu)

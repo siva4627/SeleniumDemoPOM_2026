@@ -15,6 +15,21 @@ namespace Selenium_POM_2026.Base
 {
     public class BaseTest
     {
+        //[OneTimeSetUp]
+        //public void ClearAllureResults()
+        //{
+        //    string path = Path.Combine(
+        //        Directory.GetCurrentDirectory(),
+        //        "allure-results");
+
+        //    if (Directory.Exists(path))
+        //    {
+        //        Directory.Delete(path, true);
+        //    }
+
+        //    Directory.CreateDirectory(path);
+        //}
+
         [SetUp]
         public void Setup()
         {
