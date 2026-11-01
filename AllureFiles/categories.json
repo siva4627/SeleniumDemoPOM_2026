@@ -1,0 +1,12 @@
+[
+  {
+    "name": "Locator Failures",
+    "matchedStatuses": [ "failed" ],
+    "messageRegex": ".*NoSuchElementException.*"
+  },
+  {
+    "name": "Timeout Failures",
+    "matchedStatuses": [ "failed" ],
+    "messageRegex": ".*WebDriverTimeoutException.*"
+  }
+]

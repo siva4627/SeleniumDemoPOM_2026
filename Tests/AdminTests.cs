@@ -11,7 +11,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-[assembly: LevelOfParallelism(3)]
+[assembly: LevelOfParallelism(4)]
 namespace Selenium_POM_2026.Tests
 {
     [TestFixture]

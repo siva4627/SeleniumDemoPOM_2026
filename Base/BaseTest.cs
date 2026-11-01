@@ -20,14 +20,38 @@ namespace Selenium_POM_2026.Base
         //{
         //    string path = Path.Combine(
         //        Directory.GetCurrentDirectory(),
-        //        "allure-results");
+        //        "../../../allure-results");
 
-        //    if (Directory.Exists(path))
+        //    Console.WriteLine($"Path = {path}");
+        //    Console.WriteLine($"Exists = {Directory.Exists(path)}");
+        //    if (!Directory.Exists(path))
         //    {
-        //        Directory.Delete(path, true);
+        //        Directory.CreateDirectory(path);
+        //        return;
         //    }
 
-        //    Directory.CreateDirectory(path);
+        //    foreach (var file in Directory.GetFiles(path))
+        //    {
+        //        File.Delete(file);
+        //    }
+
+        //    File.Copy(
+        //        @"AllureFiles\categories.json",
+        //        Path.Combine(path, "categories.json"),
+        //        true);
+
+        //    File.Copy(
+        //        @"AllureFiles\environment.properties",
+        //        Path.Combine(path, "environment.properties"),
+        //        true);
+
+        //    //string envFile = Path.Combine(path, "environment.properties");
+        //    //File.WriteAllText(envFile,
+        //    //    @"Environment=QA
+        //    //    Browser=Chrome
+        //    //    BrowserVersion=141
+        //    //    ApplicationVersion=5.2.1
+        //    //    ExecutedBy=Siva");
         //}
 
         [SetUp]

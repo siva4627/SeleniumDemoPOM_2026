@@ -30,7 +30,7 @@ namespace Selenium_POM_2026.Tests
         [Description("Verify valid login")]
         [Author("Siva")]
         [Category("Smoke")]
-        [Order(1)]     //Controls execution order and depricated 
+        //[Order(1)]     //Controls execution order and depricated 
         //[Ignore("Reason")] //Skips test execution.
         public void VerifyLogin()
         {
@@ -107,5 +107,18 @@ namespace Selenium_POM_2026.Tests
             return loginPage.GetTitle();
         }
 
+        //[TestCaseSource(typeof(DataProvider), nameof(DataProvider.LoginData))]      //object creation
+        //[TestCaseSource(typeof(DataProvider), nameof(DataProvider.GetLoginData))]   // creation of method which yeild return
+        [TestCaseSource(typeof(DataProvider), nameof(DataProvider.TestLoginData))]  // using testcase attribute as a type 
+        public void VerifyLoginUsingTestSource(string name, string pwd)
+        {
+            LoginPage loginPage = new LoginPage(DriverFactory.Driver);
+            HomePage homePage = new HomePage(DriverFactory.Driver);
+            AllureApi.Step("Enter valid user name and password and click submit button");
+            loginPage.Login(name, pwd);
+            AllureApi.Step("Successful Valid Assertions");
+            Assert.That(loginPage.GetTitle(), Is.EqualTo("OrangeHRM"));
+            homePage.LogOut();
+        }
     }
 }
