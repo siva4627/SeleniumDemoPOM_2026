@@ -25,10 +25,10 @@ namespace Selenium_POM_2026.Utilities
                 .Build();
         }
 
-        public static string Browser => configuration["Browser"];
-        public static string BaseUrl => configuration["BaseUrl"];
+        public static string? Browser => configuration["Browser"];
+        public static string? BaseUrl => configuration["BaseUrl"];
 
-        public static string GetValue(string key)
+        public static string? GetValue(string key)
         {
             return configurationRoot[key];
         }

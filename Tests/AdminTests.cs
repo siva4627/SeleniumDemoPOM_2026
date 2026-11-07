@@ -5,6 +5,7 @@ using NUnit.Framework.Legacy;
 using Selenium_POM_2026.Base;
 using Selenium_POM_2026.Driver;
 using Selenium_POM_2026.Pages;
+using Selenium_POM_2026.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -28,7 +29,7 @@ namespace Selenium_POM_2026.Tests
             AllureApi.Step("Enter valid user name and password and click submit button");
             loginPage.Login();
             AllureApi.Step("Successful Valid Assertions");
-            Assert.That(loginPage.GetTitle(), Is.EqualTo("OrangeHRM"));
+            Assert.That(TestHelper.GetTitle(DriverFactory.Driver), Is.EqualTo("OrangeHRM"));
             ClassicAssert.AreEqual("OrangeHRM", loginPage.GetTitle());
             homepage.NavigateTo(HomePage.Leftmenuitem.Admin);
             adminPage.AddNewUser();

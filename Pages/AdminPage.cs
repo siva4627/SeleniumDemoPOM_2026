@@ -4,6 +4,7 @@ using OpenQA.Selenium.Interactions;
 using OpenQA.Selenium.Support.UI;
 using Selenium_POM_2026.Base;
 using Selenium_POM_2026.Driver;
+using Selenium_POM_2026.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -32,6 +33,7 @@ namespace Selenium_POM_2026.Pages
         private readonly By ConfirmPassword = By.XPath("//label[(text()='Confirm Password')] //ancestor::div[contains(@class, 'oxd-grid-item--gutters')] //descendant::input");
         private readonly By CancelButton = By.XPath("//div[@class='oxd-form-actions'] //button[@type='button']");
         private readonly By SaveButton = By.XPath("//div[@class='oxd-form-actions'] //button[@type='submit']");
+        private readonly By FormSpinner = By.XPath("//div[@class='oxd-form-loader'] //div[@class='oxd-loading-spinner']");
         //Locators for delete user 
         private readonly By UserTable = By.XPath("//div[@class='oxd-table-body'] //div[@class='oxd-table-card']");
         private readonly By TrashCan = By.XPath(".//descendant::i[@class='oxd-icon bi-trash']");
@@ -39,6 +41,9 @@ namespace Selenium_POM_2026.Pages
         private readonly By DeleteMessage = By.XPath("//div[@class='oxd-dialog-container-default--inner'] //div[@class='orangehrm-text-center-align']");
         private readonly By DeleteCancel = By.XPath("//div[@class='orangehrm-modal-footer'] //button[(text() = ' No, Cancel ')]");
         private readonly By DeleteConfirm = By.XPath("//div[@class='orangehrm-modal-footer'] //button[(text() = ' Yes, Delete ')]");
+        //Locators for toast message
+        private readonly By ToastMessage = By.XPath("//div[@class='oxd-toast-start'] //p[contains(@class, 'oxd-text--toast-message')]");
+        private readonly By ToastHeader = By.XPath("//div[@class='oxd-toast-start'] //p[contains(@class, 'oxd-text--toast-title')]");
 
         public IWebElement NavigateToAdminTabs()
         {
@@ -69,6 +74,9 @@ namespace Selenium_POM_2026.Pages
                 .SendKeys(Keys.Enter)
                 .Perform();
             DriverFactory.Driver.FindElement(SaveButton).Click();
+            Console.WriteLine(TestHelper.GetToast(DriverFactory.Driver, ToastMessage));
+            Console.WriteLine(TestHelper.GetToast(DriverFactory.Driver, ToastHeader));
+            WaitHelper.WaitFormSpinnerToDisappear(DriverFactory.Driver, FormSpinner);
             return name;
         }
         public void DeleteUser(string name)
