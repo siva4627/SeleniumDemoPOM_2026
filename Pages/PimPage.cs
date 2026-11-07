@@ -16,19 +16,28 @@ namespace Selenium_POM_2026
             : base(driver)
         {
         }
+        //Locators for the PIM page
+        private By MenuItem(string menu) => By.XPath($"//nav[@class='oxd-topbar-body-nav'] //*[contains(text(), '{menu}')]");
+        //Delete Employee locators
+        private readonly By UserTable = By.XPath("//div[@class='oxd-table-body'] //div[@class='oxd-table-card']");
+        private readonly By TrashCan = By.XPath(".//descendant::i[@class='oxd-icon bi-trash']");
+        private readonly By DeleteHeader = By.XPath("//div[@class='oxd-dialog-container-default--inner'] //div[@class='orangehrm-modal-header']");
+        private readonly By DeleteMessage = By.XPath("//div[@class='oxd-dialog-container-default--inner'] //div[@class='orangehrm-text-center-align']");
+        private readonly By DeleteCancel = By.XPath("//div[@class='orangehrm-modal-footer'] //button[(text() = ' No, Cancel ')]");
+        private readonly By DeleteConfirm = By.XPath("//div[@class='orangehrm-modal-footer'] //button[(text() = ' Yes, Delete ')]");
+        private readonly By NextButton = By.XPath("//nav[@aria-label='Pagination Navigation']//i[@class='oxd-icon bi-chevron-right']");
 
         public IWebElement NavigateToPIMTabs()                                //This will navigate to EmployeeList tabs
         {
-            var element = DriverFactory.Driver.FindElement(By.XPath("//nav[@class='oxd-topbar-body-nav'] //*[contains(text(), 'Employee List')]"));
+            var element = DriverFactory.Driver.FindElement(MenuItem("Employee List"));
             element.Click();
             return element;
         }
 
         public void DeleteEmployee(string id)
         {
-            var element = NavigateToPIMTabs();
-            IList<IWebElement> content = DriverFactory.Driver.FindElements(By.XPath("//div[@class='oxd-table-card']"));
-            Console.WriteLine(content.Count);
+            NavigateToPIMTabs();
+            IList<IWebElement> content = DriverFactory.Driver.FindElements(UserTable);
             for (int i = 0; i < content.Count; i++)
             {
                 //. is very important and ./(Immediate child) vs .//(Children, grandchildren, great-grandchildren, etc.)
@@ -36,28 +45,18 @@ namespace Selenium_POM_2026
                 if (row.Text == id)
                 {
                     var delete = row.FindElement(By.XPath(".//ancestor::div[@class='oxd-table-card']"));
-                    delete.FindElement(By.XPath(".//descendant::i[@class='oxd-icon bi-trash']")).Click();
-                    var header = DriverFactory.Driver.FindElement(By.XPath("//div[@class='oxd-dialog-container-default--inner'] //div[@class='orangehrm-modal-header']"));
-                    var message = DriverFactory.Driver.FindElement(By.XPath("//div[@class='oxd-dialog-container-default--inner'] //div[@class='orangehrm-text-center-align']"));
-                    var cancel = DriverFactory.Driver.FindElement(By.XPath("//div[@class='orangehrm-modal-footer'] //button[(text() = ' No, Cancel ')]"));
-                    var del = DriverFactory.Driver.FindElement(By.XPath("//div[@class='orangehrm-modal-footer'] //button[(text() = ' Yes, Delete ')]"));
-                    Console.WriteLine(header.Text);
-                    Console.WriteLine(message.Text);
-                    Console.WriteLine(cancel.Text);
-                    Console.WriteLine(del.Text);
-                    del.Click();
+                    delete.FindElement(TrashCan).Click();
+                    DriverFactory.Driver.FindElement(DeleteConfirm).Click();
                     break;
                 }
-
             }
         }
         public void CopilotDelete(string id)
         {
-            var element = NavigateToPIMTabs();
-            By nextButton = By.XPath("//nav[@aria-label='Pagination Navigation']//i[@class='oxd-icon bi-chevron-right']");
+            NavigateToPIMTabs();
             while (true)
             {
-                IList<IWebElement> content = DriverFactory.Driver.FindElements(By.XPath("//div[@class='oxd-table-card']"));
+                IList<IWebElement> content = DriverFactory.Driver.FindElements(UserTable);
                 bool employeeFound = false;
 
                 for(int i = 0; i < content.Count; i++)
@@ -66,16 +65,8 @@ namespace Selenium_POM_2026
                     if (row.Text == id)
                     {
                         var delete = row.FindElement(By.XPath(".//ancestor::div[@class='oxd-table-card']"));
-                        delete.FindElement(By.XPath(".//descendant::i[@class='oxd-icon bi-trash']")).Click();
-                        var header = DriverFactory.Driver.FindElement(By.XPath("//div[@class='oxd-dialog-container-default--inner'] //div[@class='orangehrm-modal-header']"));
-                        var message = DriverFactory.Driver.FindElement(By.XPath("//div[@class='oxd-dialog-container-default--inner'] //div[@class='orangehrm-text-center-align']"));
-                        var cancel = DriverFactory.Driver.FindElement(By.XPath("//div[@class='orangehrm-modal-footer'] //button[(text() = ' No, Cancel ')]"));
-                        var del = DriverFactory.Driver.FindElement(By.XPath("//div[@class='orangehrm-modal-footer'] //button[(text() = ' Yes, Delete ')]"));
-                        Console.WriteLine(header.Text);
-                        Console.WriteLine(message.Text);
-                        Console.WriteLine(cancel.Text);
-                        Console.WriteLine(del.Text);
-                        del.Click();
+                        delete.FindElement(TrashCan).Click();
+                        DriverFactory.Driver.FindElement(DeleteConfirm).Click();
                         employeeFound = true;
                         break;
                     }
@@ -83,7 +74,7 @@ namespace Selenium_POM_2026
                 if (employeeFound)
                     break;
 
-                var nextPages = DriverFactory.Driver.FindElements(nextButton);
+                var nextPages = DriverFactory.Driver.FindElements(NextButton);
 
                 if (!nextPages.Any())
                 {

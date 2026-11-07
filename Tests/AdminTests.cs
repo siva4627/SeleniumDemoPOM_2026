@@ -20,7 +20,7 @@ namespace Selenium_POM_2026.Tests
     internal class AdminTests : BaseTest
     {
         [Test]
-        public void AddNewUser()
+        public void AddNewUserTest()
         {
             LoginPage loginPage = new LoginPage(DriverFactory.Driver);
             HomePage homepage = new HomePage(DriverFactory.Driver);
@@ -31,12 +31,12 @@ namespace Selenium_POM_2026.Tests
             Assert.That(loginPage.GetTitle(), Is.EqualTo("OrangeHRM"));
             ClassicAssert.AreEqual("OrangeHRM", loginPage.GetTitle());
             homepage.NavigateTo(HomePage.Leftmenuitem.Admin);
-            var name = adminPage.AddNewUser();
+            adminPage.AddNewUser();
         }
 
         [Test]
         //[Ignore("not needed now")]
-        public void DeleteUser()
+        public void DeleteUserTest()
         {
             LoginPage loginPage = new LoginPage(DriverFactory.Driver);
             HomePage homepage = new HomePage(DriverFactory.Driver);

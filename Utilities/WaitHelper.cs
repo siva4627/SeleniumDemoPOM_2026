@@ -9,9 +9,8 @@ using System.Threading.Tasks;
 
 namespace Selenium_POM_2026.Utilities
 {
-    public static class WaitaHelper
+    public static class WaitHelper
     {
-        // Wait for certain timeout - less preferred 
         public static void ExplicitWait(IWebDriver driver, int sec)
         {
             driver.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(sec);

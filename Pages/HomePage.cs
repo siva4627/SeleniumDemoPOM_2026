@@ -22,83 +22,50 @@ namespace Selenium_POM_2026.Pages
         {
 
         }
+        //Locators for the left menu items
+        private readonly By ToggleStatus = By.XPath("//button[contains(@class, ' oxd-main-menu-button')] //preceding-sibling::input");
+        private readonly By ExpandToggle = By.XPath("//*[@class='oxd-icon bi-chevron-right']");
+        private readonly By CollapseToggle = By.XPath("//*[@class='oxd-icon bi-chevron-left']");
+        private By LeftMenuItems(string menu) => By.XPath($"//a//span[text()='{menu}']");
+        private By MenuHeader(string menu) => By.XPath($"//div[@class='oxd-topbar-header']//h6[contains(., '{menu}')]");
+        private readonly By UserDropdown = By.XPath("//li[@class='oxd-userdropdown']");
+        private readonly By DropdownOptions = By.XPath("//ul[@role='menu'] //li");
+        private readonly By LogoutButton = By.XPath("//*[text()='Logout']");
+        private readonly By LoginButton = By.CssSelector("[type='submit']");
+        
         public void ExpandSidePanel()
         {
-            var status = DriverFactory.Driver.FindElement(By.XPath("//button[contains(@class, ' oxd-main-menu-button')] //preceding-sibling::input")).GetAttribute("class");
+            var status = DriverFactory.Driver.FindElement(ToggleStatus).GetAttribute("class");
             if(status != "oxd-input oxd-input--active")
             {
-                DriverFactory.Driver.FindElement(By.XPath("//*[@class='oxd-icon bi-chevron-right']")).Click();
+                DriverFactory.Driver.FindElement(ExpandToggle).Click();
             }
         }
         public void CollapseSidePanel()
         {
-            var status = DriverFactory.Driver.FindElement(By.XPath("//button[contains(@class, ' oxd-main-menu-button')] //preceding-sibling::input")).GetAttribute("class");
+            var status = DriverFactory.Driver.FindElement(ToggleStatus).GetAttribute("class");
             if (status == "oxd-input oxd-input--active")
             {
-                DriverFactory.Driver.FindElement(By.XPath("//*[@class='oxd-icon bi-chevron-left']")).Click();
+                DriverFactory.Driver.FindElement(CollapseToggle).Click();
             }
         }
 
         public void NavigateTo(Leftmenuitem menu)
         {
-            DriverFactory.Driver.FindElement(By.XPath($"//a//span[text()='{menu}']")).Click();
-            var loctor = By.XPath($"//div[@class='oxd-topbar-header']//h6[contains(., '{menu}')]");
-            WaitaHelper.WaitUntilElementVisible(DriverFactory.Driver, loctor);
+            DriverFactory.Driver.FindElement(LeftMenuItems(menu.ToString())).Click();
+            var loctor = MenuHeader(menu.ToString());
+            WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, loctor);
         }
         
         public void LogOut()
         {
-            DriverFactory.Driver.FindElement(By.XPath("//li[@class='oxd-userdropdown']")).Click();
+            DriverFactory.Driver.FindElement(UserDropdown).Click();
             WebDriverWait wait = new WebDriverWait(DriverFactory.Driver, TimeSpan.FromSeconds(10));
-            wait.Until(d => d.FindElements(By.XPath("//ul[@role='menu'] //li")).Count() > 0);
-            DriverFactory.Driver.FindElement(By.XPath("//*[text()='Logout']")).Click();
-            wait.Until(d => d.FindElement(By.CssSelector("[type='submit']")));
+            wait.Until(d => d.FindElements(DropdownOptions).Count() > 0);
+            DriverFactory.Driver.FindElement(LogoutButton).Click();
+            wait.Until(d => d.FindElement(LoginButton));
         }
-        public void NavigateTo(string leftMenu)
-        {
-            switch (leftMenu)
-            {
-                case "Admin":
-                    DriverFactory.Driver.FindElement(By.XPath("//a//span[text()='Claim']")).Click();
-                    break;
-                case "PIM":
-                    DriverFactory.Driver.FindElement(By.XPath("//a//span[text()='PIM']")).Click();
-                    break;
-                case "Leave":
-                    DriverFactory.Driver.FindElement(By.XPath("//a//span[text()='Leave']")).Click();
-                    break;
-                case "Time":
-                    DriverFactory.Driver.FindElement(By.XPath("//a//span[text()='Time']")).Click();
-                    break;
-                case "Recruitment":
-                    DriverFactory.Driver.FindElement(By.XPath("//a//span[text()='Recruitment']")).Click();
-                    break;
-                case "My Info":
-                    DriverFactory.Driver.FindElement(By.XPath("//a//span[text()='My Info']")).Click();
-                    break;
-                case "Performance":
-                    DriverFactory.Driver.FindElement(By.XPath("//a//span[text()='Performance']")).Click();
-                    break;
-                case "Dashboard":
-                    DriverFactory.Driver.FindElement(By.XPath("//a//span[text()='Dashboard']")).Click();
-                    break;
-                case "Directory":
-                    DriverFactory.Driver.FindElement(By.XPath("//a//span[text()='Directory']")).Click();
-                    break;
-                case "Maintenance":
-                    DriverFactory.Driver.FindElement(By.XPath("//a//span[text()='Maintenance']")).Click();
-                    break;
-                case "Claim":
-                    DriverFactory.Driver.FindElement(By.XPath("//a//span[text()='Claim']")).Click();
-                    break;
-                case "Buzz":
-                    DriverFactory.Driver.FindElement(By.XPath("//a//span[text()='Buzz']")).Click();
-                    break;
-                default:
-                    throw new Exception("Invalid menu item");
-            }
-        }
-
+        
         public enum Leftmenuitem
         {
             Admin,

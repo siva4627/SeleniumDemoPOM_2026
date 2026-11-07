@@ -60,7 +60,7 @@ namespace Selenium_POM_2026.Base
             DriverFactory.InitializeDriver(ConfigReader.Browser);
             DriverFactory.Driver.Navigate().GoToUrl(ConfigReader.BaseUrl);
             var locator = By.XPath("//button[@type='submit']");
-            WaitaHelper.ExplicitWait(DriverFactory.Driver, 45);
+            WaitHelper.ExplicitWait(DriverFactory.Driver, 45);
             //WaitaHelper.WaitUntilElementVisible(DriverFactory.Driver,locator);
         }
 

@@ -17,19 +17,23 @@ namespace Selenium_POM_2026.Pages
         {
 
         }
+        //Locators for the login page
+        private readonly By Username = By.CssSelector("[name='username']");
+        private readonly By Password = By.CssSelector("[name='password']");
+        private readonly By LoginButton = By.CssSelector("[type='submit']");
 
         public void Login()
         {
-            DriverFactory.Driver.FindElement(By.CssSelector("[name='username']")).SendKeys("Admin");
-            DriverFactory.Driver.FindElement(By.CssSelector("[name='password']")).SendKeys("admin123");
-            DriverFactory.Driver.FindElement(By.CssSelector("[type='submit']")).Click();
+            DriverFactory.Driver.FindElement(Username).SendKeys("Admin");
+            DriverFactory.Driver.FindElement(Password).SendKeys("admin123");
+            DriverFactory.Driver.FindElement(LoginButton).Click();
         }
 
         public void Login(string usernaem, string pwd)
         {
-            DriverFactory.Driver.FindElement(By.CssSelector("[name='username']")).SendKeys(usernaem);
-            DriverFactory.Driver.FindElement(By.CssSelector("[name='password']")).SendKeys(pwd);
-            DriverFactory.Driver.FindElement(By.CssSelector("[type='submit']")).Click();
+            DriverFactory.Driver.FindElement(Username).SendKeys(usernaem);
+            DriverFactory.Driver.FindElement(Password).SendKeys(pwd);
+            DriverFactory.Driver.FindElement(LoginButton).Click();
         }
         public string GetTitle()
         {
