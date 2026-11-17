@@ -6,10 +6,7 @@ using NUnit.Framework.Legacy;
 using Selenium_POM_2026.Base;
 using Selenium_POM_2026.Driver;
 using Selenium_POM_2026.Pages;
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace Selenium_POM_2026.Tests
