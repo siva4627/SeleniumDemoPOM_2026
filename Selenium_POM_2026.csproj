@@ -11,9 +11,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Remove="allure-results\allure-results\categories.json" />
-    <None Remove="allure-results\allure-results\environment.properties" />
-    <None Remove="allure-results\environment.properties" />
     <None Remove="allureConfig.json" />
     <None Remove="Config\appsettings.json" />
     <None Remove="TestData\LoginData.json" />
