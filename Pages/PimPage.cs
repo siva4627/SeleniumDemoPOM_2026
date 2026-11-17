@@ -2,6 +2,7 @@
 using OpenQA.Selenium.Firefox;
 using Selenium_POM_2026.Base;
 using Selenium_POM_2026.Driver;
+using Selenium_POM_2026.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -65,6 +66,7 @@ namespace Selenium_POM_2026
                     if (row.Text == id)
                     {
                         var delete = row.FindElement(By.XPath(".//ancestor::div[@class='oxd-table-card']"));
+                        WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, TrashCan);
                         delete.FindElement(TrashCan).Click();
                         DriverFactory.Driver.FindElement(DeleteConfirm).Click();
                         employeeFound = true;

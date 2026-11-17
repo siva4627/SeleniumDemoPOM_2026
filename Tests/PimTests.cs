@@ -42,7 +42,7 @@ namespace Selenium_POM_2026.Tests
             AllureApi.Step("Navigate to PIM");
             homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
             AllureApi.Step("Verify Pagination");
-            pimPage.CopilotDelete("0249");
+            pimPage.CopilotDelete("0367");
         }
     }
 }
