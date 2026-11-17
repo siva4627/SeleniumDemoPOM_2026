@@ -10,7 +10,7 @@ namespace Selenium_POM_2026.Base
     [SetUpFixture]
     public class GlobalSetup
     {
-        [OneTimeSetUp]
+        //[OneTimeSetUp]
         public void ClearAllureResults()
         {
             string path = Path.Combine(
