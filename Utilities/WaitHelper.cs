@@ -34,7 +34,7 @@ namespace Selenium_POM_2026.Utilities
                     }
                     catch (StaleElementReferenceException)
                     {
-                        return true; // Element is stale, so it's considered "disappeared"
+                        return true; 
                     }
                 });
             }
