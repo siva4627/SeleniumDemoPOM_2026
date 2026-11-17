@@ -7,13 +7,16 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Reports\**" />
+    <EmbeddedResource Remove="Reports\**" />
+    <None Remove="Reports\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Content Remove="C:\Users\siva.mohan\.nuget\packages\allure.net.commons\2.15.0\contentFiles\any\netstandard2.0\allureConfig.Template.json" />
   </ItemGroup>
 
   <ItemGroup>
-    <None Remove="allure-results\allure-results\categories.json" />
-    <None Remove="allure-results\allure-results\environment.properties" />
-    <None Remove="allure-results\environment.properties" />
     <None Remove="allureConfig.json" />
     <None Remove="Config\appsettings.json" />
     <None Remove="TestData\LoginData.json" />
@@ -22,9 +25,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="allure-results\environment.properties">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
     <Content Include="allureConfig.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
@@ -71,7 +71,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <Folder Include="Reports\" />
+	  <Folder Include="Screenshots\" />
 	</ItemGroup>
 
 </Project>
