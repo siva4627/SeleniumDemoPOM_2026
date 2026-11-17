@@ -15,8 +15,6 @@
     <None Remove="allure-results\allure-results\environment.properties" />
     <None Remove="allure-results\environment.properties" />
     <None Remove="allureConfig.json" />
-    <None Remove="AllureFiles\categories.json" />
-    <None Remove="AllureFiles\environment.properties" />
     <None Remove="Config\appsettings.json" />
     <None Remove="TestData\LoginData.json" />
     <None Remove="TestData\LoginDataList.json" />
@@ -28,12 +26,6 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Include="allureConfig.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
-    <Content Include="AllureFiles\categories.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
-    <Content Include="AllureFiles\environment.properties">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Include="Config\appsettings.json">
