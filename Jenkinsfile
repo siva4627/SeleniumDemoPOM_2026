@@ -37,7 +37,6 @@ pipeline {
                 results: [[path: 'allure-results']]
             )
         }
-        always {
         mail(
             to: 'sivatesting4627@gmail.com',
             subject: "${currentBuild.currentResult}: ${env.JOB_NAME} ${env.BUILD_NUMBER}",
@@ -64,7 +63,6 @@ Regards,
 Jenkins CI/CD Pipeline
 ===================================
 """
-        )
-        }    
+        )   
     }
 }
