@@ -7,8 +7,8 @@ pipeline {
             steps {
                 cleanWs() // Deletes stale files in the workspace
                 git branch: 'main',
-                credentialsId: 'github-pat01',
-                url: 'https://github.com/siva4627/SeleniumDemoPOM_2026.git'
+                    credentialsId: 'github-pat01',
+                    url: 'https://github.com/siva4627/SeleniumDemoPOM_2026.git'
             }
         }
 
@@ -32,39 +32,6 @@ pipeline {
         }
     }
     post {
-
-    success {
-        emailext(
-            subject: "SUCCESS: ${env.JOB_NAME} - Build #${env.BUILD_NUMBER}",
-            body: """
-                Build completed successfully.
-
-                Job: ${env.JOB_NAME}
-                Build: ${env.BUILD_NUMBER}
-
-                Build URL:
-                ${env.BUILD_URL}
-            """,
-            to: "sivatesting4627@gmail.com"
-        )
-    }
-
-    failure {
-        emailext(
-            subject: "FAILED: ${env.JOB_NAME} - Build #${env.BUILD_NUMBER}",
-            body: """
-                Build failed.
-
-                Job: ${env.JOB_NAME}
-                Build: ${env.BUILD_NUMBER}
-
-                Build URL:
-                ${env.BUILD_URL}
-            """,
-            to: "sivatesting4627@gmail.com"
-        )
-    }
-     post {
         always {
             allure(
                 results: [[path: 'allure-results']]
