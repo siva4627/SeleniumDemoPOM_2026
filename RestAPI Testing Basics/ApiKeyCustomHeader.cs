@@ -1,4 +1,5 @@
-﻿using NUnit.Framework;
+﻿using Allure.NUnit;
+using NUnit.Framework;
 using RestSharp;
 using RestSharp.Authenticators;
 using System;
@@ -12,6 +13,7 @@ using System.Threading.Tasks;
 
 namespace Selenium_POM_2026.RestAPI_Testing_Basics
 {
+    [AllureNUnit]
     public class ApiKeyCustomHeader
     {
         private string URL = "https://postman-echo.com";

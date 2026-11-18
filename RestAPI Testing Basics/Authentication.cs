@@ -1,4 +1,5 @@
-﻿using NUnit.Framework;
+﻿using Allure.NUnit;
+using NUnit.Framework;
 using OpenQA.Selenium.BiDi.Network;
 using RestSharp;
 using RestSharp.Authenticators;
@@ -9,6 +10,7 @@ using System.Text.Json.Serialization;
 
 namespace Selenium_POM_2026.RestAPI_Testing_Basics
 {
+    [AllureNUnit]
     public class Authentication
     {
         private RestClient client;

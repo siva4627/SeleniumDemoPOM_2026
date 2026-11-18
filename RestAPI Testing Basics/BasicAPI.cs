@@ -2,10 +2,11 @@
 using System.Text.Json;
 using NUnit.Framework;
 using RestSharp;
-
+using Allure.NUnit;
 
 namespace Selenium_POM_2026.RestAPI_Testing_Basics
 {
+    [AllureNUnit]
     public class BasicAPI
     {
         private RestClient client;
