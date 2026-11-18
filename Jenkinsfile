@@ -32,41 +32,39 @@ pipeline {
         }
     }
     post {
-        success {
-        mail(
-            subject: "SUCCESS: ${env.JOB_NAME} - Build #${env.BUILD_NUMBER}",
-            body: """
-            Build completed successfully.
-
-            Job: ${env.JOB_NAME}
-            Build: ${env.BUILD_NUMBER}
-
-            Build URL:
-            ${env.BUILD_URL}
-            """,
-            to: "sivatesting4627@gmail.com"            
-        )
-    }
-    failure {
-        mail(
-            subject: "FAILED: ${env.JOB_NAME} - Build #${env.BUILD_NUMBER}",
-            body: """
-            Build failed.
-
-            Job: ${env.JOB_NAME}
-            Build: ${env.BUILD_NUMBER}
-
-            Build URL:
-            ${env.BUILD_URL}
-            """,
-            to: "sivatesting4627@gmail.com"            
-        )
-    }
-
         always {
             allure(
                 results: [[path: 'allure-results']]
             )
         }
+        always {
+        mail(
+            to: 'sivatesting4627@gmail.com',
+            subject: "${currentBuild.currentResult}: ${env.JOB_NAME} ${env.BUILD_NUMBER}",
+            body: """
+===================================
+JENKINS BUILD NOTIFICATION
+===================================
+
+Build Status  : ${currentBuild.currentResult}
+Job Name      : ${env.JOB_NAME}
+Build Number  : ${env.BUILD_NUMBER}
+
+Build URL:
+${env.BUILD_URL}
+
+Allure Report:
+${env.BUILD_URL}allure
+
+Triggered By:
+${currentBuild.getBuildCauses()[0].shortDescription}
+
+===================================
+Regards,
+Jenkins CI/CD Pipeline
+===================================
+"""
+        )
+        }    
     }
 }
