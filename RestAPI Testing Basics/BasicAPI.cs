@@ -12,7 +12,7 @@ namespace Selenium_POM_2026.RestAPI_Testing_Basics
         private const string BaseUrl = "https://jsonplaceholder.typicode.com";
 
         [SetUp]
-        public void Setuo()
+        public void Setup()
         {
             //Initialize 
             //A RestSharp client can be instantiated by one of its constructors. Two most commonly used constructors are:
