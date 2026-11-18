@@ -33,7 +33,7 @@ pipeline {
     }
     post {
         success {
-        emailext(
+        mail(
             subject: "SUCCESS: ${env.JOB_NAME} - Build #${env.BUILD_NUMBER}",
             body: """
             Build completed successfully.
@@ -48,7 +48,7 @@ pipeline {
         )
     }
     failure {
-        emailext(
+        mail(
             subject: "FAILED: ${env.JOB_NAME} - Build #${env.BUILD_NUMBER}",
             body: """
             Build failed.
