@@ -44,7 +44,8 @@ pipeline {
             Build URL:
             ${env.BUILD_URL}
             """,
-            to: "sivatesting4627@gmail.com"
+            to: "sivatesting4627@gmail.com",
+            from: "sivatesting4627@gmail.com"
         )
     }
     failure {
@@ -59,7 +60,8 @@ pipeline {
             Build URL:
             ${env.BUILD_URL}
             """,
-            to: "sivatesting4627@gmail.com"
+            to: "sivatesting4627@gmail.com",
+            from: "sivatesting4627@gmail.com"
         )
     }
 
