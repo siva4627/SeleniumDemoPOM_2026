@@ -32,6 +32,37 @@ pipeline {
         }
     }
     post {
+        success {
+        emailext(
+            subject: "SUCCESS: ${env.JOB_NAME} - Build #${env.BUILD_NUMBER}",
+            body: """
+            Build completed successfully.
+
+            Job: ${env.JOB_NAME}
+            Build: ${env.BUILD_NUMBER}
+
+            Build URL:
+            ${env.BUILD_URL}
+            """,
+            to: "sivatesting4627@gmail.com"
+        )
+    }
+    failure {
+        emailext(
+            subject: "FAILED: ${env.JOB_NAME} - Build #${env.BUILD_NUMBER}",
+            body: """
+            Build failed.
+
+            Job: ${env.JOB_NAME}
+            Build: ${env.BUILD_NUMBER}
+
+            Build URL:
+            ${env.BUILD_URL}
+            """,
+            to: "sivatesting4627@gmail.com"
+        )
+    }
+
         always {
             allure(
                 results: [[path: 'allure-results']]
