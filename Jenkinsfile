@@ -2,7 +2,6 @@ pipeline {
     agent any
 
     stages {
-
         stage('Checkout') {
             steps {
                 cleanWs() // Deletes stale files in the workspace
@@ -31,16 +30,15 @@ pipeline {
             }
         }
     }
+
     post {
         always {
-            allure(
-                results: [[path: 'allure-results']]
-            )
-        }
-        mail(
-            to: 'sivatesting4627@gmail.com',
-            subject: "${currentBuild.currentResult}: ${env.JOB_NAME} ${env.BUILD_NUMBER}",
-            body: """
+            allure(results: [[path: 'allure-results']])
+
+            mail(
+                to: 'sivatesting4627@gmail.com',
+                subject: "${currentBuild.currentResult}: ${env.JOB_NAME} ${env.BUILD_NUMBER}",
+                body: """
 ===================================
 JENKINS BUILD NOTIFICATION
 ===================================
@@ -63,6 +61,7 @@ Regards,
 Jenkins CI/CD Pipeline
 ===================================
 """
-        )   
+            )
+        }
     }
 }

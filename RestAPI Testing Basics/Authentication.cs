@@ -24,9 +24,11 @@ namespace Selenium_POM_2026.RestAPI_Testing_Basics
             //Client wide authentication
             var options = new RestClientOptions(baseURL)
             {
-                Authenticator = new HttpBasicAuthenticator("postman", "password")
+                Authenticator = new HttpBasicAuthenticator("postman", "password"),
+                
             };
-
+            //var token = "4d16b68107a856bb494afa7c3618.myXPUm3dokZN0sxDINGw171A2WNPfVvrIsAbJeZVKzU.32yFajm2yggIoPQQcaDvr_YGs1I1DRWie6p3ZqsYZg3ff_81HZDUc2D_lQ";
+            //request.AddHeader("token", token);
             client = new RestClient(options);
             request = new RestRequest("basic-auth", Method.Get);
             var response = await client.ExecuteAsync<AuthResponse>(request);
