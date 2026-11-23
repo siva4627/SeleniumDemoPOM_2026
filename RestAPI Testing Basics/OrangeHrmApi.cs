@@ -1,14 +1,8 @@
 ﻿using Allure.NUnit;
-using Newtonsoft.Json.Linq;
 using NUnit.Framework;
-using OpenQA.Selenium.Internal;
 using RestSharp;
-using System;
-using System.Linq;
 using System.Net;
-using System.Text.Json;
 using System.Text.RegularExpressions;
-using System.Threading.Tasks;
 
 namespace Selenium_POM_2026.RestAPI_Testing_Basics
 {
@@ -16,14 +10,13 @@ namespace Selenium_POM_2026.RestAPI_Testing_Basics
     [AllureNUnit]
     public class OrangeHrmApi
     {
-        private RestClient restClient;
+        public RestClient restClient;
         private RestRequest request;
         private CookieContainer cookieContainer;
         private RestResponse response;
         private readonly string BaseURL = "https://opensource-demo.orangehrmlive.com";
 
-        [SetUp]
-        public void SetUp()
+        public OrangeHrmApi()
         {
             cookieContainer = new CookieContainer();
             var options = new RestClientOptions(BaseURL)
@@ -32,8 +25,8 @@ namespace Selenium_POM_2026.RestAPI_Testing_Basics
                 CookieContainer = cookieContainer
             };
             restClient = new RestClient(options);
-
         }
+
         public async Task<string> GetToken()
         {
             request = new RestRequest("/web/index.php/auth/login", Method.Get);
@@ -45,7 +38,6 @@ namespace Selenium_POM_2026.RestAPI_Testing_Basics
             if (match.Success)
             {
                 token = match.Groups[1].Value;
-                Console.WriteLine($"Token = {token}");
             }
 
             foreach (Cookie cookie in cookieContainer.GetCookies(new Uri(BaseURL)))
@@ -111,28 +103,12 @@ namespace Selenium_POM_2026.RestAPI_Testing_Basics
             Assert.That(responsefeth.Data?.Data[0].Employee.FirstName, Is.Not.Null);
             Assert.That(responsefeth.Data?.Data[0].UserRole.DisplayName, Is.EqualTo("Admin"));
         }
-
-        [Test]
-        public async Task GetUsersList()
-        {
-            var _token = await GetToken();
-            await Login();
-            request = new RestRequest("web/index.php/api/v2/admin/users", Method.Get);
-            request.AddHeader("Accept", "application/json");
-            request.AddHeader("Cookie", "orangehrm=jcoovrfu4im6tmb9984o6cka24");
-            var response = await restClient.ExecuteAsync<UsersResponse>(request);
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(response.Content, Is.Not.Null);
-            Assert.That(response.Data?.Data[0].Employee.FirstName, Is.Not.Null);
-            Assert.That(response.Data?.Data[0].UserRole.DisplayName, Is.EqualTo("Admin"));
-            Assert.That(response.Content, Does.Contain("Admin"));
-        }
     }
 
     public class User
     {
         public int Id { get; set; }
-        public string UserName { get; set; }
+        public string userName { get; set; }
         public Employee Employee { get; set; }
 
         public UserRole UserRole { get; set; }
@@ -158,6 +134,13 @@ namespace Selenium_POM_2026.RestAPI_Testing_Basics
     {
         public List<User> Data { get; set; }
         public Meta Meta { get; set; }
+    }
+
+    public class CreateUsersResponse
+    {
+        public User Data { get; set; }
+        public List<object> Meta { get; set; }
+        public List<object> Rels { get; set; }
     }
 
 }
