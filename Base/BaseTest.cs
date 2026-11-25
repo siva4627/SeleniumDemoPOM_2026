@@ -18,7 +18,7 @@ namespace Selenium_POM_2026.Base
         [SetUp]
         public void Setup()
         {
-            DriverFactory.InitializeDriver(ConfigReader.Browser);
+            DriverFactory.InitializeDriver(headless: Config.Config.Headless);
             DriverFactory.Driver.Navigate().GoToUrl(ConfigReader.BaseUrl);
             var locator = By.XPath("//button[@type='submit']");
             WaitHelper.ExplicitWait(DriverFactory.Driver, 45);

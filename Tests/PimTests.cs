@@ -27,6 +27,7 @@ namespace Selenium_POM_2026.Tests
         [AllureDescription("Verify that user can navigate between pages using pagination controls.")]
         [AllureLink("JIRA-125")]
         [AllureIssue("BUG-201")]
+        [Category("sanity")]
         public void VerifyPagination()
         {
             LoginPage loginPage = new LoginPage(DriverFactory.Driver);

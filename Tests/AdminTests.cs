@@ -17,6 +17,7 @@ namespace Selenium_POM_2026.Tests
 {
     [TestFixture]
     [AllureNUnit]
+    [Category("sanity")]
     [Parallelizable(ParallelScope.All)]
     internal class AdminTests : BaseTest
     {

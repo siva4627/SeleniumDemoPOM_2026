@@ -28,6 +28,8 @@ namespace Selenium_POM_2026.Utilities
         public static string? Browser => configuration["Browser"];
         public static string? BaseUrl => configuration["BaseUrl"];
 
+        public static bool Headless => bool.TryParse(configuration["Headless"], out var result) && result;
+
         public static string? GetValue(string key)
         {
             return configurationRoot[key];

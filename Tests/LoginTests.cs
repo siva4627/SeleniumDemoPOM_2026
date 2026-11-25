@@ -23,13 +23,13 @@ namespace Selenium_POM_2026.Tests
     //[TestFixture("Edge")]
     [AllureNUnit]
     [Author("Siva Mohan")]
-    [Category("sanity")]
+    [Category("smoke")]
     internal class LoginTests : BaseTest
     {
         [Test]
         [Description("Verify valid login")]
         [Author("Siva")]
-        [Category("Smoke")]
+        //[Category("Smoke")]
         //[Order(1)]     //Controls execution order and depricated 
         //[Ignore("Reason")] //Skips test execution.
         public void VerifyLogin()
