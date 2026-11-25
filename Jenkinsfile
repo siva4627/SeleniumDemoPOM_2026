@@ -26,9 +26,9 @@ pipeline {
 
         stage('Run Tests') {
             steps {
-                bat 'dotnet test --settings .\RunSettings\chrome.runsettings'
-                bat 'dotnet test --settings .\RunSettings\edge.runsettings'
-                bat 'dotnet test --settings .\RunSettings\firefox.runsettings'
+                bat 'dotnet test --settings RunSettings\chrome.runsettings'
+                bat 'dotnet test --settings RunSettings\edge.runsettings'
+                bat 'dotnet test --settings RunSettings\firefox.runsettings'
             }
         }
     }
