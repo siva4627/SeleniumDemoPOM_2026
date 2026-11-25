@@ -17,8 +17,6 @@ namespace Selenium_POM_2026.RestAPI_Testing_Basics
             _orangeHrmApi = new OrangeHrmApi();
             await _orangeHrmApi.Login();
             var request = new RestRequest("web/index.php/api/v2/admin/users", Method.Get);
-            request.AddHeader("Accept", "application/json");
-            request.AddHeader("Cookie", "orangehrm=jcoovrfu4im6tmb9984o6cka24");
             var response = await _orangeHrmApi.restClient.ExecuteAsync<UsersResponse>(request);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(response.Content, Is.Not.Null);

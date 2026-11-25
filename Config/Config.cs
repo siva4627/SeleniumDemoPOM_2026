@@ -13,7 +13,6 @@ namespace Selenium_POM_2026.Config
         TestContext.Parameters["Browser"] ?? "chrome";
 
         public static bool Headless =>
-        //bool.Parse(TestContext.Parameters["Headless"]);
         bool.TryParse(TestContext.Parameters["Headless"], out bool result) && result;
     }
 }
