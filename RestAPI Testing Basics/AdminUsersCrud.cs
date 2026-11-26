@@ -25,7 +25,6 @@ namespace Selenium_POM_2026.RestAPI_Testing_Basics
             Assert.That(response.Content, Does.Contain("Admin"));
         }
 
-
         public async Task<int> CreateUser()
         {
             _orangeHrmApi = new OrangeHrmApi();

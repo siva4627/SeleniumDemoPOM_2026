@@ -1,0 +1,6 @@
+**/bin/
+**/obj/
+.git/
+allure-report/
+allure-results/
+Screenshots/

@@ -2,6 +2,7 @@
 using OpenQA.Selenium.Chrome;
 using OpenQA.Selenium.Edge;
 using OpenQA.Selenium.Firefox;
+using OpenQA.Selenium.Remote;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,20 +19,6 @@ namespace Selenium_POM_2026.Driver
         {
             get => driver.Value;
             set => driver.Value = value;
-        }
-
-        public static IWebDriver InitializeDriver()
-        {
-            Driver = Config.Config.Browser.ToLower() switch
-            {
-                "chrome" => new ChromeDriver(),
-                "edge" => new EdgeDriver(),
-                "firefox" => new FirefoxDriver(),
-                _ => throw new Exception(
-                                $"Browser is not supported"),
-            };
-            Driver.Manage().Window.Maximize();
-            return Driver;
         }
 
         public static IWebDriver InitializeDriver(bool headless = false)
@@ -59,7 +46,12 @@ namespace Selenium_POM_2026.Driver
             if (headless)
                 options.AddArgument("--headless=new");
 
-            return new ChromeDriver(options);
+            var remoteUrl = Environment.GetEnvironmentVariable("SELENIUM_REMOTE_URL");
+            return string.IsNullOrWhiteSpace(remoteUrl)
+                ? new ChromeDriver(options)
+                : new RemoteWebDriver(new Uri(remoteUrl), options);
+
+            //return new ChromeDriver(options);
         }
 
         private static IWebDriver CreateEdgeDriver(bool headless)

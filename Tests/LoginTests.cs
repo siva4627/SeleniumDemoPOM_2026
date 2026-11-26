@@ -43,16 +43,17 @@ namespace Selenium_POM_2026.Tests
             TestContext.WriteLine("Successful Valid Assertions");
             AllureApi.Step("Successful Valid Assertions");
             Assert.That(loginPage.GetTitle(), Is.EqualTo("OrangeHRM"));
-            
+
         }
 
         [Test]
         [Description("Verify valid login via DD")]
-        [Author("Siva")] 
+        [Author("Siva")]
         public void VerifyLoginUsingExcelReader()
         {
             LoginPage loginPage = new LoginPage(DriverFactory.Driver);
-            ExcelReader excel = new ExcelReader(@"TestData\LoginData.xlsx", "sheet1");
+            //ExcelReader excel = new ExcelReader(@"TestData\LoginData.xlsx", "sheet1");
+            ExcelReader excel = new ExcelReader(TestDataPath("LoginData.xlsx"), "sheet1");
             string name = excel.GetCellData(1, 0);
             string pwd = excel.GetCellData(1, 1);
             AllureApi.Step("Enter valid user name and password and click submit button");
@@ -67,7 +68,8 @@ namespace Selenium_POM_2026.Tests
         public void VerifyLoginUsingExcelHeaderReader()
         {
             LoginPage loginPage = new LoginPage(DriverFactory.Driver);
-            ExcelReader excel = new ExcelReader(@"TestData\LoginData.xlsx", "sheet1");
+            //ExcelReader excel = new ExcelReader(@"TestData\LoginData.xlsx", "sheet1");
+            ExcelReader excel = new ExcelReader(TestDataPath("LoginData.xlsx"), "sheet1");
             string name = excel.GetHeaderBasedCellData(1, "UserName");
             string pwd = excel.GetHeaderBasedCellData(1, "Password");
             AllureApi.Step("Enter valid user name and password and click submit button");
@@ -86,7 +88,8 @@ namespace Selenium_POM_2026.Tests
             //homePage.LogOut();
             //var testData = JsonReader.ReadLoginTestData(@"TestData\LoginTestData.json");
             //loginPage.Login(testData.ValidLogin.Username, testData.ValidLogin.Password);
-            var listData = JsonReader.ReadLoginListData(@"TestData\LoginDataList.json");
+            //var listData = JsonReader.ReadLoginListData(@"TestData\LoginDataList.json");
+            var listData = JsonReader.ReadLoginListData(TestDataPath("LoginDataList.json"));
             foreach (var item in listData)
             {
                 loginPage.Login(item.Username, item.Password);
@@ -120,5 +123,8 @@ namespace Selenium_POM_2026.Tests
             Assert.That(loginPage.GetTitle(), Is.EqualTo("OrangeHRM"));
             homePage.LogOut();
         }
+
+        private static string TestDataPath(string fileName) =>
+        Path.Combine(AppContext.BaseDirectory, "TestData", fileName);
     }
 }
