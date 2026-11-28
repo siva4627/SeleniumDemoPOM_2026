@@ -24,13 +24,21 @@ pipeline {
             }
         }
 
-        stage('Run Tests') {
+        stage('Run Chrome Tests') {
             steps {
                 bat 'dotnet test --settings RunSettings/chrome.runsettings'
-                bat 'dotnet test --settings RunSettings/edge.runsettings'
-                bat 'dotnet test --settings RunSettings/firefox.runsettings'
             }
         }
+        stage('Run Firefox Tests') {
+		    steps {
+			    bat 'dotnet test --settings RunSettings/firefox.runsettings'
+		    }
+	    }
+        stage('Run Tests') {
+		    steps {
+			    bat 'dotnet test --settings RunSettings/edge.runsettings'
+		    }
+	    }
     }
 
     post {
