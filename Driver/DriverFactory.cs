@@ -69,7 +69,12 @@ namespace Selenium_POM_2026.Driver
             if (headless)
                 options.AddArgument("-headless");
 
-            return new FirefoxDriver(options);
+            var remoteUrl = Environment.GetEnvironmentVariable("SELENIUM_REMOTE_URL");
+            return string.IsNullOrWhiteSpace(remoteUrl)
+                ? new FirefoxDriver(options)
+                : new RemoteWebDriver(new Uri(remoteUrl), options);
+
+            //return new FirefoxDriver(options);
         }
 
         public static void QuitDriver()
