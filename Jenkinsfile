@@ -41,7 +41,7 @@ pipeline {
 	    }
     }
 
-    post 
+    post {
         always {
             allure(results: [[path: 'allure-results']])
 
@@ -74,3 +74,4 @@ Jenkins CI/CD Pipeline
             )
         }
     }
+}
