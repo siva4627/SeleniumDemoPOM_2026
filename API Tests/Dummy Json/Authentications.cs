@@ -1,22 +1,22 @@
 ﻿using Allure.NUnit;
 using NUnit.Framework;
-using OpenQA.Selenium.BiDi.Network;
 using RestSharp;
 using RestSharp.Authenticators;
-using System;
 using System.Net;
 using System.Text.Json.Serialization;
 
-
-namespace Selenium_POM_2026.RestAPI_Testing_Basics
+namespace Selenium_POM_2026.API_Tests.Dummy_Json
 {
+    [TestFixture]
+    [NUnit.Framework.Category("API")]
     [AllureNUnit]
-    public class Authentication
+    internal class Authentications
     {
-        private RestClient client;
-        private RestRequest request;
-        private RestResponse response;
+        private RestClient? client;
+        private RestRequest? request;
+        private RestResponse? response;
         private const string baseURL = "https://postman-echo.com";
+        private string URL = "https://postman-echo.com";
 
         [Test]
         public async Task BasicAuthentication()
@@ -25,9 +25,8 @@ namespace Selenium_POM_2026.RestAPI_Testing_Basics
             var options = new RestClientOptions(baseURL)
             {
                 Authenticator = new HttpBasicAuthenticator("postman", "password"),
-                
+
             };
-            //var token = "4d16b68107a856bb494afa7c3618.myXPUm3dokZN0sxDINGw171A2WNPfVvrIsAbJeZVKzU.32yFajm2yggIoPQQcaDvr_YGs1I1DRWie6p3ZqsYZg3ff_81HZDUc2D_lQ";
             //request.AddHeader("token", token);
             client = new RestClient(options);
             request = new RestRequest("basic-auth", Method.Get);
@@ -38,7 +37,7 @@ namespace Selenium_POM_2026.RestAPI_Testing_Basics
             Assert.That(response.Content, Is.Not.Null);
             //Data! - Null forgiving operator
             Assert.That(response.Data!.Authenticated, Is.True);
-            Console.WriteLine(response.Data.Authenticated.ToString());   
+            Console.WriteLine(response.Data.Authenticated.ToString());
         }
 
         [Test]
@@ -77,6 +76,17 @@ namespace Selenium_POM_2026.RestAPI_Testing_Basics
             Assert.That(response.Data!.Headers, Is.Not.Null);
             Assert.That(response.Data.Headers!.Authorization, Is.EqualTo($"Bearer {jwtToken}"));
         }
+        [Test]
+        public async Task APIKeyHeader()
+        {
+            string apiKey = "my-demo-api-key-12345";
+            var client = new RestClient(URL);
+            var request = new RestRequest("headers", Method.Get);
+            request.AddHeader("x-api-key", apiKey);
+            var response = await client.ExecuteAsync<KeyResponse>(request);
+            Assert.That(response.Data?.Headers?.ApiKey, Is.EqualTo(apiKey));
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+        }
     }
 
     public class Headers
@@ -94,4 +104,16 @@ namespace Selenium_POM_2026.RestAPI_Testing_Basics
         [JsonPropertyName("authenticated")]
         public bool Authenticated { get; set; }
     }
+
+    public class KeyHeaders
+    {
+        [JsonPropertyName("x-api-key")]
+        public string? ApiKey { get; set; }
+    }
+    public class KeyResponse
+    {
+        [JsonPropertyName("headers")]
+        public KeyHeaders? Headers { get; set; }
+    }
 }
+

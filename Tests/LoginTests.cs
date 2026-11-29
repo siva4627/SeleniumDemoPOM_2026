@@ -1,24 +1,16 @@
 ﻿using Allure.Net.Commons;
-using Allure.Net.Commons.Attributes;
 using Allure.NUnit;
 using NUnit.Framework;
-using NUnit.Framework.Legacy;
-using OpenQA.Selenium;
 using Selenium_POM_2026.Base;
 using Selenium_POM_2026.Driver;
 using Selenium_POM_2026.Models;
 using Selenium_POM_2026.Pages;
 using Selenium_POM_2026.Utilities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Selenium_POM_2026.Tests
 {
     [TestFixture]
-    [Parallelizable(ParallelScope.All)]
+    //[Parallelizable(ParallelScope.All)]
     //[TestFixture("Chrome")]  //parameterized test fixture 
     //[TestFixture("Edge")]
     [AllureNUnit]
@@ -29,7 +21,7 @@ namespace Selenium_POM_2026.Tests
         [Test]
         [Description("Verify valid login")]
         [Author("Siva")]
-        //[Category("Smoke")]
+        [Category("Smoke")]
         //[Order(1)]     //Controls execution order and depricated 
         //[Ignore("Reason")] //Skips test execution.
         public void VerifyLogin()

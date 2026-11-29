@@ -1,15 +1,13 @@
-﻿using System;
-using RestSharp;
+﻿using Allure.NUnit;
 using NUnit.Framework;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text.Json;
-using System.Threading.Tasks;
-using System.Runtime.CompilerServices;
+using RestSharp;
 using System.Net;
 
-namespace Selenium_POM_2026.RestAPI_Testing_Basics.Dummy_Json
+namespace Selenium_POM_2026.API_Tests.Dummy_Json
 {
+    [TestFixture]
+    [NUnit.Framework.Category("API")]
+    [AllureNUnit]
     public class BearerTokeAuth
     {
         private string URL = "https://dummyjson.com";
@@ -20,7 +18,7 @@ namespace Selenium_POM_2026.RestAPI_Testing_Basics.Dummy_Json
             RestClient = new RestClient(URL);
         }
 
-        public async Task<List<string>> Login()
+        public async Task<List<string?>> Login()
         {
             var request = new RestRequest("/auth/login", Method.Post);
             var body = new
@@ -34,7 +32,7 @@ namespace Selenium_POM_2026.RestAPI_Testing_Basics.Dummy_Json
             var data = response.Data!;
             Assert.That(response.Content, Is.Not.Null);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            List<string> Tokes = new List<string>();
+            List<string?> Tokes = new List<string?>();
             Tokes.Add(data.accessToken);
             Tokes.Add(data.refreshToken);
             return Tokes;
@@ -90,13 +88,13 @@ namespace Selenium_POM_2026.RestAPI_Testing_Basics.Dummy_Json
     public class LoginResponseModel
     {
         public int id { get; set; }
-        public string username { get; set; }
-        public string email { get; set; }
-        public string firstName { get; set; }
-        public string lastName { get; set; }
-        public string gender { get; set; }
-        public string image { get; set; }
-        public string accessToken { get; set; }
-        public string refreshToken { get; set; }
+        public string? username { get; set; }
+        public string? email { get; set; }
+        public string? firstName { get; set; }
+        public string? lastName { get; set; }
+        public string? gender { get; set; }
+        public string? image { get; set; }
+        public string? accessToken { get; set; }
+        public string? refreshToken { get; set; }
     }
 }

@@ -1,22 +1,17 @@
-﻿using Allure.Net.Commons.Attributes;
-using NPOI.OpenXmlFormats.Vml.Spreadsheet;
-using NPOI.SS.Formula.Functions;
+﻿using Allure.NUnit;
 using NUnit.Framework;
 using RestSharp;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Net;
-using System.Text;
-using System.Text.Json;
 using System.Text.Json.Serialization;
-using System.Threading.Tasks;
 
-namespace Selenium_POM_2026.RestAPI_Testing_Basics.Dummy_Json
+namespace Selenium_POM_2026.API_Tests.Dummy_Json
 {
+    [TestFixture]
+    [NUnit.Framework.Category("API")]
+    [AllureNUnit]
     public class Products_Api
     {
-        private RestClient restClient;
+        private RestClient? restClient;
         private string BaseUrl = "https://dummyjson.com";
 
         [SetUp]
@@ -29,10 +24,10 @@ namespace Selenium_POM_2026.RestAPI_Testing_Basics.Dummy_Json
         public async Task GetAllProducts()
         {
             var request = new RestRequest("/products", Method.Get);
-            var response = await restClient.ExecuteAsync<GetAllProductResponse>(request);
+            var response = await restClient!.ExecuteAsync<GetAllProductResponse>(request);
             Assert.That(response, Is.Not.Null);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(response.Data?.products.Count(), Is.GreaterThan(0));
+            Assert.That(response.Data?.products!.Count(), Is.GreaterThan(0));
             Console.WriteLine(response.Data?.Total);
         }
 
@@ -42,7 +37,7 @@ namespace Selenium_POM_2026.RestAPI_Testing_Basics.Dummy_Json
             int productId = 30;
             var request = new RestRequest("/products/{id}", Method.Get);
             request.AddUrlSegment("id", productId);
-            var response = await restClient.ExecuteAsync<Product>(request);
+            var response = await restClient!.ExecuteAsync<Product>(request);
             var product = response.Data!;
             Assert.That(response.Content, Is.Not.EqualTo(null));
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
@@ -54,11 +49,11 @@ namespace Selenium_POM_2026.RestAPI_Testing_Basics.Dummy_Json
         public async Task SearchProducts()
         {
             var request = new RestRequest("https://dummyjson.com/products/search?q=phone", Method.Get);
-            var response = await restClient.ExecuteAsync<GetAllProductResponse>(request);
-            var products = response.Data!.products;
+            var response = await restClient!.ExecuteAsync<GetAllProductResponse>(request);
+            var products = response.Data!.products!;
             Assert.That(response.Content, Is.Not.EqualTo(null));
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            List<string> categories = new List<string>();
+            List<string?> categories = [];
             for (int i = 0; i < response.Data?.Total; i++)
             {
                 categories.Add(products[i].category);
@@ -81,7 +76,7 @@ namespace Selenium_POM_2026.RestAPI_Testing_Basics.Dummy_Json
                 category = "self made"
             };
             request.AddJsonBody(body);
-            var response = await restClient.ExecuteAsync<Product>(request);
+            var response = await restClient!.ExecuteAsync<Product>(request);
             var prodcut = response.Data!;
             Assert.That(response.Content, Is.Not.Null);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Created));
@@ -102,7 +97,7 @@ namespace Selenium_POM_2026.RestAPI_Testing_Basics.Dummy_Json
 
             };
             request.AddJsonBody(body);
-            var response = await restClient.ExecuteAsync<Product>(request);
+            var response = await restClient!.ExecuteAsync<Product>(request);
             var prodcut = response.Data!;
             Assert.That(response.Content, Is.Not.Null);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
@@ -114,7 +109,7 @@ namespace Selenium_POM_2026.RestAPI_Testing_Basics.Dummy_Json
         {
             var request = new RestRequest("https://dummyjson.com/products/1", Method.Delete);
             request.AddHeader("Content-Type", "application/json");
-            var response = await restClient.ExecuteAsync<Product>(request);
+            var response = await restClient!.ExecuteAsync<Product>(request);
             var prodcut = response.Data!;
             Assert.That(response.Content, Is.Not.Null);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
@@ -126,21 +121,21 @@ namespace Selenium_POM_2026.RestAPI_Testing_Basics.Dummy_Json
     public class Product
     {
         public int id { get; set; }
-        public string title { get; set; }
-        public string category { get; set; }
-        public string brand { get; set; }
-        public string description { get; set; }
-        public Meta meta { get; set; }
+        public string? title { get; set; }
+        public string? category { get; set; }
+        public string? brand { get; set; }
+        public string? description { get; set; }
+        public Meta? meta { get; set; }
         public bool isDeleted { get; set; }
-        public string deletedOn { get; set; }
+        public string? deletedOn { get; set; }
 
     }
 
     public class Meta
     {
-        public string createdAt { get; set; }
-        public string updatedAt { get; set; }
-        public string barcode { get; set; }
+        public string? createdAt { get; set; }
+        public string? updatedAt { get; set; }
+        public string? barcode { get; set; }
     }
 
     public class GetAllProductResponse

@@ -2,18 +2,15 @@
 using Allure.Net.Commons.Attributes;
 using Allure.NUnit;
 using NUnit.Framework;
-using NUnit.Framework.Legacy;
 using Selenium_POM_2026.Base;
 using Selenium_POM_2026.Driver;
 using Selenium_POM_2026.Pages;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 
 namespace Selenium_POM_2026.Tests
 {
     [TestFixture]
     [AllureNUnit]
-    [Parallelizable(ParallelScope.All)]
+    //[Parallelizable(ParallelScope.All)]
     public class PimTests : BaseTest
     {
         [Test]
