@@ -31,12 +31,11 @@ namespace Selenium_POM_2026.Driver
                 _ => throw new ArgumentException(
                     $"Browser is not supported"),
             };
-            Driver.Manage().Window.Maximize();
 
-            //if (!headless)
-            //{
-            //    Driver.Manage().Window.Maximize();
-            //}
+            if (!headless)
+            {
+                Driver.Manage().Window.Maximize();
+            }
 
             return Driver;
         }
@@ -45,7 +44,11 @@ namespace Selenium_POM_2026.Driver
         {
             var options = new ChromeOptions();
             if (headless)
+            {
                 options.AddArgument("--headless=new");
+                options.AddArgument("--window-size=1920,1080");
+            }
+                
 
             var remoteUrl = Environment.GetEnvironmentVariable("SELENIUM_REMOTE_URL");
             Console.WriteLine(options.BrowserName);
@@ -60,7 +63,10 @@ namespace Selenium_POM_2026.Driver
         {
             var options = new EdgeOptions();
             if (headless)
+            {
                 options.AddArgument("--headless=new");
+                options.AddArgument("--window-size=1920,1080");
+            }
 
             return new EdgeDriver(options);
         }

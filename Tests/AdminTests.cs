@@ -6,13 +6,8 @@ using Selenium_POM_2026.Base;
 using Selenium_POM_2026.Driver;
 using Selenium_POM_2026.Pages;
 using Selenium_POM_2026.Utilities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-[assembly: LevelOfParallelism(4)]
+//[assembly: LevelOfParallelism(4)]
 namespace Selenium_POM_2026.Tests
 {
     [TestFixture]
