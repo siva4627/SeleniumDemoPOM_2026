@@ -64,8 +64,14 @@ namespace Selenium_POM_2026.Driver
             if (headless)
             {
                 options.AddArgument("--headless=new");
+                options.AddArgument("--no-sandbox");
+                options.AddArgument("--disable-dev-shm-usage");
+                options.AddArgument("--disable-gpu");
                 options.AddArgument("--window-size=1920,1080");
             }
+            // Use a dedicated writable profile folder per test/run so profile locks don't kill startup
+            string profileDir = Path.Combine(Path.GetTempPath(), "EdgeProfile_" + Guid.NewGuid().ToString("N"));
+            options.AddArgument($"--user-data-dir={profileDir}");
             options.AcceptInsecureCertificates = true;
 
             return new EdgeDriver(options);
