@@ -70,8 +70,9 @@ namespace Selenium_POM_2026.Driver
                 options.AddArgument("--window-size=1920,1080");
             }
             // Use a dedicated writable profile folder per test/run so profile locks don't kill startup
-            string profileDir = Path.Combine(Path.GetTempPath(), "EdgeProfile_" + Guid.NewGuid().ToString("N"));
-            options.AddArgument($"--user-data-dir={profileDir}");
+            //string profileDir = Path.Combine(Path.GetTempPath(), "EdgeProfile_" + Guid.NewGuid().ToString("N"));
+            //options.AddArgument($"--user-data-dir={profileDir}");
+            options.AddArgument($@"--user-data-dir=C:\Temp\EdgeProfile_{Guid.NewGuid():N}");
             options.AcceptInsecureCertificates = true;
 
             return new EdgeDriver(options);
