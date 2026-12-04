@@ -74,8 +74,13 @@ namespace Selenium_POM_2026.Driver
         private static IWebDriver CreateFirefoxDriver(bool headless)
         {
             var options = new FirefoxOptions();
+            options.AcceptInsecureCertificates = true;
             if (headless)
+            {
                 options.AddArgument("-headless");
+                options.AddArguments("--width=1920", "--height=1080");
+            }
+            options.PageLoadStrategy = PageLoadStrategy.Eager;
 
             var remoteUrl = Environment.GetEnvironmentVariable("SELENIUM_REMOTE_URL");
             Console.WriteLine(options.BrowserName);
