@@ -48,10 +48,9 @@ namespace Selenium_POM_2026.Driver
                 options.AddArgument("--headless=new");
                 options.AddArgument("--window-size=1920,1080");
             }
-                
-
             var remoteUrl = Environment.GetEnvironmentVariable("SELENIUM_REMOTE_URL");
             Console.WriteLine(options.BrowserName);
+
             return string.IsNullOrWhiteSpace(remoteUrl)
                 ? new ChromeDriver(options)
                 : new RemoteWebDriver(new Uri(remoteUrl), options);
@@ -67,6 +66,7 @@ namespace Selenium_POM_2026.Driver
                 options.AddArgument("--headless=new");
                 options.AddArgument("--window-size=1920,1080");
             }
+            options.AcceptInsecureCertificates = true;
 
             return new EdgeDriver(options);
         }
