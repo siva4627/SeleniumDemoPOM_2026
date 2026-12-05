@@ -46,6 +46,8 @@ namespace Selenium_POM_2026.Driver
             if (headless)
             {
                 options.AddArgument("--headless=new");
+                options.AddArgument("--no-sandbox");
+                options.AddArgument("--disable-dev-shm-usage");
                 options.AddArgument("--window-size=1920,1080");
             }
             var remoteUrl = Environment.GetEnvironmentVariable("SELENIUM_REMOTE_URL");

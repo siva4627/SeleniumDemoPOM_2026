@@ -26,7 +26,7 @@ steps:
 - script: dotnet build Selenium_POM_2026.sln --configuration $(buildConfiguration) --no-restore
   displayName: Build
 
-- script: dotnet test Selenium_POM_2026.sln --configuration $(buildConfiguration) --no-build --logger trx --results-directory "$(Agent.TempDirectory)/TestResults"
+- script: dotnet test Selenium_POM_2026.sln --settings ./RunSettings/chrome.runsettings --configuration $(buildConfiguration) --no-build --logger trx --results-directory "$(Agent.TempDirectory)/TestResults"
   displayName: Run tests
 
 - task: PublishTestResults@2
