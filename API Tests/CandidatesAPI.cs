@@ -114,7 +114,8 @@ namespace Selenium_POM_2026.API_Tests
             var request = new RestRequest("web/index.php/api/v2/recruitment/candidate/{id}/attachment", Method.Put);
             request.AddUrlSegment("id", id);
             Console.WriteLine(id);
-            string filePath = @"C:\Users\siva.mohan\OneDrive\Desktop\data.txt";
+            //string filePath = @"C:\Users\siva.mohan\OneDrive\Desktop\data.txt";
+            string filePath = Path.Combine(AppContext.BaseDirectory, "data.txt");
             byte[] fileBytes = await File.ReadAllBytesAsync(filePath);
             var fileInfo = new FileInfo(filePath);
 
@@ -156,7 +157,8 @@ namespace Selenium_POM_2026.API_Tests
             var request = new RestRequest("pet/{petId}/uploadImage", Method.Post);
             request.AddUrlSegment("petId", 1);
 
-            string filePath = @"C:\Users\siva.mohan\OneDrive\Desktop\data.txt";
+            //string filePath = @"C:\Users\siva.mohan\OneDrive\Desktop\data.txt";
+            string filePath = Path.Combine(AppContext.BaseDirectory, "data.txt");
             request.AddFile("file", filePath);
             request.AddParameter("additionalMetadata", "Candidate document test");
 
