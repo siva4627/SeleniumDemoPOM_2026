@@ -26,8 +26,8 @@ namespace Selenium_POM_2026.Models
         public static IEnumerable<TestCaseData> TestLoginData()
         {
             yield return new TestCaseData("Admin", "admin123").SetCategory("smoke");
-            yield return new TestCaseData("Admin", "admin123").SetCategory("smoke");
-            yield return new TestCaseData("Admin", "admin123").SetCategory("smoke");
+            //yield return new TestCaseData("Admin", "admin123").SetCategory("smoke");
+            //yield return new TestCaseData("Admin", "admin123").SetCategory("smoke");
         }
     }
 }

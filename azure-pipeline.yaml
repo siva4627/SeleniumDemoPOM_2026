@@ -1,0 +1,38 @@
+trigger:
+  branches:
+    include:
+      - main
+
+pr:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  buildConfiguration: Release
+
+steps:
+- task: UseDotNet@2
+  inputs:
+    packageType: sdk
+    version: 8.x
+
+- script: dotnet restore Selenium_POM_2026.sln
+  displayName: Restore packages
+
+- script: dotnet build Selenium_POM_2026.sln --configuration $(buildConfiguration) --no-restore
+  displayName: Build
+
+- script: dotnet test Selenium_POM_2026.sln --configuration $(buildConfiguration) --no-build --logger trx --results-directory "$(Agent.TempDirectory)/TestResults"
+  displayName: Run tests
+
+- task: PublishTestResults@2
+  inputs:
+    testResultsFormat: VSTest
+    testResultsFiles: '**/*.trx'
+    searchFolder: '$(Agent.TempDirectory)/TestResults'
+    failTaskOnFailedTests: true
+  displayName: Publish test results
