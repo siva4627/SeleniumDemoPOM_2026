@@ -1,21 +1,54 @@
 trigger:
-- main
+  branches:
+    include:
+      - main
+
+pr:
+  branches:
+    include:
+      - main
 
 pool:
-  vmImage: 'windows-latest'
+  vmImage: ubuntu-latest
+
+variables:
+  buildConfiguration: Release
 
 steps:
-
 - task: UseDotNet@2
   inputs:
-    packageType: 'sdk'
-    version: '8.x'
+    packageType: sdk
+    version: 8.x
 
-- script: dotnet restore
-  displayName: 'Restore Packages'
+- script: dotnet restore Selenium_POM_2026.sln
+  displayName: Restore packages
 
-- script: dotnet build --configuration Release
-  displayName: 'Build Application'
+- script: dotnet build Selenium_POM_2026.sln --configuration $(buildConfiguration) --no-restore
+  displayName: Build
 
-- script: dotnet test
-  displayName: 'Run Tests'
+- script: dotnet test Selenium_POM_2026.sln --settings ./RunSettings/chrome.runsettings --configuration $(buildConfiguration) --no-build --logger trx --results-directory "$(Agent.TempDirectory)/TestResults"
+  displayName: Run tests
+
+- task: PublishTestResults@2
+  inputs:
+    testResultsFormat: VSTest
+    testResultsFiles: '**/*.trx'
+    searchFolder: '$(Agent.TempDirectory)/TestResults'
+    failTaskOnFailedTests: true
+  displayName: Publish test results
+
+- script: npm install --global allure
+  displayName: Install Allure CLI
+  condition: succeededOrFailed()
+
+- script: allure generate "$(Build.SourcesDirectory)/allure-results" --output "$(Build.ArtifactStagingDirectory)/allure-report" --clean
+  displayName: Generate Allure report
+  condition: succeededOrFailed()
+
+- task: PublishPipelineArtifact@1
+  inputs:
+    targetPath: '$(Build.ArtifactStagingDirectory)/allure-report'
+    artifact: 'AllureReport'
+    publishLocation: 'pipeline'
+  displayName: Publish Allure report
+  condition: succeededOrFailed()
