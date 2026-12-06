@@ -25,3 +25,27 @@ steps:
     displayName: Run tests
     env:
       SELENIUM_REMOTE_URL: http://selenium:4444
+
+  - task: PublishTestResults@2
+    inputs:
+    testResultsFormat: VSTest
+    testResultsFiles: '**/*.trx'
+    searchFolder: '$(Agent.TempDirectory)/TestResults'
+    failTaskOnFailedTests: true
+    displayName: Publish test results
+
+  - script: npm install --global allure
+    displayName: Install Allure CLI
+    condition: succeededOrFailed()
+
+  - script: allure generate "$(Build.SourcesDirectory)/allure-results" --output "$(Build.ArtifactStagingDirectory)/allure-report" --clean
+    displayName: Generate Allure report
+    condition: succeededOrFailed()
+
+  - task: PublishPipelineArtifact@1
+    inputs:
+    targetPath: '$(Build.ArtifactStagingDirectory)/allure-report'
+    artifact: 'AllureReport'
+    publishLocation: 'pipeline'
+    displayName: Publish Allure report
+    condition: succeededOrFailed()
