@@ -1,0 +1,60 @@
+resources:
+  containers:
+    - container: seleniumFirefox
+      image: selenium/standalone-firefox:latest
+      ports:
+        - 4444:4444
+
+pool:
+  vmImage: ubuntu-latest
+
+services:
+  selenium: seleniumFirefox
+
+steps:
+  - task: UseDotNet@2
+    inputs:
+      packageType: sdk
+      version: 8.x
+
+  - script: dotnet restore Selenium_POM_2026.sln
+    displayName: Restore packages
+
+  - script: dotnet build Selenium_POM_2026.sln --configuration Release --no-restore
+    displayName: Build
+
+  - script: dotnet test Selenium_POM_2026.sln --settings ./RunSettings/firefox.runsettings --configuration Release --no-build --logger trx --results-directory "$(Agent.TempDirectory)/TestResults"
+    displayName: Run tests
+    env:
+      SELENIUM_REMOTE_URL: http://localhost:4444
+
+  - task: PublishTestResults@2
+    inputs:
+      testResultsFormat: VSTest
+      testResultsFiles: '**/*.trx'
+      searchFolder: '$(Agent.TempDirectory)/TestResults'
+      failTaskOnFailedTests: true
+    displayName: Publish test results
+    condition: succeededOrFailed()
+
+  - task: UseNode@1
+    inputs:
+      version: '20.x'
+    displayName: Set up Node.js
+    condition: succeededOrFailed()
+
+  - script: npm install --global allure
+    displayName: Install Allure CLI
+    condition: succeededOrFailed()
+
+  - script: allure generate "$(Build.SourcesDirectory)/allure-results" --output "$(Build.ArtifactStagingDirectory)/allure-report" --clean
+    displayName: Generate Allure report
+    condition: succeededOrFailed()
+
+  - task: PublishPipelineArtifact@1
+    inputs:
+      targetPath: '$(Build.ArtifactStagingDirectory)/allure-report'
+      artifact: AllureReport
+      publishLocation: pipeline
+    displayName: Publish Allure report
+    condition: succeededOrFailed()
