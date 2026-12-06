@@ -1,0 +1,27 @@
+resources:
+  containers:
+    - container: testRunner
+      image: simon4627/dotnet-test-runner:1.0
+
+    - container: seleniumChrome
+      image: selenium/standalone-chrome:latest
+
+pool:
+  vmImage: ubuntu-latest
+
+container: testRunner
+
+services:
+  selenium: seleniumChrome
+
+steps:
+  - script: dotnet restore Selenium_POM_2026.sln
+    displayName: Restore packages
+
+  - script: dotnet build Selenium_POM_2026.sln --configuration Release --no-restore
+    displayName: Build
+
+  - script: dotnet test Selenium_POM_2026.sln --settings ./RunSettings/chrome.runsettings --configuration Release --no-build
+    displayName: Run tests
+    env:
+      SELENIUM_REMOTE_URL: http://selenium:4444
