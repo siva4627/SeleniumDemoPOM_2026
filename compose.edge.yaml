@@ -26,7 +26,5 @@ services:
       - --no-restore
       - --settings
       - RunSettings/edge.runsettings
-      - --filter
-      - Name=VerifyLogin
     volumes:
       - ./allure-results:/src/allure-results

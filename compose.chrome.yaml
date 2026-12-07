@@ -27,7 +27,5 @@ services:
       - --no-restore
       - --settings
       - RunSettings/chrome.runsettings
-      - --filter
-      - Name=VerifyLogin
     volumes:
       - ./allure-results:/src/allure-results
