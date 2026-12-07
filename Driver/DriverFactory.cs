@@ -74,10 +74,16 @@ namespace Selenium_POM_2026.Driver
             // Use a dedicated writable profile folder per test/run so profile locks don't kill startup
             //string profileDir = Path.Combine(Path.GetTempPath(), "EdgeProfile_" + Guid.NewGuid().ToString("N"));
             //options.AddArgument($"--user-data-dir={profileDir}");
-            options.AddArgument($@"--user-data-dir=C:\Temp\EdgeProfile_{Guid.NewGuid():N}");
+            //options.AddArgument($@"--user-data-dir=C:\Temp\EdgeProfile_{Guid.NewGuid():N}");
             options.AcceptInsecureCertificates = true;
 
-            return new EdgeDriver(options);
+            var remoteUrl = Environment.GetEnvironmentVariable("SELENIUM_REMOTE_URL");
+            Console.WriteLine(options.BrowserName);
+            return string.IsNullOrWhiteSpace(remoteUrl)
+                ? new EdgeDriver(options)
+                : new RemoteWebDriver(new Uri(remoteUrl), options);
+
+            //return new EdgeDriver(options);
         }
 
         private static IWebDriver CreateFirefoxDriver(bool headless)
