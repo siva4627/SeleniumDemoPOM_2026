@@ -76,12 +76,6 @@ namespace Selenium_POM_2026.Tests
         {
             LoginPage loginPage = new LoginPage(DriverFactory.Driver);
             HomePage homePage = new HomePage(DriverFactory.Driver);
-            //var data = JsonReader.ReadLoginData(@"TestData\LoginData.json");
-            //loginPage.Login(data.Username, data.Password);
-            //homePage.LogOut();
-            //var testData = JsonReader.ReadLoginTestData(@"TestData\LoginTestData.json");
-            //loginPage.Login(testData.ValidLogin.Username, testData.ValidLogin.Password);
-            //var listData = JsonReader.ReadLoginListData(@"TestData\LoginDataList.json");
             var listData = JsonReader.ReadLoginListData(TestDataPath("LoginDataList.json"));
             foreach (var item in listData)
             {
