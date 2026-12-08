@@ -50,11 +50,11 @@ namespace Selenium_POM_2026.Pages
 
         public void LogOut()
         {
-            DriverFactory.Driver?.FindElement(UserDropdown).Click();
             WebDriverWait wait = new WebDriverWait(DriverFactory.Driver!, TimeSpan.FromSeconds(10));
+            wait.Until(d => d.FindElement(UserDropdown)).Click();
             wait.Until(d => d.FindElements(DropdownOptions).Count() > 0);
             DriverFactory.Driver.FindElement(LogoutButton).Click();
-            wait.Until(d => d.FindElement(LoginButton));
+            WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, LoginButton);
         }
 
         public enum Leftmenuitem

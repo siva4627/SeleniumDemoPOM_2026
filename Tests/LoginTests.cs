@@ -11,9 +11,6 @@ using Selenium_POM_2026.Utilities;
 namespace Selenium_POM_2026.Tests
 {
     [TestFixture]
-    //[Parallelizable(ParallelScope.All)]
-    //[TestFixture("Chrome")]  //parameterized test fixture 
-    //[TestFixture("Edge")]
     [AllureNUnit]
     [Author("Siva Mohan")]
     [Category("smoke")]
@@ -23,8 +20,6 @@ namespace Selenium_POM_2026.Tests
         [Description("Verify valid login")]
         [Author("Siva")]
         [Category("Smoke")]
-        //[Order(1)]     //Controls execution order and depricated 
-        //[Ignore("Reason")] //Skips test execution.
         public void VerifyLogin()
         {
             LoginPage loginPage = new LoginPage(DriverFactory.Driver);
@@ -45,7 +40,6 @@ namespace Selenium_POM_2026.Tests
         public void VerifyLoginUsingExcelReader()
         {
             LoginPage loginPage = new LoginPage(DriverFactory.Driver);
-            //ExcelReader excel = new ExcelReader(@"TestData\LoginData.xlsx", "sheet1");
             ExcelReader excel = new ExcelReader(TestDataPath("LoginData.xlsx"), "sheet1");
             string name = excel.GetCellData(1, 0);
             string pwd = excel.GetCellData(1, 1);
@@ -61,7 +55,6 @@ namespace Selenium_POM_2026.Tests
         public void VerifyLoginUsingExcelHeaderReader()
         {
             LoginPage loginPage = new LoginPage(DriverFactory.Driver);
-            //ExcelReader excel = new ExcelReader(@"TestData\LoginData.xlsx", "sheet1");
             ExcelReader excel = new ExcelReader(TestDataPath("LoginData.xlsx"), "sheet1");
             string name = excel.GetHeaderBasedCellData(1, "UserName");
             string pwd = excel.GetHeaderBasedCellData(1, "Password");
