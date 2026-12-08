@@ -26,19 +26,25 @@ pipeline {
 
         stage('Run Chrome Tests') {
             steps {
-                bat 'dotnet test --settings RunSettings/chrome.runsettings'
+                catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
+                    bat 'dotnet test --settings RunSettings/chrome.runsettings'
+                }
                 bat 'if exist allure-results robocopy allure-results allure-results-chrome /E /MOVE & if %ERRORLEVEL% LSS 8 exit /b 0'
             }
         }
         stage('Run Firefox Tests') {
 		    steps {
-			    bat 'dotnet test --settings RunSettings/firefox.runsettings'
+                catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
+			        bat 'dotnet test --settings RunSettings/firefox.runsettings'
+                }
                 bat 'if exist allure-results robocopy allure-results allure-results-firefox /E /MOVE & if %ERRORLEVEL% LSS 8 exit /b 0'
 		    }
 	    }
         stage('Run Edge Tests') {
 		    steps {
-			    bat 'dotnet test --settings RunSettings/edge.runsettings'
+                catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
+			        bat 'dotnet test --settings RunSettings/edge.runsettings'
+                    }
                 bat 'if exist allure-results robocopy allure-results allure-results-edge /E /MOVE & if %ERRORLEVEL% LSS 8 exit /b 0'
 		    }
 	    }
