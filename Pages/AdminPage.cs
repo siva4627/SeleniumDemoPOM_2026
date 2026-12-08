@@ -1,15 +1,9 @@
-﻿using NPOI.OpenXml4Net.Exceptions;
-using OpenQA.Selenium;
+﻿using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 using OpenQA.Selenium.Support.UI;
 using Selenium_POM_2026.Base;
 using Selenium_POM_2026.Driver;
 using Selenium_POM_2026.Utilities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Selenium_POM_2026.Pages
 {

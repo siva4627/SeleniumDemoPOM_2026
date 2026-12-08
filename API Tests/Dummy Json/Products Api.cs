@@ -9,54 +9,54 @@ namespace Selenium_POM_2026.API_Tests.Dummy_Json
     [TestFixture]
     [NUnit.Framework.Category("API")]
     [AllureNUnit]
-    public class Products_Api
+    public class ProductsApi
     {
-        private RestClient? restClient;
-        private string BaseUrl = "https://dummyjson.com";
+        private RestClient _restClient;
+        private string _baseUrl = "https://dummyjson.com";
 
         [SetUp]
         public void SetUp()
         {
-            restClient = new RestClient(BaseUrl);
+            _restClient = new RestClient(_baseUrl);
         }
 
         [Test]
         public async Task GetAllProducts()
         {
             var request = new RestRequest("/products", Method.Get);
-            var response = await restClient!.ExecuteAsync<GetAllProductResponse>(request);
+            var response = await _restClient!.ExecuteAsync<GetAllProductResponse>(request);
             Assert.That(response, Is.Not.Null);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(response.Data?.products!.Count(), Is.GreaterThan(0));
+            Assert.That(response.Data?.Products!.Count(), Is.GreaterThan(0));
             Console.WriteLine(response.Data?.Total);
         }
 
         [Test]
-        public async Task GetsingleProduct()
+        public async Task GetSingleProduct()
         {
             int productId = 30;
             var request = new RestRequest("/products/{id}", Method.Get);
             request.AddUrlSegment("id", productId);
-            var response = await restClient!.ExecuteAsync<Product>(request);
+            var response = await _restClient!.ExecuteAsync<Product>(request);
             var product = response.Data!;
             Assert.That(response.Content, Is.Not.EqualTo(null));
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(product.title, Is.EqualTo("Kiwi"));
-            Assert.That(product.id, Is.EqualTo(30));
+            Assert.That(product.Title, Is.EqualTo("Kiwi"));
+            Assert.That(product.Id, Is.EqualTo(30));
         }
 
         [Test]
         public async Task SearchProducts()
         {
             var request = new RestRequest("https://dummyjson.com/products/search?q=phone", Method.Get);
-            var response = await restClient!.ExecuteAsync<GetAllProductResponse>(request);
-            var products = response.Data!.products!;
+            var response = await _restClient!.ExecuteAsync<GetAllProductResponse>(request);
+            var products = response.Data!.Products!;
             Assert.That(response.Content, Is.Not.EqualTo(null));
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            List<string?> categories = [];
+            List<string> categories = [];
             for (int i = 0; i < response.Data?.Total; i++)
             {
-                categories.Add(products[i].category);
+                categories.Add(products[i].Category);
             }
             Assert.That(categories, Does.Contain("smartphones"));
         }
@@ -76,13 +76,13 @@ namespace Selenium_POM_2026.API_Tests.Dummy_Json
                 category = "self made"
             };
             request.AddJsonBody(body);
-            var response = await restClient!.ExecuteAsync<Product>(request);
-            var prodcut = response.Data!;
+            var response = await _restClient!.ExecuteAsync<Product>(request);
+            var product = response.Data!;
             Assert.That(response.Content, Is.Not.Null);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Created));
-            Assert.That(prodcut.title, Is.EqualTo("siva mohan"));
-            Assert.That(prodcut.brand, Is.EqualTo("original"));
-            Console.WriteLine(prodcut.category);
+            Assert.That(product.Title, Is.EqualTo("siva mohan"));
+            Assert.That(product.Brand, Is.EqualTo("original"));
+            Console.WriteLine(product.Category);
         }
 
         [Test]
@@ -97,11 +97,11 @@ namespace Selenium_POM_2026.API_Tests.Dummy_Json
 
             };
             request.AddJsonBody(body);
-            var response = await restClient!.ExecuteAsync<Product>(request);
-            var prodcut = response.Data!;
+            var response = await _restClient!.ExecuteAsync<Product>(request);
+            var product = response.Data!;
             Assert.That(response.Content, Is.Not.Null);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(prodcut.title, Is.EqualTo("siva mohan testing effort put"));
+            Assert.That(product.Title, Is.EqualTo("siva mohan testing effort put"));
         }
 
         [Test]
@@ -109,39 +109,50 @@ namespace Selenium_POM_2026.API_Tests.Dummy_Json
         {
             var request = new RestRequest("https://dummyjson.com/products/1", Method.Delete);
             request.AddHeader("Content-Type", "application/json");
-            var response = await restClient!.ExecuteAsync<Product>(request);
-            var prodcut = response.Data!;
+            var response = await _restClient!.ExecuteAsync<Product>(request);
+            var product = response.Data!;
             Assert.That(response.Content, Is.Not.Null);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Console.WriteLine(prodcut.isDeleted);
-            Console.WriteLine(prodcut.deletedOn);
+            Console.WriteLine(product.IsDeleted);
+            Console.WriteLine(product.DeletedOn);
         }
     }
 
     public class Product
     {
-        public int id { get; set; }
-        public string? title { get; set; }
-        public string? category { get; set; }
-        public string? brand { get; set; }
-        public string? description { get; set; }
-        public Meta? meta { get; set; }
-        public bool isDeleted { get; set; }
-        public string? deletedOn { get; set; }
+        [JsonPropertyName("id")]
+        public int Id { get; set; }
+        [JsonPropertyName("title")]
+        public string Title { get; set; }
+        [JsonPropertyName("category")]
+        public string Category { get; set; }
+        [JsonPropertyName("brand")]
+        public string Brand { get; set; }
+        [JsonPropertyName("description")]
+        public string Description { get; set; }
+        [JsonPropertyName("meta")]
+        public Meta Meta { get; set; }
+        [JsonPropertyName("isDeleted")]
+        public bool IsDeleted { get; set; }
+        [JsonPropertyName("deletedOn")]
+        public string DeletedOn { get; set; }
 
     }
 
     public class Meta
     {
-        public string? createdAt { get; set; }
-        public string? updatedAt { get; set; }
-        public string? barcode { get; set; }
+        [JsonPropertyName("createdAt")]
+        public string CreatedAt { get; set; }
+        [JsonPropertyName("updatedAt")]
+        public string UpdatedAt { get; set; }
+        [JsonPropertyName("barcode")]
+        public string Barcode { get; set; }
     }
 
     public class GetAllProductResponse
     {
         [JsonPropertyName("products")]
-        public List<Product>? products { get; set; }
+        public List<Product> Products { get; set; }
         [JsonPropertyName("total")]
         public int Total { get; set; }
         [JsonPropertyName("skip")]

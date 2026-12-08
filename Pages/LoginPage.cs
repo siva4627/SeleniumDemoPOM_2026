@@ -1,12 +1,6 @@
 ﻿using OpenQA.Selenium;
 using Selenium_POM_2026.Base;
 using Selenium_POM_2026.Driver;
-using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Selenium_POM_2026.Pages
 {
@@ -24,20 +18,20 @@ namespace Selenium_POM_2026.Pages
 
         public void Login()
         {
-            DriverFactory.Driver.FindElement(Username).SendKeys("Admin");
+            DriverFactory.Driver!.FindElement(Username).SendKeys("Admin");
             DriverFactory.Driver.FindElement(Password).SendKeys("admin123");
             DriverFactory.Driver.FindElement(LoginButton).Click();
         }
 
         public void Login(string usernaem, string pwd)
         {
-            DriverFactory.Driver.FindElement(Username).SendKeys(usernaem);
+            DriverFactory.Driver!.FindElement(Username).SendKeys(usernaem);
             DriverFactory.Driver.FindElement(Password).SendKeys(pwd);
             DriverFactory.Driver.FindElement(LoginButton).Click();
         }
         public string GetTitle()
         {
-            return DriverFactory.Driver.Title;
+            return DriverFactory.Driver!.Title;
         }
     }
 }

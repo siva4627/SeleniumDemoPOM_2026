@@ -1,12 +1,5 @@
-﻿using Microsoft.Testing.Platform.Extensions.Messages;
-using NPOI.OpenXmlFormats.Dml;
-using NPOI.SS.UserModel;
+﻿using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Selenium_POM_2026.Utilities
 {
@@ -16,7 +9,7 @@ namespace Selenium_POM_2026.Utilities
 
         public ExcelReader(string filepath, string sheetname)
         {
-           using FileStream file = new FileStream(filepath, FileMode.Open, FileAccess.Read);
+            using FileStream file = new FileStream(filepath, FileMode.Open, FileAccess.Read);
             XSSFWorkbook workbook = new XSSFWorkbook(file);
             sheet = workbook.GetSheet(sheetname);
         }
@@ -45,17 +38,15 @@ namespace Selenium_POM_2026.Utilities
 
         public string GetCellData(int row, int col)
         {
-            //IRow Currentrow = sheet.GetRow(row);
-            //return Currentrow.GetCell(col).ToString();
             return sheet?
             .GetRow(row)?
             .GetCell(col)?
-            .ToString() ?? string.Empty;  //Prevernt NullReferenceException
+            .ToString() ?? string.Empty;
         }
 
         public int GetRowCount()
         {
-           // return sheet.LastRowNum;        //returns the last row index, not total count.
+            //returns the last row index, not total count.
             return sheet.LastRowNum + 1;
         }
     }

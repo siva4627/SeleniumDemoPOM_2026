@@ -13,7 +13,7 @@ namespace Selenium_POM_2026.Tests
     [TestFixture]
     [AllureNUnit]
     [Category("sanity")]
-   // [Parallelizable(ParallelScope.All)]
+    // [Parallelizable(ParallelScope.All)]
     internal class AdminTests : BaseTest
     {
         [Test]
@@ -32,7 +32,6 @@ namespace Selenium_POM_2026.Tests
         }
 
         [Test]
-        //[Ignore("not needed now")]
         public void DeleteUserTest()
         {
             LoginPage loginPage = new LoginPage(DriverFactory.Driver);

@@ -1,13 +1,7 @@
 ﻿using OpenQA.Selenium;
-using OpenQA.Selenium.Firefox;
 using Selenium_POM_2026.Base;
 using Selenium_POM_2026.Driver;
 using Selenium_POM_2026.Utilities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Selenium_POM_2026
 {
@@ -30,7 +24,7 @@ namespace Selenium_POM_2026
 
         public IWebElement NavigateToPIMTabs()                                //This will navigate to EmployeeList tabs
         {
-            var element = DriverFactory.Driver.FindElement(MenuItem("Employee List"));
+            var element = DriverFactory.Driver!.FindElement(MenuItem("Employee List"));
             element.Click();
             return element;
         }
@@ -38,7 +32,7 @@ namespace Selenium_POM_2026
         public void DeleteEmployee(string id)
         {
             NavigateToPIMTabs();
-            IList<IWebElement> content = DriverFactory.Driver.FindElements(UserTable);
+            IList<IWebElement> content = DriverFactory.Driver!.FindElements(UserTable);
             for (int i = 0; i < content.Count; i++)
             {
                 //. is very important and ./(Immediate child) vs .//(Children, grandchildren, great-grandchildren, etc.)
@@ -57,10 +51,10 @@ namespace Selenium_POM_2026
             NavigateToPIMTabs();
             while (true)
             {
-                IList<IWebElement> content = DriverFactory.Driver.FindElements(UserTable);
+                IList<IWebElement> content = DriverFactory.Driver!.FindElements(UserTable);
                 bool employeeFound = false;
 
-                for(int i = 0; i < content.Count; i++)
+                for (int i = 0; i < content.Count; i++)
                 {
                     var row = content[i].FindElement(By.XPath(".//div[@role='cell'][2]"));
                     if (row.Text == id)

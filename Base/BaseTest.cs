@@ -1,11 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Allure.Net.Commons;
-using Allure.NUnit;
-using Allure.NUnit.Attributes;
+﻿using Allure.Net.Commons;
 using NUnit.Framework;
 using OpenQA.Selenium;
 using Selenium_POM_2026.Driver;

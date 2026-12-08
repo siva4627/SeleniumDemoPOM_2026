@@ -8,17 +8,17 @@ namespace Selenium_POM_2026.API_Tests.Dummy_Json
     [TestFixture]
     [NUnit.Framework.Category("API")]
     [AllureNUnit]
-    public class BearerTokeAuth
+    public class BearerTokenAuth
     {
-        private string URL = "https://dummyjson.com";
-        private RestClient RestClient;
+        private string _baseUrl = "https://dummyjson.com";
+        private RestClient _restClient;
 
-        public BearerTokeAuth()
+        public BearerTokenAuth()
         {
-            RestClient = new RestClient(URL);
+            _restClient = new RestClient(_baseUrl);
         }
 
-        public async Task<List<string?>> Login()
+        public async Task<List<string>> Login()
         {
             var request = new RestRequest("/auth/login", Method.Post);
             var body = new
@@ -28,14 +28,14 @@ namespace Selenium_POM_2026.API_Tests.Dummy_Json
                 expiresInMins = 30
             };
             request.AddJsonBody(body);
-            var response = await RestClient.ExecuteAsync<LoginResponseModel>(request);
+            var response = await _restClient.ExecuteAsync<LoginResponseModel>(request);
             var data = response.Data!;
             Assert.That(response.Content, Is.Not.Null);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            List<string?> Tokes = new List<string?>();
-            Tokes.Add(data.accessToken);
-            Tokes.Add(data.refreshToken);
-            return Tokes;
+            List<string> tokens = new List<string>();
+            tokens.Add(data.AccessToken);
+            tokens.Add(data.RefreshToken);
+            return tokens;
         }
 
         [Test]
@@ -54,11 +54,11 @@ namespace Selenium_POM_2026.API_Tests.Dummy_Json
             var tokens = await Login();
             var request = new RestRequest("auth/me", Method.Get);
             request.AddHeader("Authorization", $"Bearer {tokens[0]}");
-            var response = await RestClient.ExecuteAsync<LoginResponseModel>(request);
+            var response = await _restClient.ExecuteAsync<LoginResponseModel>(request);
             var data = response.Data!;
             Assert.That(response.Content, Is.Not.Null);
-            Assert.That(data.email, Is.EqualTo("emily.johnson@x.dummyjson.com"));
-            Assert.That(data.firstName, Is.EqualTo("Emily"));
+            Assert.That(data.Email, Is.EqualTo("emily.johnson@x.dummyjson.com"));
+            Assert.That(data.FirstName, Is.EqualTo("Emily"));
             Console.WriteLine(response.StatusCode);
             Console.WriteLine(response.Content);
         }
@@ -67,34 +67,34 @@ namespace Selenium_POM_2026.API_Tests.Dummy_Json
         public async Task GetAccessTokenByUsingRefreshToken()
         {
             var tokens = await Login();
-            var refreshtoken = tokens[1];
-            Console.WriteLine(refreshtoken);
+            var refreshToken = tokens[1];
+            Console.WriteLine(refreshToken);
             var request = new RestRequest("auth/refresh", Method.Post);
             request.AddHeader("Content-Type", "application/json");
             var body = new
             {
-                refreshToken = refreshtoken,
+                refreshToken = refreshToken,
                 expiresInMins = 30
             };
             request.AddBody(body);
-            var response = await RestClient.ExecuteAsync<LoginResponseModel>(request);
+            var response = await _restClient.ExecuteAsync<LoginResponseModel>(request);
             var data = response.Data!;
             Assert.That(response.Content, Is.Not.Null);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(data.accessToken, Is.Not.Null);
+            Assert.That(data.AccessToken, Is.Not.Null);
         }
     }
 
     public class LoginResponseModel
     {
-        public int id { get; set; }
-        public string? username { get; set; }
-        public string? email { get; set; }
-        public string? firstName { get; set; }
-        public string? lastName { get; set; }
-        public string? gender { get; set; }
-        public string? image { get; set; }
-        public string? accessToken { get; set; }
-        public string? refreshToken { get; set; }
+        public int Id { get; set; }
+        public string Username { get; set; }
+        public string Email { get; set; }
+        public string FirstName { get; set; }
+        public string LastName { get; set; }
+        public string Gender { get; set; }
+        public string Image { get; set; }
+        public string AccessToken { get; set; }
+        public string RefreshToken { get; set; }
     }
 }

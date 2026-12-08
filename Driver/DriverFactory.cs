@@ -3,11 +3,6 @@ using OpenQA.Selenium.Chrome;
 using OpenQA.Selenium.Edge;
 using OpenQA.Selenium.Firefox;
 using OpenQA.Selenium.Remote;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Selenium_POM_2026.Driver
 {
@@ -56,8 +51,6 @@ namespace Selenium_POM_2026.Driver
             return string.IsNullOrWhiteSpace(remoteUrl)
                 ? new ChromeDriver(options)
                 : new RemoteWebDriver(new Uri(remoteUrl), options);
-
-            //return new ChromeDriver(options);
         }
 
         private static IWebDriver CreateEdgeDriver(bool headless)
@@ -71,10 +64,6 @@ namespace Selenium_POM_2026.Driver
                 options.AddArgument("--disable-gpu");
                 options.AddArgument("--window-size=1920,1080");
             }
-            // Use a dedicated writable profile folder per test/run so profile locks don't kill startup
-            //string profileDir = Path.Combine(Path.GetTempPath(), "EdgeProfile_" + Guid.NewGuid().ToString("N"));
-            //options.AddArgument($"--user-data-dir={profileDir}");
-            //options.AddArgument($@"--user-data-dir=C:\Temp\EdgeProfile_{Guid.NewGuid():N}");
             options.AcceptInsecureCertificates = true;
 
             var remoteUrl = Environment.GetEnvironmentVariable("SELENIUM_REMOTE_URL");
@@ -82,8 +71,6 @@ namespace Selenium_POM_2026.Driver
             return string.IsNullOrWhiteSpace(remoteUrl)
                 ? new EdgeDriver(options)
                 : new RemoteWebDriver(new Uri(remoteUrl), options);
-
-            //return new EdgeDriver(options);
         }
 
         private static IWebDriver CreateFirefoxDriver(bool headless)
@@ -102,8 +89,6 @@ namespace Selenium_POM_2026.Driver
             return string.IsNullOrWhiteSpace(remoteUrl)
                 ? new FirefoxDriver(options)
                 : new RemoteWebDriver(new Uri(remoteUrl), options);
-
-            //return new FirefoxDriver(options);
         }
 
         public static void QuitDriver()

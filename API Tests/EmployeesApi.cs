@@ -11,17 +11,17 @@ namespace Selenium_POM_2026.API_Tests
     [AllureNUnit]
     public class EmployeesApi
     {
-        private OrangeHrmApi _organisationHrmApi;
+        private OrangeHrmApi _orangeHrmApi;
 
         public EmployeesApi()
         {
-            _organisationHrmApi = new OrangeHrmApi();
+            _orangeHrmApi = new OrangeHrmApi();
         }
 
         [Test]
         public async Task GetEmployee()
         {
-            await _organisationHrmApi.Login();
+            await _orangeHrmApi.Login();
             var request = new RestRequest("web/index.php/api/v2/pim/employees", Method.Get)
                 .AddQueryParameter("limit", "50")
                 .AddQueryParameter("offset", "0")
@@ -31,62 +31,62 @@ namespace Selenium_POM_2026.API_Tests
                 .AddQueryParameter("sortOrder", "ASC");
             request.AddHeader("Content-Type", "application/json");
 
-            var response = await _organisationHrmApi.restClient.ExecuteAsync<EmployeeResponseModel>(request);
-            var data = response.Data?.data!;
+            var response = await _orangeHrmApi.Client.ExecuteAsync<EmployeeResponseModel>(request);
+            var data = response.Data?.Data!;
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(response.Content, Is.Not.Null);
-            Assert.That(data[1].firstName, Is.Not.Null);
+            Assert.That(data[1].FirstName, Is.Not.Null);
         }
 
         [Test]
         public async Task CreateEmployee()
         {
-            await _organisationHrmApi.Login();
+            await _orangeHrmApi.Login();
             var request = new RestRequest("web/index.php/api/v2/pim/employees", Method.Post);
             var body = new AddEmployeeRequestModel()
             {
-                empPicture = null,
-                employeeId = Guid.NewGuid().ToString("N")[..6],
-                firstName = Guid.NewGuid().ToString("N")[..5],
-                lastName = Guid.NewGuid().ToString("N")[..8],
-                middleName = Guid.NewGuid().ToString("N")[..5]
+                EmpPicture = null,
+                EmployeeId = Guid.NewGuid().ToString("N")[..6],
+                FirstName = Guid.NewGuid().ToString("N")[..5],
+                LastName = Guid.NewGuid().ToString("N")[..8],
+                MiddleName = Guid.NewGuid().ToString("N")[..5]
             };
             request.AddHeader("Content-Type", "application/json");
             request.AddBody(body);
-            var response = await _organisationHrmApi.restClient.ExecuteAsync<AddEmployeeResponseModel>(request);
-            var data = response.Data?.data!;
+            var response = await _orangeHrmApi.Client.ExecuteAsync<AddEmployeeResponseModel>(request);
+            var data = response.Data?.Data!;
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(response.Content, Is.Not.Null);
-            Assert.That(data.employeeId, Is.EqualTo(body.employeeId));
-            Assert.That(data.firstName, Is.EqualTo(body.firstName));
-            Assert.That(data.lastName, Is.EqualTo(body.lastName));
+            Assert.That(data.EmployeeId, Is.EqualTo(body.EmployeeId));
+            Assert.That(data.FirstName, Is.EqualTo(body.FirstName));
+            Assert.That(data.LastName, Is.EqualTo(body.LastName));
         }
 
-        public async Task<int> CreateEmpandGetNum()
+        public async Task<int> CreateEmployeeAndGetNumber()
         {
-            await _organisationHrmApi.Login();
+            await _orangeHrmApi.Login();
             var request = new RestRequest("web/index.php/api/v2/pim/employees", Method.Post);
             var body = new AddEmployeeRequestModel()
             {
-                empPicture = null,
-                employeeId = Guid.NewGuid().ToString("N")[..6],
-                firstName = Guid.NewGuid().ToString("N")[..6],
-                lastName = Guid.NewGuid().ToString("N")[..6],
-                middleName = Guid.NewGuid().ToString("N")[..6]
+                EmpPicture = null,
+                EmployeeId = Guid.NewGuid().ToString("N")[..6],
+                FirstName = Guid.NewGuid().ToString("N")[..6],
+                LastName = Guid.NewGuid().ToString("N")[..6],
+                MiddleName = Guid.NewGuid().ToString("N")[..6]
             };
             request.AddHeader("Content-Type", "application/json");
             request.AddBody(body);
-            var response = await _organisationHrmApi.restClient.ExecuteAsync<AddEmployeeResponseModel>(request);
-            var data = response.Data?.data!;
-            return data.empNumber;
+            var response = await _orangeHrmApi.Client.ExecuteAsync<AddEmployeeResponseModel>(request);
+            var data = response.Data?.Data!;
+            return data.EmpNumber;
         }
 
         [Test]
         public async Task UpdateEmployee()
         {
-            int empNumber = await CreateEmpandGetNum();
+            int employeeNumber = await CreateEmployeeAndGetNumber();
             var request = new RestRequest("web/index.php/api/v2/pim/employees/{empNumber}/personal-details", Method.Put);
-            request.AddUrlSegment("empNumber", empNumber);
+            request.AddUrlSegment("empNumber", employeeNumber);
             var body = new UpdateRequestModel
             {
                 Birthday = "1992-02-06",
@@ -100,25 +100,25 @@ namespace Selenium_POM_2026.API_Tests
                 OtherId = "95365"
             };
             request.AddBody(body);
-            var response = await _organisationHrmApi.restClient.ExecuteAsync<UpdateResponseModel>(request);
+            var response = await _orangeHrmApi.Client.ExecuteAsync<UpdateResponseModel>(request);
             Console.WriteLine(response.Content);
             Assert.That(response, Is.Not.Null);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(response.Data?.data!.gender.ToString(), Is.EqualTo(body.Gender));
-            Assert.That(response.Data?.data!.firstName, Is.EqualTo(body.FirstName));
+            Assert.That(response.Data?.Data!.Gender.ToString(), Is.EqualTo(body.Gender));
+            Assert.That(response.Data?.Data!.FirstName, Is.EqualTo(body.FirstName));
         }
 
         [Test]
         public async Task DeleteEmployee()
         {
-            int empNUmber = await CreateEmpandGetNum();
+            int employeeNumber = await CreateEmployeeAndGetNumber();
             var request = new RestRequest("web/index.php/api/v2/pim/employees", Method.Delete);
-            var body = new 
+            var body = new
             {
-                ids = new[] { empNUmber }
+                ids = new[] { employeeNumber }
             };
             request.AddBody(body);
-            var response = await _organisationHrmApi.restClient.ExecuteAsync(request);
+            var response = await _orangeHrmApi.Client.ExecuteAsync(request);
             Assert.That(response.Content, Is.Not.Null);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         }
@@ -126,145 +126,193 @@ namespace Selenium_POM_2026.API_Tests
 
     public class AddEmployeeRequestModel
     {
-        public string? empPicture {  get; set; }
-        public string? employeeId { get; set; }
-        public string? firstName { get; set; }
-        public string? lastName { get; set; }
-        public string? middleName { get; set; }
+        [JsonPropertyName("empPicture")]
+        public string EmpPicture { get; set; }
+        [JsonPropertyName("employeeId")]
+        public string EmployeeId { get; set; }
+        [JsonPropertyName("firstName")]
+        public string FirstName { get; set; }
+        [JsonPropertyName("lastName")]
+        public string LastName { get; set; }
+        [JsonPropertyName("middleName")]
+        public string MiddleName { get; set; }
     }
 
     public class AddEmployeeResponse
     {
-        public int empNumber { get; set; }
-        public string? lastName { get; set; }
-        public string? firstName { get; set; }
-        public string? middleName { get; set; }
-        public string? employeeId { get; set; }
+        [JsonPropertyName("empNumber")]
+        public int EmpNumber { get; set; }
+        [JsonPropertyName("lastName")]
+        public string LastName { get; set; }
+        [JsonPropertyName("firstName")]
+        public string FirstName { get; set; }
+        [JsonPropertyName("middleName")]
+        public string MiddleName { get; set; }
+        [JsonPropertyName("employeeId")]
+        public string EmployeeId { get; set; }
     }
 
     public class AddEmployeeResponseModel
     {
-        public AddEmployeeResponse? data { get; set; }
+        [JsonPropertyName("data")]
+        public AddEmployeeResponse Data { get; set; }
     }
 
     public class UpdateRequestModel
     {
         [JsonPropertyName("birthday")]
-        public string? Birthday { get; set; }
+        public string Birthday { get; set; }
 
         [JsonPropertyName("drivingLicenseExpiredDate")]
         public DateTime? DrivingLicenseExpiredDate { get; set; }
 
         [JsonPropertyName("drivingLicenseNo")]
-        public string? DrivingLicenseNo { get; set; }
+        public string DrivingLicenseNo { get; set; }
 
         [JsonPropertyName("employeeId")]
-        public string? EmployeeId { get; set; }
+        public string EmployeeId { get; set; }
 
         [JsonPropertyName("firstName")]
-        public string? FirstName { get; set; }
+        public string FirstName { get; set; }
 
         [JsonPropertyName("gender")]
-        public string? Gender { get; set; }
+        public string Gender { get; set; }
 
         [JsonPropertyName("lastName")]
-        public string? LastName { get; set; }
+        public string LastName { get; set; }
 
         [JsonPropertyName("middleName")]
-        public string? MiddleName { get; set; }
+        public string MiddleName { get; set; }
 
         [JsonPropertyName("otherId")]
-        public string? OtherId { get; set; }
+        public string OtherId { get; set; }
     }
 
     public class UpdateEmployee
     {
-        public int empNumber { get; set; }
-        public string? lastName { get; set; }
-        public string? firstName { get; set; }
-        public string? middleName { get; set; }
-        public string? employeeId { get; set; }
-        public int gender { get; set; }
+        [JsonPropertyName("empNumber")]
+        public int EmpNumber { get; set; }
+        [JsonPropertyName("lastName")]
+        public string LastName { get; set; }
+        [JsonPropertyName("firstName")]
+        public string FirstName { get; set; }
+        [JsonPropertyName("middleName")]
+        public string MiddleName { get; set; }
+        [JsonPropertyName("employeeId")]
+        public string EmployeeId { get; set; }
+        [JsonPropertyName("gender")]
+        public int Gender { get; set; }
     }
 
     public class Nationality
     {
-        public int id { get; set; }
-        public string? name { get; set; }
+        [JsonPropertyName("id")]
+        public int Id { get; set; }
+        [JsonPropertyName("name")]
+        public string Name { get; set; }
     }
 
     public class UpdateResponseModel
     {
-        public UpdateEmployee? data { get; set; }
+        [JsonPropertyName("data")]
+        public UpdateEmployee Data { get; set; }
     }
 
     public class EmployeeDetails
     {
-        public int empNumber {  get; set; }
-        public string? lastName { get; set; }
-        public string? firstName { get; set; }
-        public string? middleName { get; set; }
-        public string? employeeId { get; set; }
-        public JobTitle? jobTitle { get; set; }
-        public EmployeeStatus? empStatus { get; set; }
+        [JsonPropertyName("empNumber")]
+        public int EmpNumber { get; set; }
+        [JsonPropertyName("lastName")]
+        public string LastName { get; set; }
+        [JsonPropertyName("firstName")]
+        public string FirstName { get; set; }
+        [JsonPropertyName("middleName")]
+        public string MiddleName { get; set; }
+        [JsonPropertyName("employeeId")]
+        public string EmployeeId { get; set; }
+        [JsonPropertyName("jobTitle")]
+        public JobTitle JobTitle { get; set; }
+        [JsonPropertyName("empStatus")]
+        public EmployeeStatus EmployeeStatus { get; set; }
     }
 
     public class JobTitle
     {
-        public string? title { get; set; }
+        [JsonPropertyName("title")]
+        public string Title { get; set; }
     }
 
-    public class  EmployeeStatus
+    public class EmployeeStatus
     {
-        public string? name { get; set; }
+        [JsonPropertyName("name")]
+        public string Name { get; set; }
     }
 
     public class EmpMeta
     {
         [JsonPropertyName("total")]
-        public int total { get; set; }
+        public int Total { get; set; }
     }
     public class EmployeeResponseModel
     {
-        public List<EmployeeDetails>? data { get; set; } 
-        public EmpMeta? Meta { get; set; }
+        [JsonPropertyName("data")]
+        public List<EmployeeDetails> Data { get; set; }
+        [JsonPropertyName("meta")]
+        public EmpMeta Meta { get; set; }
     }
 
     public class CreateRequestModel
     {
-        public int empNUmber { get; set; }
-        public string? passowrd { get; set; }
-        public string? username { get; set; }
-        public bool status { get; set; }
-        public int userRoleId { get; set; }
+        [JsonPropertyName("empNumber")]
+        public int EmpNumber { get; set; }
+        [JsonPropertyName("password")]
+        public string Password { get; set; }
+        [JsonPropertyName("username")]
+        public string UserName { get; set; }
+        [JsonPropertyName("status")]
+        public bool Status { get; set; }
+        [JsonPropertyName("userRoleId")]
+        public int UserRoleId { get; set; }
     }
 
-    public class Createemployee
+    public class CreateEmployee
     {
-        public int id { get; private set; }
-        public string? userName { get; set; }
-        public bool status { get; set; }
-        public Newdetails? details { get; set; }
-        public NewUserRole? UserRole { get; set; }
+        [JsonPropertyName("id")]
+        public int Id { get; private set; }
+        [JsonPropertyName("userName")]
+        public string UserName { get; set; }
+        [JsonPropertyName("status")]
+        public bool Status { get; set; }
+        [JsonPropertyName("details")]
+        public NewDetails Details { get; set; }
+        [JsonPropertyName("userRole")]
+        public NewUserRole UserRole { get; set; }
     }
 
-    public class Newdetails
+    public class NewDetails
     {
-        public int empNumber { get; set; }
-        public string? lastName { get; set; }
-        public string? firstName { get; set; }
-        public string? middleName { get; set; }
-        public string? employeeId { get; set; }
+        [JsonPropertyName("empNumber")]
+        public int EmpNumber { get; set; }
+        [JsonPropertyName("lastName")]
+        public string LastName { get; set; }
+        [JsonPropertyName("firstName")]
+        public string FirstName { get; set; }
+        [JsonPropertyName("middleName")]
+        public string MiddleName { get; set; }
+        [JsonPropertyName("employeeId")]
+        public string EmployeeId { get; set; }
     }
 
     public class NewUserRole
     {
-        public int id { get; set; }
+        [JsonPropertyName("id")]
+        public int Id { get; set; }
     }
 
     public class CreateUserResponseModel
     {
-        public Createemployee? data {  get; set; }
+        [JsonPropertyName("data")]
+        public CreateEmployee Data { get; set; }
     }
 
 }

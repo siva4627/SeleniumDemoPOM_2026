@@ -11,26 +11,26 @@ namespace Selenium_POM_2026.API_Tests
     [AllureNUnit]
     public class OrangeHrmApi
     {
-        public RestClient restClient;
-        private RestRequest? request;
-        private CookieContainer cookieContainer;
-        private readonly string BaseURL = "https://opensource-demo.orangehrmlive.com";
+        public RestClient Client { get; private set; }
+        private RestRequest _request;
+        private CookieContainer _cookieContainer;
+        private readonly string _baseUrl = "https://opensource-demo.orangehrmlive.com";
 
         public OrangeHrmApi()
         {
-            cookieContainer = new CookieContainer();
-            var options = new RestClientOptions(BaseURL)
+            _cookieContainer = new CookieContainer();
+            var options = new RestClientOptions(_baseUrl)
             {
                 FollowRedirects = false,
-                CookieContainer = cookieContainer
+                CookieContainer = _cookieContainer
             };
-            restClient = new RestClient(options);
+            Client = new RestClient(options);
         }
 
         public async Task<string> GetToken()
         {
-            request = new RestRequest("/web/index.php/auth/login", Method.Get);
-            var response = await restClient.ExecuteAsync(request);
+            _request = new RestRequest("/web/index.php/auth/login", Method.Get);
+            var response = await Client.ExecuteAsync(_request);
             var html = response.Content;
             var match = Regex.Match(html!, @":token=""&quot;(.*?)&quot;""");
             string token = string.Empty;
@@ -40,7 +40,7 @@ namespace Selenium_POM_2026.API_Tests
                 token = match.Groups[1].Value;
             }
 
-            foreach (Cookie cookie in cookieContainer.GetCookies(new Uri(BaseURL)))
+            foreach (Cookie cookie in _cookieContainer.GetCookies(new Uri(_baseUrl)))
             {
                 Console.WriteLine($"{cookie.Name}={cookie.Value}");
             }
@@ -49,20 +49,20 @@ namespace Selenium_POM_2026.API_Tests
         public async Task Login()
         {
             var request = new RestRequest("web/index.php/auth/validate", Method.Post);
-            var _token = await GetToken();
-            request = new RestRequest(
+            var token = await GetToken();
+            _request = new RestRequest(
                 "/web/index.php/auth/validate",
                 Method.Post);
 
-            request.AddStringBody(
-                $"_token={_token}&username=Admin&password=admin123",
+            _request.AddStringBody(
+                $"_token={token}&username=Admin&password=admin123",
                 DataFormat.None);
 
-            request.AddHeader(
+            _request.AddHeader(
                 "Content-Type",
                 "application/x-www-form-urlencoded");
 
-            var response = await restClient.ExecuteAsync(request);
+            var response = await Client.ExecuteAsync(_request);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Found));
             Assert.That(response.Content, Is.Not.Null);
         }
@@ -70,37 +70,40 @@ namespace Selenium_POM_2026.API_Tests
         public async Task LoginTest()
         {
             var request = new RestRequest("web/index.php/auth/validate", Method.Post);
-            var _token = await GetToken();
-            request = new RestRequest(
+            var token = await GetToken();
+            _request = new RestRequest(
                 "/web/index.php/auth/validate",
                 Method.Post);
 
-            request.AddStringBody(
-                $"_token={_token}&username=Admin&password=admin123",
+            _request.AddStringBody(
+                $"_token={token}&username=Admin&password=admin123",
                 DataFormat.None);
 
-            request.AddHeader(
+            _request.AddHeader(
                 "Content-Type",
                 "application/x-www-form-urlencoded");
 
-            var response = await restClient.ExecuteAsync(request);
-            foreach (Cookie cookie in cookieContainer.GetCookies(
-                        new Uri(BaseURL)))
+            var response = await Client.ExecuteAsync(_request);
+            foreach (Cookie cookie in _cookieContainer.GetCookies(
+                        new Uri(_baseUrl)))
             {
                 Console.WriteLine(
                     $"{cookie.Name}={cookie.Value}");
             }
             var content = response.Content;
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Found));
-            foreach (var header in response.Headers)
+            if (response.Headers != null)
             {
-                Console.WriteLine($"header Name {header.Name} = {header.Value}");
+                foreach (var header in response.Headers)
+                {
+                    Console.WriteLine($"header Name {header.Name} = {header.Value}");
+                }
             }
             //Fetching the list of users
-            request = new RestRequest("web/index.php/api/v2/admin/users", Method.Get);
-            var responsefeth = await restClient.ExecuteAsync<UsersResponse>(request);
-            Assert.That(responsefeth.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            var firstUser = responsefeth.Data?.Data?.FirstOrDefault();
+            _request = new RestRequest("web/index.php/api/v2/admin/users", Method.Get);
+            var responseFetch = await Client.ExecuteAsync<UsersResponse>(_request);
+            Assert.That(responseFetch.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            var firstUser = responseFetch.Data?.Data?.FirstOrDefault();
 
             Assert.That(firstUser?.Employee?.FirstName ?? string.Empty, Is.Not.Empty);
             Assert.That(firstUser?.UserRole?.DisplayName ?? string.Empty, Is.EqualTo("Admin"));
@@ -110,39 +113,40 @@ namespace Selenium_POM_2026.API_Tests
     public class User
     {
         public int? Id { get; set; }
-        public string? userName { get; set; }
-        public Employee? Employee { get; set; }
+        [System.Text.Json.Serialization.JsonPropertyName("userName")]
+        public string UserName { get; set; }
+        public Employee Employee { get; set; }
 
-        public UserRole? UserRole { get; set; }
+        public UserRole UserRole { get; set; }
     }
 
     public class Employee
     {
-        public int? EmpNumber { get; set; }
-        public string? EmployeeId { get; set; }
-        public string? FirstName { get; set; }
-        public string? MiddleName { get; set; }
+        public int EmpNumber { get; set; }
+        public string EmployeeId { get; set; }
+        public string FirstName { get; set; }
+        public string MiddleName { get; set; }
     }
 
     public class UserRole
     {
-        public string? DisplayName { get; set; }
+        public string DisplayName { get; set; }
     }
     public class Meta
     {
-        public int? Total { get; set; }
+        public int Total { get; set; }
     }
     public class UsersResponse
     {
-        public List<User>? Data { get; set; }
-        public Meta? Meta { get; set; }
+        public List<User> Data { get; set; }
+        public Meta Meta { get; set; }
     }
 
     public class CreateUsersResponse
     {
-        public User? Data { get; set; }
-        public List<object>? Meta { get; set; }
-        public List<object>? Rels { get; set; }
+        public User Data { get; set; }
+        public List<object> Meta { get; set; }
+        public List<object> Rels { get; set; }
     }
 
 }

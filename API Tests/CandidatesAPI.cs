@@ -5,21 +5,21 @@ using System.Text.Json.Serialization;
 
 namespace Selenium_POM_2026.API_Tests
 {
-    internal class CandidatesAPI
+    internal class CandidatesApi
     {
-        private OrangeHrmApi OrangeHrmApi;
+        private OrangeHrmApi _orangeHrmApi;
 
-        public CandidatesAPI()
+        public CandidatesApi()
         {
-            OrangeHrmApi = new OrangeHrmApi();
+            _orangeHrmApi = new OrangeHrmApi();
         }
 
         [Test]
-        public async Task ValidateAddCanditate()
+        public async Task ValidateAddCandidate()
         {
-            await OrangeHrmApi.Login();
+            await _orangeHrmApi.Login();
             var request = new RestRequest("web/index.php/api/v2/recruitment/candidates", Method.Post);
-            var body = new AddCanditateRequestModel
+            var body = new AddCandidateRequestModel
             {
                 Comment = "Strong background in backend API development.",
                 KeepData = true,
@@ -30,26 +30,26 @@ namespace Selenium_POM_2026.API_Tests
                 Keywords = "C#, .NET, REST API, SQL",
                 LastName = Guid.NewGuid().ToString("N")[..6],
                 MiddleName = Guid.NewGuid().ToString("N")[..6],
-                VacancyId = null,  
+                VacancyId = null,
             };
             request.AddBody(body);
-            var response = await OrangeHrmApi.restClient.ExecuteAsync<AddCandidateResponse>(request);
+            var response = await _orangeHrmApi.Client.ExecuteAsync<AddCandidateResponse>(request);
             Console.WriteLine(response.Content);
             Assert.That(response.Content, Is.Not.Null);
-            var canditateData = response.Data?.data;
+            var candidateData = response.Data?.Data;
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(canditateData!.FirstName, Is.EqualTo(body.FirstName));
-            Assert.That(canditateData.LastName, Is.EqualTo(body.LastName));
-            Assert.That(canditateData.Email, Is.EqualTo(body.Email));
+            Assert.That(candidateData!.FirstName, Is.EqualTo(body.FirstName));
+            Assert.That(candidateData.LastName, Is.EqualTo(body.LastName));
+            Assert.That(candidateData.Email, Is.EqualTo(body.Email));
         }
 
         [Test]
-        public async Task ValidateEditCanditate()
+        public async Task ValidateEditCandidate()
         {
-            int id = await CreateCandidateAndGetID();
+            int id = await CreateCandidateAndGetId();
             var request = new RestRequest("web/index.php/api/v2/recruitment/candidates/{id}", Method.Put);
             request.AddUrlSegment("id", id);
-            var body = new AddCanditateRequestModel
+            var body = new AddCandidateRequestModel
             {
                 Comment = "Guid.NewGuid().ToString(\"N\")[..6]",
                 KeepData = true,
@@ -63,28 +63,28 @@ namespace Selenium_POM_2026.API_Tests
                 VacancyId = null,
             };
             request.AddBody(body);
-            var response = await OrangeHrmApi.restClient.ExecuteAsync<EditCandidateResponse>(request);
+            var response = await _orangeHrmApi.Client.ExecuteAsync<EditCandidateResponse>(request);
             Console.WriteLine(response.Content);
             Assert.That(response.Content, Is.Not.Null);
-            var canditateData = response.Data?.data;
+            var candidateData = response.Data?.Data;
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(canditateData!.FirstName, Is.EqualTo(body.FirstName));
-            Assert.That(canditateData.LastName, Is.EqualTo(body.LastName));
-            Assert.That(canditateData.Email, Is.EqualTo(body.Email));
+            Assert.That(candidateData!.FirstName, Is.EqualTo(body.FirstName));
+            Assert.That(candidateData.LastName, Is.EqualTo(body.LastName));
+            Assert.That(candidateData.Email, Is.EqualTo(body.Email));
         }
 
         [Test]
         public async Task GetCandidateList()
         {
-            await OrangeHrmApi.Login();
+            await _orangeHrmApi.Login();
             var request = new RestRequest("web/index.php/api/v2/recruitment/candidates", Method.Get);
             request.AddParameter("limit", 50);    // is similar to AddQueryParameter
             request.AddParameter("offset", 0);    //Prefer AddQueryParameter for readability
             request.AddParameter("model", "list");
             request.AddParameter("sortField", "candidate.dateOfApplication");
             request.AddParameter("sortOrder", "DESC");
-            var response = await OrangeHrmApi.restClient.ExecuteAsync<GetCandidateResponseModel>(request);
-            var data = response.Data?.data;
+            var response = await _orangeHrmApi.Client.ExecuteAsync<GetCandidateResponseModel>(request);
+            var data = response.Data?.Data;
             Assert.That(response, Is.Not.Null);
             Assert.That(response!.Content, Is.Not.Null);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
@@ -95,14 +95,14 @@ namespace Selenium_POM_2026.API_Tests
         [Test]
         public async Task DeleteCandidate()
         {
-            int id = await CreateCandidateAndGetID();
+            int id = await CreateCandidateAndGetId();
             var request = new RestRequest("web/index.php/api/v2/recruitment/candidates", Method.Delete);
             var body = new
             {
                 ids = new[] { id }
             };
             request.AddJsonBody(body);
-            var response = await OrangeHrmApi.restClient.ExecuteAsync(request);
+            var response = await _orangeHrmApi.Client.ExecuteAsync(request);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(response.Content, Is.Not.Null);
         }
@@ -110,11 +110,10 @@ namespace Selenium_POM_2026.API_Tests
         [Test]
         public async Task FileHandling()
         {
-            int id = await CreateCandidateAndGetID();
+            int id = await CreateCandidateAndGetId();
             var request = new RestRequest("web/index.php/api/v2/recruitment/candidate/{id}/attachment", Method.Put);
             request.AddUrlSegment("id", id);
             Console.WriteLine(id);
-            //string filePath = @"C:\Users\siva.mohan\OneDrive\Desktop\data.txt";
             string filePath = Path.Combine(AppContext.BaseDirectory, "data.txt");
             byte[] fileBytes = await File.ReadAllBytesAsync(filePath);
             var fileInfo = new FileInfo(filePath);
@@ -131,13 +130,12 @@ namespace Selenium_POM_2026.API_Tests
                 CurrentAttachment = "replaceCurrent"
             };
             request.AddJsonBody(body);
-            var response = await OrangeHrmApi.restClient.ExecuteAsync<FileUploadResponse>(request);
+            var response = await _orangeHrmApi.Client.ExecuteAsync<FileUploadResponse>(request);
             var data = response.Data?.Data;
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(data?.Attachment!.FileName, Does.Contain("data.txt"));
             Console.WriteLine(response.ErrorException?.Message);
 
-            //Try to delete
             var deleteRequest = new RestRequest("web/index.php/api/v2/recruitment/candidate/{id}/attachment", Method.Put);
             deleteRequest.AddUrlSegment("id", id);
             var deleteBody = new
@@ -145,19 +143,18 @@ namespace Selenium_POM_2026.API_Tests
                 CurrentAttachment = "deleteCurrent"
             };
             deleteRequest.AddJsonBody(deleteBody);
-            var Deleteresponse = await OrangeHrmApi.restClient.ExecuteAsync(deleteRequest);
-            Console.WriteLine(Deleteresponse.StatusCode);
-            Assert.That(Deleteresponse.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            var deleteResponse = await _orangeHrmApi.Client.ExecuteAsync(deleteRequest);
+            Console.WriteLine(deleteResponse.StatusCode);
+            Assert.That(deleteResponse.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         }
 
         [Test]
-        public async Task TestMultipartUpload_Petstore()
+        public async Task TestMultipartUploadPetstore()
         {
             var client = new RestClient("https://petstore.swagger.io/v2");
             var request = new RestRequest("pet/{petId}/uploadImage", Method.Post);
             request.AddUrlSegment("petId", 1);
 
-            //string filePath = @"C:\Users\siva.mohan\OneDrive\Desktop\data.txt";
             string filePath = Path.Combine(AppContext.BaseDirectory, "data.txt");
             request.AddFile("file", filePath);
             request.AddParameter("additionalMetadata", "Candidate document test");
@@ -169,11 +166,11 @@ namespace Selenium_POM_2026.API_Tests
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         }
 
-        public async Task<int> CreateCandidateAndGetID()
+        public async Task<int> CreateCandidateAndGetId()
         {
-            await OrangeHrmApi.Login();
+            await _orangeHrmApi.Login();
             var request = new RestRequest("web/index.php/api/v2/recruitment/candidates", Method.Post);
-            var body = new AddCanditateRequestModel
+            var body = new AddCandidateRequestModel
             {
                 Comment = "Strong background in backend API development.",
                 KeepData = true,
@@ -187,112 +184,113 @@ namespace Selenium_POM_2026.API_Tests
                 VacancyId = null,
             };
             request.AddBody(body);
-            var response = await OrangeHrmApi.restClient.ExecuteAsync<AddCandidateResponse>(request);
+            var response = await _orangeHrmApi.Client.ExecuteAsync<AddCandidateResponse>(request);
             int? id = null;
             if (response.IsSuccessful)
             {
-                id = response.Data.data.Id;
+                id = response.Data?.Data?.Id;
             }
             return (int)id;
         }
     }
-    public class AddCanditateRequestModel
+    public class AddCandidateRequestModel
     {
         [JsonPropertyName("comment")]
-        public string? Comment { get; set; }
+        public string Comment { get; set; }
 
         [JsonPropertyName("consentToKeepData")]
         public bool KeepData { get; set; }
 
         [JsonPropertyName("contactNumber")]
-        public string? ContactNumber { get; set;}
+        public string ContactNumber { get; set; }
 
         [JsonPropertyName("dateOfApplication")]
-        public string? DateOfApplication { get; set; }
+        public string DateOfApplication { get; set; }
 
         [JsonPropertyName("email")]
-        public string? Email { get; set; }
+        public string Email { get; set; }
 
         [JsonPropertyName("firstName")]
-        public string? FirstName { get; set; }
+        public string FirstName { get; set; }
 
         [JsonPropertyName("keywords")]
-        public string? Keywords { get; set; }
+        public string Keywords { get; set; }
 
         [JsonPropertyName("lastName")]
-        public string? LastName { get; set; }
+        public string LastName { get; set; }
 
         [JsonPropertyName("middleName")]
-        public string? MiddleName { get; set; }
+        public string MiddleName { get; set; }
 
         [JsonPropertyName("vacancyId")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public int? VacancyId { get; set; }
     }
-    public class EditRequestModel 
+    public class EditRequestModel
     {
-        public AddCanditateRequestModel? EditRequest { get; set; } 
+        public AddCandidateRequestModel EditRequest { get; set; }
     }
-    public class AddCanditateResponseModel
+    public class AddCandidateResponseData
     {
         [JsonPropertyName("id")]
         public int Id { get; set; }
 
         [JsonPropertyName("firstName")]
-        public string? FirstName { get; set; }
+        public string FirstName { get; set; }
 
         [JsonPropertyName("lastName")]
-        public string? LastName { get; set; }
+        public string LastName { get; set; }
 
         [JsonPropertyName("middleName")]
-        public string? MiddleName { get; set; }
+        public string MiddleName { get; set; }
 
         [JsonPropertyName("email")]
-        public string? Email { get; set; }
+        public string Email { get; set; }
     }
     public class AddCandidateResponse
     {
         [JsonPropertyName("data")]
-        public AddCanditateResponseModel? data { get; set; }
+        public AddCandidateResponseData Data { get; set; }
     }
     public class EditCandidateResponse
     {
-        public AddCanditateResponseModel? data { get; set; }
+        [JsonPropertyName("data")]
+        public AddCandidateResponseData Data { get; set; }
     }
-    public class GetCanditateList
+    public class CandidateListItem
     {
         [JsonPropertyName("id")]
         public int Id { get; set; }
 
         [JsonPropertyName("firstName")]
-        public string? FirstName { get; set; }
+        public string FirstName { get; set; }
 
         [JsonPropertyName("lastName")]
-        public string? LastName { get; set; }
+        public string LastName { get; set; }
 
         [JsonPropertyName("middleName")]
-        public string? MiddleName { get; set; }
+        public string MiddleName { get; set; }
 
         [JsonPropertyName("vacancy")]
-        public Vacancy? Vacancy { get; set; }
+        public Vacancy Vacancy { get; set; }
     }
-    
+
     public class Vacancy
     {
         [JsonPropertyName("id")]
         public int Id { get; set; }
 
         [JsonPropertyName("hiringManager")]
-        public HiringManager? HiringManager { get; set; }
+        public HiringManager HiringManager { get; set; }
     }
 
     public class HiringManager
     {
         [JsonPropertyName("firstName")]
-        public string? FirstName {  get; set; }
+        public string FirstName { get; set; }
     }
 
-    public class MetaCandidtate
+    public class MetaCandidate
     {
         [JsonPropertyName("total")]
         public int? Total { get; set; }
@@ -301,10 +299,10 @@ namespace Selenium_POM_2026.API_Tests
     public class GetCandidateResponseModel
     {
         [JsonPropertyName("data")]
-        public List<GetCanditateList>? data { get; set; }
+        public List<CandidateListItem> Data { get; set; }
 
         [JsonPropertyName("meta")]
-        public MetaCandidtate? Meta { get; set; }
+        public MetaCandidate Meta { get; set; }
     }
 
     public class CandidateAttachmentModel
@@ -324,7 +322,7 @@ namespace Selenium_POM_2026.API_Tests
     public class UploadCandidateAttachmentRequestModel
     {
         [JsonPropertyName("attachment")]
-        public CandidateAttachmentModel? Attachment { get; set; } = new();
+        public CandidateAttachmentModel Attachment { get; set; } = new();
 
         [JsonPropertyName("currentAttachment")]
         public string CurrentAttachment { get; set; } = "replaceCurrent";
@@ -333,7 +331,7 @@ namespace Selenium_POM_2026.API_Tests
     public class FileUploadResponse
     {
         [JsonPropertyName("data")]
-        public CandidateAttachmentData? Data { get; set; }
+        public CandidateAttachmentData Data { get; set; }
     }
 
     public class CandidateAttachmentData
@@ -345,17 +343,17 @@ namespace Selenium_POM_2026.API_Tests
         public int CandidateId { get; set; }
 
         [JsonPropertyName("attachment")]
-        public Attachment? Attachment { get; set; }
+        public Attachment Attachment { get; set; }
     }
     public class Attachment
     {
         [JsonPropertyName("fileName")]
-        public string? FileName { get; set; }
+        public string FileName { get; set; }
 
         [JsonPropertyName("fileType")]
-        public string? FileType { get; set; }
+        public string FileType { get; set; }
 
         [JsonPropertyName("fileSize")]
-        public string? FileSize { get; set; }
+        public string FileSize { get; set; }
     }
 }

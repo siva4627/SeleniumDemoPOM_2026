@@ -10,11 +10,10 @@ namespace Selenium_POM_2026.API_Tests
     [NUnit.Framework.Category("API")]
     public class AdminUsersCrud
     {
-        private OrangeHrmApi? _orangeHrmApi;
-        private readonly string BaseUrl = "https://opensource-demo.orangehrmlive.com/";
+        private OrangeHrmApi _orangeHrmApi;
 
         [Test]
-        
+
         public async Task GetLists()
         {
             await GetUsersLists();
@@ -30,7 +29,7 @@ namespace Selenium_POM_2026.API_Tests
         public async Task UpdateUserDataPartially()
         {
             _orangeHrmApi = new OrangeHrmApi();
-            var data = await GetEmpIDNum();
+            var data = await GetEmployeeIdAndNumber();
             var request = new RestRequest($"web/index.php/api/v2/admin/users/{data.EmpId}", Method.Put);
             var name = $"UPDATED+{DateTime.Now:yyyyMMddHHmmss}";
             request.AddHeader("Content-Type", "application/json");
@@ -44,9 +43,9 @@ namespace Selenium_POM_2026.API_Tests
                 username = name
             };
             request.AddJsonBody(body);
-            var response = await _orangeHrmApi.restClient.ExecuteAsync<CreateUsersResponse>(request);
+            var response = await _orangeHrmApi.Client.ExecuteAsync<CreateUsersResponse>(request);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(response.Data?.Data!.userName, Is.EqualTo(name));
+            Assert.That(response.Data?.Data!.UserName, Is.EqualTo(name));
             Console.WriteLine(response.Content);
             Console.WriteLine(response.StatusCode);
         }
@@ -59,12 +58,12 @@ namespace Selenium_POM_2026.API_Tests
             int id = await CreateUser();
             var request = new RestRequest("web/index.php/api/v2/admin/users", Method.Delete);
             request.AddHeader("Content-Type", "application/json");
-            var reqBody = new DeleteUsersReq
+            var reqBody = new DeleteUsersRequest
             {
                 Ids = new[] { id }
             };
             request.AddJsonBody(reqBody);
-            var response = await _orangeHrmApi.restClient.ExecuteAsync(request);
+            var response = await _orangeHrmApi.Client.ExecuteAsync(request);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             Console.WriteLine(response.StatusCode);
         }
@@ -74,24 +73,24 @@ namespace Selenium_POM_2026.API_Tests
             _orangeHrmApi = new OrangeHrmApi();
             await _orangeHrmApi.Login();
             var request = new RestRequest("web/index.php/api/v2/admin/users", Method.Get);
-            var response = await _orangeHrmApi.restClient.ExecuteAsync<UsersResponse>(request);
+            var response = await _orangeHrmApi.Client.ExecuteAsync<UsersResponse>(request);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(response.Content, Is.Not.Null);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            int empNUmber = 0;
+            int employeeNumber = 0;
             if (response.IsSuccessful && response?.Data?.Meta?.Total > 0)
             {
-                empNUmber = (int)response.Data?.Data[0].Employee!.EmpNumber!;
+                employeeNumber = (int)response.Data?.Data[0].Employee!.EmpNumber!;
             }
-            return empNUmber;
+            return employeeNumber;
         }
-        public async Task<GetEmpNumberandID> GetEmpIDNum()
+        public async Task<EmployeeNumberAndId> GetEmployeeIdAndNumber()
         {
             _orangeHrmApi = new OrangeHrmApi();
             await _orangeHrmApi.Login();
             int eNumber = await GetUsersLists();
             int id = await CreateUser();
-            var data = new GetEmpNumberandID
+            var data = new EmployeeNumberAndId
             {
                 EmpId = (int)id,
                 EmpNumber = eNumber,
@@ -105,38 +104,44 @@ namespace Selenium_POM_2026.API_Tests
             int eNumber = await GetUsersLists();
             var request = new RestRequest("web/index.php/api/v2/admin/users", Method.Post);
             var name = $"Siva_{DateTime.Now:yyyyMMddHHmmss}";
-            var body = new UsersCreation
+            var body = new CreateUserRequest
             {
-                empNumber = eNumber,
-                password = "Wolters@123",
-                status = true,
-                userRoleId = 2,
-                username = name
+                EmpNumber = eNumber,
+                Password = "Wolters@123",
+                Status = true,
+                UserRoleId = 2,
+                UserName = name
             };
             request.AddJsonBody(body);
-            var response = await _orangeHrmApi.restClient.ExecuteAsync<CreateUsersResponse>(request);
+            var response = await _orangeHrmApi.Client.ExecuteAsync<CreateUsersResponse>(request);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(response.Content, Is.Not.Null);
-            Assert.That(response.Data?.Data!.userName, Is.EqualTo(name));
+            Assert.That(response.Data?.Data!.UserName, Is.EqualTo(name));
             int? id = response?.Data?.Data!.Id;
-            return (int)id;
+            Assert.That(id, Is.Not.Null, "User ID should not be null.");
+            return id ?? throw new InvalidOperationException("User ID is null.");
         }
     }
-    public class DeleteUsersReq
+    public class DeleteUsersRequest
     {
-        public int[]? Ids { get; set; }
+        public int[] Ids { get; set; }
     }
 
-    public class UsersCreation
+    public class CreateUserRequest
     {
-        public int empNumber { get; set; }
-        public int userRoleId { get; set; }
-        public bool status { get; set; }
-        public string? username { get; set; }
-        public string? password { get; set; }
+        [System.Text.Json.Serialization.JsonPropertyName("empNumber")]
+        public int EmpNumber { get; set; }
+        [System.Text.Json.Serialization.JsonPropertyName("userRoleId")]
+        public int UserRoleId { get; set; }
+        [System.Text.Json.Serialization.JsonPropertyName("status")]
+        public bool Status { get; set; }
+        [System.Text.Json.Serialization.JsonPropertyName("username")]
+        public string UserName { get; set; }
+        [System.Text.Json.Serialization.JsonPropertyName("password")]
+        public string Password { get; set; }
     }
 
-    public class  GetEmpNumberandID 
+    public class EmployeeNumberAndId
     {
         public int EmpNumber { get; set; }
         public int EmpId { get; set; }

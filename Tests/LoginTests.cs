@@ -103,8 +103,8 @@ namespace Selenium_POM_2026.Tests
             return loginPage.GetTitle();
         }
 
-        //[TestCaseSource(typeof(DataProvider), nameof(DataProvider.LoginData))]      //object creation
-        //[TestCaseSource(typeof(DataProvider), nameof(DataProvider.GetLoginData))]   // creation of method which yeild return
+        [TestCaseSource(typeof(DataProvider), nameof(DataProvider.LoginData))]      //object creation
+        [TestCaseSource(typeof(DataProvider), nameof(DataProvider.GetLoginData))]   // creation of method which yeild return
         [TestCaseSource(typeof(DataProvider), nameof(DataProvider.TestLoginData))]  // using testcase attribute as a type 
         public void VerifyLoginUsingTestSource(string name, string pwd)
         {
