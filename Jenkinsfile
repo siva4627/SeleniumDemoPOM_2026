@@ -52,6 +52,8 @@ pipeline {
             [path: 'allure-results-edge']
             ])
 
+            archiveArtifacts artifacts: 'allure-results-*/**', allowEmptyArchive: true
+
             mail(
                 to: 'sivatesting4627@gmail.com',
                 subject: "${currentBuild.currentResult}: ${env.JOB_NAME} ${env.BUILD_NUMBER}",
