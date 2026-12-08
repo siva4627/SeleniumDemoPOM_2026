@@ -46,7 +46,11 @@ pipeline {
 
     post {
         always {
-            allure(results: [[path: 'allure-results']])
+            allure(results: [
+            [path: 'allure-results-chrome'],
+            [path: 'allure-results-firefox'],
+            [path: 'allure-results-edge']
+            ])
 
             mail(
                 to: 'sivatesting4627@gmail.com',
