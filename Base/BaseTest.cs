@@ -12,6 +12,7 @@ namespace Selenium_POM_2026.Base
         public void Setup()
         {
             DriverFactory.InitializeDriver(headless: Config.Config.Headless);
+            AllureApi.AddTestParameter("Browser", Config.Config.Browser);
             DriverFactory.Driver.Navigate().GoToUrl(ConfigReader.BaseUrl);
             By locator = By.XPath("//button[@type='submit']");
             WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, locator);
