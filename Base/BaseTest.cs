@@ -13,12 +13,11 @@ namespace Selenium_POM_2026.Base
         {
             DriverFactory.InitializeDriver(headless: Config.Config.Headless);
             DriverFactory.Driver.Navigate().GoToUrl(ConfigReader.BaseUrl);
-            var locator = By.XPath("//button[@type='submit']");
-            WaitHelper.ExplicitWait(DriverFactory.Driver, 45);
-            //WaitaHelper.WaitUntilElementVisible(DriverFactory.Driver,locator);
+            By locator = By.XPath("//button[@type='submit']");
+            WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, locator);
         }
 
-        [TearDown]  
+        [TearDown]
         public void TearDown()
         {
             var status = TestContext.CurrentContext.Result.Outcome.Status;
@@ -36,21 +35,18 @@ namespace Selenium_POM_2026.Base
                 string path = Path.Combine(folder, $"{testName}_{Guid.NewGuid()}.png");
                 Screenshot ss = ScreenshotHelper.TakeScreenshot(DriverFactory.Driver, path);
                 TestContext.WriteLine(TestContext.CurrentContext.Result.Message);
-                
+
                 AllureApi.AddAttachment(
                     "FailureScreenshot",
                     "image/png",
                     path);
                 var logs = DriverFactory.Driver.Manage().Logs;
-                //AllureApi.AddAttachment(
-                //    "Browser Log",
-                //    "text/plain",
-                //    File.ReadAllBytes(logs)
-                //);
                 TestContext.WriteLine(
                     $"Test Failed : {testName}");
+                TestContext.WriteLine(
+                    $"driver logs : {logs}");
             }
             DriverFactory.QuitDriver();
-        }  
+        }
     }
 }
