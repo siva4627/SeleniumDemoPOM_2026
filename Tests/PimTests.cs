@@ -14,7 +14,7 @@ namespace Selenium_POM_2026.Tests
     public class PimTests : BaseTest
     {
         [Test]
-        [AllureSuite("PIM Modue")]
+        [AllureSuite("PIM Moduel")]
         [AllureSubSuite("Pagination")]
         [AllureOwner("siva")]
         [AllureSeverityAttribute(SeverityLevel.normal)]

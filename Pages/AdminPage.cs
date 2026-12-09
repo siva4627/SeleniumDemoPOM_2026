@@ -1,5 +1,4 @@
-﻿using NUnit.Framework;
-using OpenQA.Selenium;
+﻿using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 using OpenQA.Selenium.Support.UI;
 using Selenium_POM_2026.Base;
@@ -16,10 +15,14 @@ namespace Selenium_POM_2026.Pages
 
         }
         //Locator for the Admin page
+        private By UserNameTextBox = By.XPath("//form[@class='oxd-form']//descendant::input");
+        private By SearchButton = By.XPath("//div[@class=\"oxd-form-actions\"]//*[@type='submit']");
         private By MenuItem(string name) => By.XPath($"//nav[@class='oxd-topbar-body-nav'] //*[contains(text(), '{name}')]");
         private readonly By Add = By.XPath("//i[@class='oxd-icon bi-plus oxd-button-icon']");
         //Locator for Add user widgets
         private readonly By AddUserForm = By.XPath("//*[text()='Add User']");
+        private readonly By EditUserForm = By.XPath("//*[text()='Edit User']");
+        private readonly By UserCreationValues = By.XPath("//div[@class='orangehrm-card-container']//*[contains(@class, '--active')]");
         private readonly By BaseAdminElement = By.XPath("//label[contains(text(), 'User Role')] //ancestor::div[contains(@class, 'oxd-grid-item--gutters')]");
         private readonly By RoleDropdown = By.XPath("//label[contains(text(), 'User Role')] //ancestor::div[contains(@class, 'oxd-grid-item--gutters')] //descendant::i");
         private readonly By EmployeeName = By.XPath("//label[contains(text(), 'Employee Name')] //ancestor::div[contains(@class, 'oxd-grid-item--gutters')] //descendant::input");
@@ -33,14 +36,15 @@ namespace Selenium_POM_2026.Pages
         //Locators for delete user 
         private readonly By UserTable = By.XPath("//div[@class='oxd-table-body'] //div[@class='oxd-table-card']");
         private readonly By TrashCan = By.XPath(".//descendant::i[@class='oxd-icon bi-trash']");
+        private readonly By Pencil = By.XPath(".//descendant::i[@class='oxd-icon bi-pencil-fill']");
         private readonly By DeleteHeader = By.XPath("//div[@class='oxd-dialog-container-default--inner'] //div[@class='orangehrm-modal-header']");
         private readonly By DeleteMessage = By.XPath("//div[@class='oxd-dialog-container-default--inner'] //div[@class='orangehrm-text-center-align']");
         private readonly By DeleteCancel = By.XPath("//div[@class='orangehrm-modal-footer'] //button[(text() = ' No, Cancel ')]");
         private readonly By DeleteConfirm = By.XPath("//div[@class='orangehrm-modal-footer'] //button[(text() = ' Yes, Delete ')]");
         //Locators for toast message
-        private readonly By ToastMessage = By.XPath("//div[@class='oxd-toast-start'] //p[contains(@class, 'oxd-text--toast-message')]");
-        private readonly By ToastHeader = By.XPath("//div[@class='oxd-toast-start'] //p[contains(@class, 'oxd-text--toast-title')]");
-        private readonly By NextButton = By.XPath("//nav[@aria-label='Pagination Navigation']//i[@class='oxd-icon bi-chevron-right']");
+        internal readonly By ToastMessage = By.XPath("//div[@class='oxd-toast-start'] //p[contains(@class, 'oxd-text--toast-message')]");
+        internal readonly By ToastHeader = By.XPath("//div[@class='oxd-toast-start'] //p[contains(@class, 'oxd-text--toast-title')]");
+        internal readonly By NextButton = By.XPath("//nav[@aria-label='Pagination Navigation']//i[@class='oxd-icon bi-chevron-right']");
 
         public IWebElement NavigateToAdminTabs()
         {
@@ -48,6 +52,34 @@ namespace Selenium_POM_2026.Pages
             element.Click();
             WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, Add);
             return element;
+        }
+
+        public UserDetailsFromList SearchUser(string username)
+        {
+            UserDetailsFromList userDetails = null;
+            if (WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, UserTable).Displayed)
+            {
+                DriverFactory.Driver.FindElement(UserNameTextBox).SendKeys(username);
+                DriverFactory.Driver.FindElement(SearchButton).Click();
+                WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, UserTable);
+                IList<IWebElement> content = DriverFactory.Driver.FindElements(UserTable);
+                if (content.Count == 1)
+                {
+                    userDetails = new UserDetailsFromList
+                    (
+                        UserName: content[0].FindElement(By.XPath(".//div[@role='cell'][2]")).Text,
+                        UserRole: content[0].FindElement(By.XPath(".//div[@role='cell'][3]")).Text,
+                        EmpName: content[0].FindElement(By.XPath(".//div[@role='cell'][4]")).Text,
+                        Status: content[0].FindElement(By.XPath(".//div[@role='cell'][5]")).Text
+                    );
+                    Console.WriteLine($"username = {userDetails.UserName} userrole = {userDetails.UserRole} Name = {userDetails.EmpName} Status = {userDetails.Status}");
+                }
+                else
+                {
+                    throw new Exception($"User {username} is not in the list");
+                }
+            }
+            return userDetails;
         }
 
         public string AddNewUser()
@@ -58,10 +90,7 @@ namespace Selenium_POM_2026.Pages
             DriverFactory.Driver.FindElement(By.XPath("//div[@role='listbox']//span[normalize-space()='Admin']")).Click();
             DriverFactory.Driver.FindElement(StatusDropdown).Click();
             DriverFactory.Driver.FindElement(By.XPath("//div[@role='listbox']//span[normalize-space()='Enabled']")).Click();
-            var name = Guid.NewGuid().ToString();
-            DriverFactory.Driver.FindElement(Username).SendKeys(name);
-            DriverFactory.Driver.FindElement(Password).SendKeys("siva1234");
-            DriverFactory.Driver.FindElement(ConfirmPassword).SendKeys("siva1234");
+            var name = Guid.NewGuid().ToString("N")[..8];
             DriverFactory.Driver.FindElement(EmployeeName).SendKeys("a");
             var wait = new WebDriverWait(DriverFactory.Driver, TimeSpan.FromSeconds(10));
             wait.Until(driver =>
@@ -70,21 +99,50 @@ namespace Selenium_POM_2026.Pages
                 .SendKeys(Keys.ArrowDown)
                 .SendKeys(Keys.Enter)
                 .Perform();
-            DriverFactory.Driver.FindElement(SaveButton).Click();
-            WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, FormSpinner);
-            WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, ToastMessage);
-            Assert.Multiple(() =>
+
+            DriverFactory.Driver.FindElement(Username).SendKeys(name);
+            DriverFactory.Driver.FindElement(Password).SendKeys("siva1234");
+            DriverFactory.Driver.FindElement(ConfirmPassword).SendKeys("siva1234");
+            DriverFactory.Driver.FindElement(AddUserForm).Click();
+            var values = DriverFactory.Driver.FindElements(UserCreationValues);
+            Console.WriteLine(values.Count);
+            foreach (var value in values)
             {
-                Assert.That(TestHelper.GetToast(DriverFactory.Driver, ToastHeader), Is.EqualTo("Success"));
-                Assert.That(TestHelper.GetToast(DriverFactory.Driver, ToastMessage), Is.EqualTo("Successfully Saved"));
-            });
-            WaitHelper.WaitFormSpinnerToDisappear(DriverFactory.Driver, FormSpinner);
+                Console.WriteLine(value.GetAttribute("value"));
+            }
+            DriverFactory.Driver.FindElement(SaveButton).Click();
+            WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, ToastMessage);
             return name;
         }
 
-        public void DeleteUser(string name)
+        public string UpdateUser(string username)
         {
-            //NavigateToAdminTabs();
+            var name = Guid.NewGuid().ToString("N")[..10];
+            SearchUser(username);
+            if (DriverFactory.Driver.FindElements(Pencil).Count == 1)
+            {
+                DriverFactory.Driver.FindElement(Pencil).Click();
+                WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, EditUserForm);
+                DriverFactory.Driver.FindElement(Username).Clear();
+                DriverFactory.Driver.FindElement(Username).SendKeys(name);
+                DriverFactory.Driver.FindElement(Username).Click(); //work around
+                DriverFactory.Driver.FindElement(SaveButton).Click();
+                WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, ToastMessage);
+            }
+            return name;
+        }
+        public void DeleteUser(string username)
+        {
+            SearchUser(username);
+            if (DriverFactory.Driver.FindElements(TrashCan).Count == 1)
+            {
+                DriverFactory.Driver.FindElement(TrashCan).Click();
+                DriverFactory.Driver.FindElement(DeleteConfirm).Click();
+                WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, ToastMessage);
+            }
+        }
+        public void PaginationCase(string name)
+        {
             WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, UserTable);
             while (true)
             {
@@ -105,8 +163,10 @@ namespace Selenium_POM_2026.Pages
                     }
                 }
                 if (employeeFound)
+                {
+                    WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, ToastMessage);
                     break;
-
+                }
                 var nextPages = DriverFactory.Driver.FindElements(NextButton);
 
                 if (!nextPages.Any())
@@ -118,4 +178,8 @@ namespace Selenium_POM_2026.Pages
             }
         }
     }
+
+    public record UserDetailsFromList(string UserName, string UserRole, String EmpName, String Status);
+
+    public record UserCreationDetails(string UserName, string UserRole, String EmpName, String Status);
 }

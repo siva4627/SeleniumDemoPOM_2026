@@ -1,5 +1,6 @@
 ﻿using Allure.Net.Commons;
 using Allure.NUnit;
+using Allure.NUnit.Attributes;
 using NUnit.Framework;
 using Selenium_POM_2026.Base;
 using Selenium_POM_2026.Driver;
@@ -12,6 +13,7 @@ namespace Selenium_POM_2026.Tests
 {
     [TestFixture]
     [AllureNUnit]
+    [AllureSuite("Admin Moduel")]
     [Author("Siva Mohan")]
     [Category("smoke")]
     internal class LoginTests : BaseTest
