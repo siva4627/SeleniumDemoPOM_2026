@@ -14,7 +14,7 @@ namespace Selenium_POM_2026.Utilities
         {
             try
             {
-                WebDriverWait wait = new(driver, TimeSpan.FromSeconds(10));
+                WebDriverWait wait = new(driver, TimeSpan.FromSeconds(15));
                 return wait.Until(x =>
                 {
                     try
@@ -64,6 +64,28 @@ namespace Selenium_POM_2026.Utilities
             {
                 throw new WebDriverTimeoutException(
                     $"Element '{locator}' was not visible within 10 seconds.", ex);
+            }
+        }
+
+        public static void WaitAndClick(IWebDriver driver, By locator)
+        {
+            DefaultWait<IWebDriver> fluentwait = new DefaultWait<IWebDriver>(driver)
+            {
+                Timeout = TimeSpan.FromSeconds(10),
+                PollingInterval = TimeSpan.FromSeconds(10),
+                Message = $"waiting for the locator{locator}"
+            };
+            try
+            {
+                bool result = fluentwait.Until(d => d.FindElement(locator).Displayed);
+                if (result)
+                {
+                    driver.FindElement(locator).Click();
+                }
+            }
+            catch
+            {
+                fluentwait.IgnoreExceptionTypes(typeof(NoSuchElementException));
             }
         }
     }

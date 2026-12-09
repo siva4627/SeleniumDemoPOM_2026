@@ -31,7 +31,7 @@ namespace Selenium_POM_2026
 
         public void DeleteEmployee(string id)
         {
-            NavigateToPIMTabs();
+            //NavigateToPIMTabs();
             IList<IWebElement> content = DriverFactory.Driver!.FindElements(UserTable);
             for (int i = 0; i < content.Count; i++)
             {
@@ -49,6 +49,7 @@ namespace Selenium_POM_2026
         public void CopilotDelete(string id)
         {
             NavigateToPIMTabs();
+            WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, UserTable);
             while (true)
             {
                 IList<IWebElement> content = DriverFactory.Driver!.FindElements(UserTable);

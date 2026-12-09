@@ -1,4 +1,5 @@
-﻿using OpenQA.Selenium;
+﻿using NUnit.Framework;
+using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 using OpenQA.Selenium.Support.UI;
 using Selenium_POM_2026.Base;
@@ -18,6 +19,7 @@ namespace Selenium_POM_2026.Pages
         private By MenuItem(string name) => By.XPath($"//nav[@class='oxd-topbar-body-nav'] //*[contains(text(), '{name}')]");
         private readonly By Add = By.XPath("//i[@class='oxd-icon bi-plus oxd-button-icon']");
         //Locator for Add user widgets
+        private readonly By AddUserForm = By.XPath("//*[text()='Add User']");
         private readonly By BaseAdminElement = By.XPath("//label[contains(text(), 'User Role')] //ancestor::div[contains(@class, 'oxd-grid-item--gutters')]");
         private readonly By RoleDropdown = By.XPath("//label[contains(text(), 'User Role')] //ancestor::div[contains(@class, 'oxd-grid-item--gutters')] //descendant::i");
         private readonly By EmployeeName = By.XPath("//label[contains(text(), 'Employee Name')] //ancestor::div[contains(@class, 'oxd-grid-item--gutters')] //descendant::input");
@@ -38,19 +40,20 @@ namespace Selenium_POM_2026.Pages
         //Locators for toast message
         private readonly By ToastMessage = By.XPath("//div[@class='oxd-toast-start'] //p[contains(@class, 'oxd-text--toast-message')]");
         private readonly By ToastHeader = By.XPath("//div[@class='oxd-toast-start'] //p[contains(@class, 'oxd-text--toast-title')]");
+        private readonly By NextButton = By.XPath("//nav[@aria-label='Pagination Navigation']//i[@class='oxd-icon bi-chevron-right']");
 
         public IWebElement NavigateToAdminTabs()
         {
             var element = DriverFactory.Driver.FindElement(MenuItem("User Management"));
             element.Click();
+            WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, Add);
             return element;
         }
 
         public string AddNewUser()
         {
-            var menu = NavigateToAdminTabs();
-            menu.FindElement(By.XPath("//following-sibling::ul//li[contains(., 'Users')]")).Click();
-            DriverFactory.Driver.FindElement(Add).Click();
+            WaitHelper.WaitAndClick(DriverFactory.Driver, Add);
+            WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, AddUserForm);
             DriverFactory.Driver.FindElement(RoleDropdown).Click();
             DriverFactory.Driver.FindElement(By.XPath("//div[@role='listbox']//span[normalize-space()='Admin']")).Click();
             DriverFactory.Driver.FindElement(StatusDropdown).Click();
@@ -68,26 +71,50 @@ namespace Selenium_POM_2026.Pages
                 .SendKeys(Keys.Enter)
                 .Perform();
             DriverFactory.Driver.FindElement(SaveButton).Click();
-            Console.WriteLine(TestHelper.GetToast(DriverFactory.Driver, ToastMessage));
-            Console.WriteLine(TestHelper.GetToast(DriverFactory.Driver, ToastHeader));
+            WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, FormSpinner);
+            WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, ToastMessage);
+            Assert.Multiple(() =>
+            {
+                Assert.That(TestHelper.GetToast(DriverFactory.Driver, ToastHeader), Is.EqualTo("Success"));
+                Assert.That(TestHelper.GetToast(DriverFactory.Driver, ToastMessage), Is.EqualTo("Successfully Saved"));
+            });
             WaitHelper.WaitFormSpinnerToDisappear(DriverFactory.Driver, FormSpinner);
             return name;
         }
+
         public void DeleteUser(string name)
         {
-            var element = NavigateToAdminTabs();
-            element.FindElement(By.XPath("//following-sibling::ul//li[contains(., 'Users')]")).Click();
-            IList<IWebElement> content = DriverFactory.Driver.FindElements(UserTable);
-            for (int i = 0; i < content.Count; i++)
+            //NavigateToAdminTabs();
+            WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, UserTable);
+            while (true)
             {
-                var row = content[i].FindElement(By.XPath(".//div[@role='cell'][2]"));  //. is very important and ./(Immediate child) vs .//(Children, grandchildren, great-grandchildren, etc.)
-                if (row.Text == name)
+                IList<IWebElement> content = DriverFactory.Driver!.FindElements(UserTable);
+                bool employeeFound = false;
+
+                for (int i = 0; i < content.Count; i++)
                 {
-                    var delete = row.FindElement(By.XPath(".//ancestor::div[@class='oxd-table-card']"));
-                    delete.FindElement(TrashCan).Click();
-                    DriverFactory.Driver.FindElement(DeleteConfirm).Click();
+                    var row = content[i].FindElement(By.XPath(".//div[@role='cell'][2]"));
+                    if (row.Text == name)
+                    {
+                        var delete = row.FindElement(By.XPath(".//ancestor::div[@class='oxd-table-card']"));
+                        WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, TrashCan);
+                        delete.FindElement(TrashCan).Click();
+                        DriverFactory.Driver.FindElement(DeleteConfirm).Click();
+                        employeeFound = true;
+                        break;
+                    }
+                }
+                if (employeeFound)
+                    break;
+
+                var nextPages = DriverFactory.Driver.FindElements(NextButton);
+
+                if (!nextPages.Any())
+                {
+                    Console.WriteLine($"Employee {name} not found.");
                     break;
                 }
+                nextPages[0].Click();
             }
         }
     }
