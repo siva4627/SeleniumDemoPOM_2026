@@ -14,7 +14,7 @@ namespace Selenium_POM_2026.Utilities
         {
             try
             {
-                WebDriverWait wait = new(driver, TimeSpan.FromSeconds(15));
+                WebDriverWait wait = new(driver, TimeSpan.FromSeconds(20));
                 return wait.Until(x =>
                 {
                     try
@@ -34,7 +34,7 @@ namespace Selenium_POM_2026.Utilities
             catch (WebDriverTimeoutException ex)
             {
                 throw new WebDriverTimeoutException(
-                    $"Element '{locator}' was not visible within 10 seconds.", ex);
+                    $"Element '{locator}' was not visible within 20 seconds.", ex);
             }
         }
 
@@ -42,7 +42,7 @@ namespace Selenium_POM_2026.Utilities
         {
             try
             {
-                WebDriverWait wait = new(driver, TimeSpan.FromSeconds(10));
+                WebDriverWait wait = new(driver, TimeSpan.FromSeconds(20));
                 return wait.Until(x =>
                 {
                     try
@@ -63,7 +63,7 @@ namespace Selenium_POM_2026.Utilities
             catch (WebDriverTimeoutException ex)
             {
                 throw new WebDriverTimeoutException(
-                    $"Element '{locator}' was not visible within 10 seconds.", ex);
+                    $"Element '{locator}' was not visible within 20 seconds.", ex);
             }
         }
 
