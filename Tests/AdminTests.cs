@@ -34,6 +34,8 @@ namespace Selenium_POM_2026.Tests
                 Assert.That(TestHelper.GetToast(DriverFactory.Driver, adminPage.ToastHeader), Is.EqualTo("Success"));
                 Assert.That(TestHelper.GetToast(DriverFactory.Driver, adminPage.ToastMessage), Is.EqualTo("Successfully Saved"));
             });
+
+            //Delete the user using api
         }
 
         [Test]

@@ -8,7 +8,6 @@ using Selenium_POM_2026.Models;
 using Selenium_POM_2026.Pages;
 using Selenium_POM_2026.Utilities;
 
-
 namespace Selenium_POM_2026.Tests
 {
     [TestFixture]
@@ -33,7 +32,6 @@ namespace Selenium_POM_2026.Tests
             TestContext.WriteLine("Successful Valid Assertions");
             AllureApi.Step("Successful Valid Assertions");
             Assert.That(loginPage.GetTitle(), Is.EqualTo("OrangeHRM"));
-
         }
 
         [Test]

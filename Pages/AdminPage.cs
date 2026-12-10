@@ -16,7 +16,7 @@ namespace Selenium_POM_2026.Pages
         }
         //Locator for the Admin page
         private By UserNameTextBox = By.XPath("//form[@class='oxd-form']//descendant::input");
-        private By SearchButton = By.XPath("//div[@class=\"oxd-form-actions\"]//*[@type='submit']");
+        private By SearchButton = By.XPath("//div[@class='oxd-form-actions']//*[@type='submit']");
         private By MenuItem(string name) => By.XPath($"//nav[@class='oxd-topbar-body-nav'] //*[contains(text(), '{name}')]");
         private readonly By Add = By.XPath("//i[@class='oxd-icon bi-plus oxd-button-icon']");
         //Locator for Add user widgets

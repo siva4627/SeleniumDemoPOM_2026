@@ -5,6 +5,7 @@ using NUnit.Framework;
 using Selenium_POM_2026.Base;
 using Selenium_POM_2026.Driver;
 using Selenium_POM_2026.Pages;
+using Selenium_POM_2026.Utilities;
 
 namespace Selenium_POM_2026.Tests
 {
@@ -13,7 +14,6 @@ namespace Selenium_POM_2026.Tests
     //[Parallelizable(ParallelScope.All)]
     public class PimTests : BaseTest
     {
-        [Test]
         [AllureSuite("PIM Moduel")]
         [AllureSubSuite("Pagination")]
         [AllureOwner("siva")]
@@ -38,6 +38,87 @@ namespace Selenium_POM_2026.Tests
             homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
             AllureApi.Step("Verify Pagination");
             pimPage.CopilotDelete("0360");
+        }
+
+        [Test]
+        public void VerifyAddingNewEmployee()
+        {
+            LoginPage loginPage = new LoginPage(DriverFactory.Driver);
+            HomePage homepage = new HomePage(DriverFactory.Driver);
+            PimPage pimPage = new PimPage(DriverFactory.Driver);
+            AllureApi.Step("Enter valid user name and password and click submit button");
+            loginPage.Login();
+            AllureApi.Step("Successful Valid Assertions");
+            Assert.That(loginPage.GetTitle(), Is.EqualTo("OrangeHRM"));
+            AllureApi.Step("Navigate to PIM");
+            homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
+            pimPage.AddEmployee();
+            Assert.Multiple(() =>
+            {
+                Assert.That(TestHelper.GetToast(DriverFactory.Driver, pimPage.ToastHeader), Is.EqualTo("Success"));
+                Assert.That(TestHelper.GetToast(DriverFactory.Driver, pimPage.ToastMessage), Is.EqualTo("Successfully Saved"));
+            });
+        }
+
+        [Test]
+        public void VerifySearchEmployee()
+        {
+            LoginPage loginPage = new LoginPage(DriverFactory.Driver);
+            HomePage homepage = new HomePage(DriverFactory.Driver);
+            PimPage pimPage = new PimPage(DriverFactory.Driver);
+            AllureApi.Step("Enter valid user name and password and click submit button");
+            loginPage.Login();
+            AllureApi.Step("Successful Valid Assertions");
+            Assert.That(loginPage.GetTitle(), Is.EqualTo("OrangeHRM"));
+            AllureApi.Step("Navigate to PIM");
+            homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
+            var name = pimPage.AddEmployee();
+            homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
+            pimPage.SearchEmployee(name);
+        }
+
+        [Test]
+        public void VerifUpdateEmployee()
+        {
+            LoginPage loginPage = new LoginPage(DriverFactory.Driver);
+            HomePage homepage = new HomePage(DriverFactory.Driver);
+            PimPage pimPage = new PimPage(DriverFactory.Driver);
+            AllureApi.Step("Enter valid user name and password and click submit button");
+            loginPage.Login();
+            AllureApi.Step("Successful Valid Assertions");
+            Assert.That(loginPage.GetTitle(), Is.EqualTo("OrangeHRM"));
+            AllureApi.Step("Navigate to PIM");
+            homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
+            var name = pimPage.AddEmployee();
+            homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
+            pimPage.UpdateEmployee(name);
+            Assert.Multiple(() =>
+            {
+                Assert.That(TestHelper.GetToast(DriverFactory.Driver, pimPage.ToastHeader), Is.EqualTo("Success"));
+                Assert.That(TestHelper.GetToast(DriverFactory.Driver, pimPage.ToastMessage), Is.EqualTo("Successfully Updated"));
+            });
+        }
+
+        [Test]
+        public void VerifyDeleteEmployee()
+        {
+            LoginPage loginPage = new LoginPage(DriverFactory.Driver);
+            HomePage homepage = new HomePage(DriverFactory.Driver);
+            PimPage pimPage = new PimPage(DriverFactory.Driver);
+            AllureApi.Step("Enter valid user name and password and click submit button");
+            loginPage.Login();
+            AllureApi.Step("Successful Valid Assertions");
+            Assert.That(loginPage.GetTitle(), Is.EqualTo("OrangeHRM"));
+            AllureApi.Step("Navigate to PIM");
+            homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
+            var name = pimPage.AddEmployee();
+            homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
+            pimPage.DeleteEmployee(name);
+            Assert.Multiple(() =>
+            {
+                Assert.That(TestHelper.GetToast(DriverFactory.Driver, pimPage.ToastHeader), Is.EqualTo("Success"));
+                Assert.That(TestHelper.GetToast(DriverFactory.Driver, pimPage.ToastMessage), Is.EqualTo("Successfully Deleted"));
+            });
         }
     }
 }

@@ -1,4 +1,6 @@
-﻿using OpenQA.Selenium;
+﻿using NUnit.Framework;
+using OpenQA.Selenium;
+using OpenQA.Selenium.Interactions;
 using Selenium_POM_2026.Base;
 using Selenium_POM_2026.Driver;
 using Selenium_POM_2026.Utilities;
@@ -13,26 +15,107 @@ namespace Selenium_POM_2026
         }
         //Locators for the PIM page
         private By MenuItem(string menu) => By.XPath($"//nav[@class='oxd-topbar-body-nav'] //*[contains(text(), '{menu}')]");
+        private By EmpNameTextBox = By.XPath("//label[text()='Employee Name'] //ancestor::div[contains(@class, 'oxd-grid-item--gutters')]//input");
+        private By SearchButton = By.XPath("//div[@class='oxd-form-actions']//*[@type='submit']");
+
         //Delete Employee locators
         private readonly By UserTable = By.XPath("//div[@class='oxd-table-body'] //div[@class='oxd-table-card']");
         private readonly By TrashCan = By.XPath(".//descendant::i[@class='oxd-icon bi-trash']");
+        private readonly By Pencil = By.XPath(".//descendant::i[@class='oxd-icon bi-pencil-fill']");
         private readonly By DeleteHeader = By.XPath("//div[@class='oxd-dialog-container-default--inner'] //div[@class='orangehrm-modal-header']");
         private readonly By DeleteMessage = By.XPath("//div[@class='oxd-dialog-container-default--inner'] //div[@class='orangehrm-text-center-align']");
         private readonly By DeleteCancel = By.XPath("//div[@class='orangehrm-modal-footer'] //button[(text() = ' No, Cancel ')]");
         private readonly By DeleteConfirm = By.XPath("//div[@class='orangehrm-modal-footer'] //button[(text() = ' Yes, Delete ')]");
         private readonly By NextButton = By.XPath("//nav[@aria-label='Pagination Navigation']//i[@class='oxd-icon bi-chevron-right']");
 
-        public IWebElement NavigateToPIMTabs()                                //This will navigate to EmployeeList tabs
+        //Add employee
+        private readonly By AddButton = By.XPath("//i[@class='oxd-icon bi-plus oxd-button-icon']");
+        private readonly By AddForm = By.XPath("//div[@class='orangehrm-card-container']//*[text()='Add Employee']");
+        private readonly By FirstName = By.XPath("//div[@class='orangehrm-employee-form']//*[@placeholder='First Name']");
+        private readonly By MiddleName = By.XPath("//div[@class='orangehrm-employee-form']//*[@placeholder='Middle Name']");
+        private readonly By LastName = By.XPath("//div[@class='orangehrm-employee-form']//*[@placeholder='Last Name']");
+        private readonly By EmpId = By.XPath("//label[contains(., 'Employee Id')]//ancestor::div[contains(@class,'oxd-grid-item--gutters')]//input");
+        private readonly By SaveButton = By.XPath("//div[@class='oxd-form-actions'] //button[@type='submit']");
+        private readonly By FormSpinner = By.XPath("//div[@class='oxd-form-loader'] //div[@class='oxd-loading-spinner']");
+        private readonly By GetEmpName = By.XPath("//div[contains(@class, 'edit-employee-name')]");
+        private readonly By AddAttachment = By.XPath("//*[contains(@class, 'oxd-button-icon')]");
+        private readonly By Male = By.XPath("//div[contains(@class, '--gender-')]//descendant::label[text()='Male']");
+        private readonly By EditEmployeeContent = By.XPath("//div[@class='orangehrm-edit-employee-content']");
+
+
+        //Locators for toast message
+        internal readonly By ToastMessage = By.XPath("//div[@class='oxd-toast-start'] //p[contains(@class, 'oxd-text--toast-message')]");
+        internal readonly By ToastHeader = By.XPath("//div[@class='oxd-toast-start'] //p[contains(@class, 'oxd-text--toast-title')]");
+
+        public void SearchEmployee(string name)
         {
-            var element = DriverFactory.Driver!.FindElement(MenuItem("Employee List"));
-            element.Click();
-            return element;
+            if (WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, UserTable).Displayed)
+            {
+                DriverFactory.Driver.FindElement(EmpNameTextBox).SendKeys(name);
+                DriverFactory.Driver.FindElement(SearchButton).Click();
+                WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, UserTable);
+                IList<IWebElement> content = DriverFactory.Driver.FindElements(UserTable);
+                if (content.Count == 1)
+                {
+                    Assert.That(true);
+                }
+                else
+                {
+                    throw new Exception($"User {name} is not in the list");
+                }
+            }
         }
 
-        public void DeleteEmployee(string id)
+        public string AddEmployee()
+        {
+            DriverFactory.Driver.FindElement(AddButton).Click();
+            WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, AddForm);
+            var firstName = Guid.NewGuid().ToString("N")[..6];
+            var lastName = Guid.NewGuid().ToString("N")[..6];
+            DriverFactory.Driver.FindElement(FirstName).SendKeys(firstName);
+            DriverFactory.Driver.FindElement(MiddleName).SendKeys(Guid.NewGuid().ToString("N")[..6]);
+            DriverFactory.Driver.FindElement(LastName).SendKeys(lastName);
+            DriverFactory.Driver.FindElement(EmpId).SendKeys(Guid.NewGuid().ToString("N")[..6]);
+            DriverFactory.Driver.FindElement(SaveButton).Click();
+            WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, ToastHeader);
+
+            //WaitHelper.WaitFormSpinnerToDisappear(DriverFactory.Driver, FormSpinner);
+            //WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, AddAttachment);
+            //var empName = DriverFactory.Driver.FindElement(GetEmpName).Text;
+            var empFullName = firstName + " " + lastName;
+            return empFullName;
+        }
+
+        public void UpdateEmployee(string username)
+        {
+            SearchEmployee(username);
+            if (DriverFactory.Driver.FindElements(Pencil).Count == 1)
+            {
+                DriverFactory.Driver.FindElement(Pencil).Click();
+                WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, EditEmployeeContent);
+                new Actions(DriverFactory.Driver)
+                    .MoveToElement(DriverFactory.Driver.FindElement(Male));
+                DriverFactory.Driver.FindElement(Male).Click();
+                DriverFactory.Driver.FindElement(SaveButton).Click();
+                WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, ToastMessage);
+            }
+        }
+
+        public void DeleteEmployee(string empname)
+        {
+            SearchEmployee(empname);
+            if (DriverFactory.Driver.FindElements(TrashCan).Count == 1)
+            {
+                DriverFactory.Driver.FindElement(TrashCan).Click();
+                DriverFactory.Driver.FindElement(DeleteConfirm).Click();
+                WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, ToastMessage);
+            }
+        }
+
+        public void DeleteEmployeeOld(string id)
         {
             //NavigateToPIMTabs();
-            IList<IWebElement> content = DriverFactory.Driver!.FindElements(UserTable);
+            IList<IWebElement> content = DriverFactory.Driver?.FindElements(UserTable);
             for (int i = 0; i < content.Count; i++)
             {
                 //. is very important and ./(Immediate child) vs .//(Children, grandchildren, great-grandchildren, etc.)
@@ -80,6 +163,13 @@ namespace Selenium_POM_2026
                 }
                 nextPages[0].Click();
             }
+        }
+
+        public IWebElement NavigateToPIMTabs()                                //This will navigate to EmployeeList tabs
+        {
+            var element = DriverFactory.Driver.FindElement(MenuItem("Employee List"));
+            element.Click();
+            return element;
         }
     }
 }
