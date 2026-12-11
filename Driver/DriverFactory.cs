@@ -8,8 +8,8 @@ namespace Selenium_POM_2026.Driver
 {
     public class DriverFactory
     {
-        private static ThreadLocal<IWebDriver> driver = new();
-
+        private static AsyncLocal<IWebDriver> driver = new();
+        //private static IWebDriver driver;
         public static IWebDriver Driver
         {
             get => driver.Value;

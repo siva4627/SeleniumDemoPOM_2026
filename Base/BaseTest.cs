@@ -11,6 +11,7 @@ namespace Selenium_POM_2026.Base
         [SetUp]
         public void Setup()
         {
+            Console.WriteLine($"Thread Before Driver Init : {Environment.CurrentManagedThreadId}");
             DriverFactory.InitializeDriver(headless: Config.Config.Headless);
             AllureApi.AddTestParameter("Browser", Config.Config.Browser);
             DriverFactory.Driver.Navigate().GoToUrl(ConfigReader.BaseUrl);

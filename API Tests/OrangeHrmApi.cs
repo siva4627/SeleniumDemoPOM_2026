@@ -15,6 +15,7 @@ namespace Selenium_POM_2026.API_Tests
         private RestRequest _request;
         private CookieContainer _cookieContainer;
         private readonly string _baseUrl = "https://opensource-demo.orangehrmlive.com";
+        //public AdminUsersCrud _adminUsersCrud { get; private set; }
 
         public OrangeHrmApi()
         {
@@ -112,7 +113,7 @@ namespace Selenium_POM_2026.API_Tests
 
     public class User
     {
-        public int? Id { get; set; }
+        public int Id { get; set; }
         [System.Text.Json.Serialization.JsonPropertyName("userName")]
         public string UserName { get; set; }
         public Employee Employee { get; set; }

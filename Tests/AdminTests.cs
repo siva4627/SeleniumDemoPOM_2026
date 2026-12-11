@@ -2,19 +2,20 @@
 using Allure.Net.Commons.Attributes;
 using Allure.NUnit;
 using NUnit.Framework;
+using Selenium_POM_2026.API_Tests;
 using Selenium_POM_2026.Base;
 using Selenium_POM_2026.Driver;
 using Selenium_POM_2026.Pages;
 using Selenium_POM_2026.Utilities;
 
-//[assembly: LevelOfParallelism(4)]
+[assembly: LevelOfParallelism(4)]
 namespace Selenium_POM_2026.Tests
 {
     [TestFixture]
     [AllureNUnit]
     [AllureSuite("Admin Moduel")]
     [Category("sanity")]
-    // [Parallelizable(ParallelScope.All)]
+    [Parallelizable(ParallelScope.Children)]
     internal class AdminTests : BaseTest
     {
         [Test]
@@ -28,19 +29,32 @@ namespace Selenium_POM_2026.Tests
             AllureApi.Step("Successful Valid Assertions");
             Assert.That(TestHelper.GetTitle(DriverFactory.Driver), Is.EqualTo("OrangeHRM"));
             homepage.NavigateTo(HomePage.Leftmenuitem.Admin);
-            adminPage.AddNewUser();
+            var name = adminPage.AddNewUser();
             Assert.Multiple(() =>
             {
                 Assert.That(TestHelper.GetToast(DriverFactory.Driver, adminPage.ToastHeader), Is.EqualTo("Success"));
                 Assert.That(TestHelper.GetToast(DriverFactory.Driver, adminPage.ToastMessage), Is.EqualTo("Successfully Saved"));
             });
 
-            //Delete the user using api
+            //clean up
+            homepage.NavigateTo(HomePage.Leftmenuitem.Admin);
+            adminPage.DeleteUser(name);
         }
 
         [Test]
-        public void DeleteUserTest()
+        public async Task DeleteUserTest()
         {
+            //Creating an user using Api services ? 
+            Console.WriteLine($"Thread Before API : {Environment.CurrentManagedThreadId}");
+            Console.WriteLine($"Driver Before API : {DriverFactory.Driver == null}");
+            var apiService = new ApiHelperServices();
+            var response = await apiService.CreateUserForUITest();
+            Console.WriteLine(response.Data.UserName);
+            Console.WriteLine($"Driver Type: {DriverFactory.Driver?.GetType().Name}");
+            //Console.WriteLine($"Thread After API : {Environment.CurrentManagedThreadId}");
+            //Console.WriteLine($"Driver After API : {DriverFactory.Driver == null}");
+
+
             LoginPage loginPage = new LoginPage(DriverFactory.Driver);
             HomePage homepage = new HomePage(DriverFactory.Driver);
             AdminPage adminPage = new AdminPage(DriverFactory.Driver);
@@ -49,9 +63,7 @@ namespace Selenium_POM_2026.Tests
             AllureApi.Step("Successful Valid Assertions");
             Assert.That(loginPage.GetTitle(), Is.EqualTo("OrangeHRM"));
             homepage.NavigateTo(HomePage.Leftmenuitem.Admin);
-            var name = adminPage.AddNewUser();
-            Console.WriteLine(name);
-            adminPage.DeleteUser(name);
+            adminPage.DeleteUser(response.Data.UserName);
             Assert.Multiple(() =>
             {
                 Assert.That(TestHelper.GetToast(DriverFactory.Driver, adminPage.ToastHeader), Is.EqualTo("Success"));
@@ -60,8 +72,12 @@ namespace Selenium_POM_2026.Tests
         }
 
         [Test]
-        public void SearchUserTest()
+        public async Task SearchUserTest()
         {
+            var apiService = new ApiHelperServices();
+            var response = await apiService.CreateUserForUITest();
+            Console.WriteLine(response.Data.UserName);
+            Console.WriteLine(response.Data.Id);
             LoginPage loginPage = new LoginPage(DriverFactory.Driver);
             HomePage homepage = new HomePage(DriverFactory.Driver);
             AdminPage adminPage = new AdminPage(DriverFactory.Driver);
@@ -70,17 +86,22 @@ namespace Selenium_POM_2026.Tests
             AllureApi.Step("Successful Valid Assertions");
             Assert.That(loginPage.GetTitle(), Is.EqualTo("OrangeHRM"));
             homepage.NavigateTo(HomePage.Leftmenuitem.Admin);
-            var name = adminPage.AddNewUser();
-            var userDetails = adminPage.SearchUser(name);
+            var userDetails = adminPage.SearchUser(response.Data.UserName);
             Assert.Multiple(() =>
             {
-                Assert.That(userDetails.UserName, Is.EqualTo(name));
+                Assert.That(userDetails.UserName, Is.EqualTo(response.Data.UserName));
             });
+            //Delete using an Api services
+            await apiService.DeleteUser(response.Data.Id);
         }
 
         [Test]
-        public void UpdateUserTest()
+        public async Task UpdateUserTest()
         {
+            var apiService = new ApiHelperServices();
+            var response = await apiService.CreateUserForUITest();
+            Console.WriteLine(response.Data.UserName);
+            Console.WriteLine(response.Data.Id);
             LoginPage loginPage = new LoginPage(DriverFactory.Driver);
             HomePage homepage = new HomePage(DriverFactory.Driver);
             AdminPage adminPage = new AdminPage(DriverFactory.Driver);
@@ -89,13 +110,14 @@ namespace Selenium_POM_2026.Tests
             AllureApi.Step("Successful Valid Assertions");
             Assert.That(loginPage.GetTitle(), Is.EqualTo("OrangeHRM"));
             homepage.NavigateTo(HomePage.Leftmenuitem.Admin);
-            var name = adminPage.AddNewUser();
-            var updatedName = adminPage.UpdateUser(name);
+            var updatedName = adminPage.UpdateUser(response.Data.UserName);
             Assert.Multiple(() =>
             {
                 Assert.That(TestHelper.GetToast(DriverFactory.Driver, adminPage.ToastHeader), Is.EqualTo("Success"));
                 Assert.That(TestHelper.GetToast(DriverFactory.Driver, adminPage.ToastMessage), Is.EqualTo("Successfully Updated"));
             });
+            //Delete using an Api services
+            await apiService.DeleteUser(response.Data.Id);
         }
     }
 }

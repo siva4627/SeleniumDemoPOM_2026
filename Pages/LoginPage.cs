@@ -20,7 +20,7 @@ namespace Selenium_POM_2026.Pages
 
         public void Login()
         {
-            DriverFactory.Driver!.FindElement(Username).SendKeys("Admin");
+            DriverFactory.Driver.FindElement(Username).SendKeys("Admin");
             DriverFactory.Driver.FindElement(Password).SendKeys("admin123");
             DriverFactory.Driver.FindElement(LoginButton).Click();
             WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, footer);
