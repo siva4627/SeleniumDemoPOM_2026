@@ -59,7 +59,7 @@ namespace Selenium_POM_2026.Pages
         public UserDetailsFromList SearchUser(string username)
         {
             UserDetailsFromList userDetails = null;
-            WaitHelper.WaitTableSpinnerToDisappear(DriverFactory.Driver);  //adding here
+            WaitHelper.WaitTableSpinnerToDisappear(DriverFactory.Driver);
             if (WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, UserTable).Displayed)
             {
                 DriverFactory.Driver.FindElement(UserNameTextBox).SendKeys(username);
