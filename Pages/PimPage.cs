@@ -37,9 +37,10 @@ namespace Selenium_POM_2026
         private readonly By EmpId = By.XPath("//label[contains(., 'Employee Id')]//ancestor::div[contains(@class,'oxd-grid-item--gutters')]//input");
         private readonly By SaveButton = By.XPath("//div[@class='oxd-form-actions'] //button[@type='submit']");
         private readonly By FormSpinner = By.XPath("//div[@class='oxd-form-loader'] //div[@class='oxd-loading-spinner']");
+        private readonly By FormLoader = By.XPath("//div[@class='oxd-form-loader']");
         private readonly By GetEmpName = By.XPath("//div[contains(@class, 'edit-employee-name')]");
         private readonly By AddAttachment = By.XPath("//*[contains(@class, 'oxd-button-icon')]");
-        private readonly By Male = By.XPath("//div[contains(@class, '--gender-')]//descendant::label[text()='Male']");
+        private readonly By Male = By.XPath("//div[contains(@class, '--gender-')]//descendant::label[text()='Male']//input");
         private readonly By EditEmployeeContent = By.XPath("//div[@class='orangehrm-edit-employee-content']");
 
 
@@ -55,9 +56,17 @@ namespace Selenium_POM_2026
                 DriverFactory.Driver.FindElement(SearchButton).Click();
                 WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, UserTable);
                 IList<IWebElement> content = DriverFactory.Driver.FindElements(UserTable);
-                if (content.Count == 1)
+                if (content.Count > 0)
                 {
+                    var employeeDetails = new GetEmployeeDetailsFromTable(
+                        Id: content[0].FindElement(By.XPath(".//div[@role='cell'][2]")).Text,
+                        FirstName: content[0].FindElement(By.XPath(".//div[@role='cell'][3]")).Text,
+                        LastName: content[0].FindElement(By.XPath(".//div[@role='cell'][4]")).Text,
+                        JobTitile: content[0].FindElement(By.XPath(".//div[@role='cell'][5]")).Text
+                        );
                     Assert.That(true);
+                    Console.WriteLine("id = {0} firstname = {1} lastname = {2}, title = {3}", employeeDetails.Id, employeeDetails.FirstName,
+                        employeeDetails.LastName, employeeDetails.JobTitile);
                 }
                 else
                 {
@@ -89,13 +98,17 @@ namespace Selenium_POM_2026
         public void UpdateEmployee(string username)
         {
             SearchEmployee(username);
-            if (DriverFactory.Driver.FindElements(Pencil).Count == 1)
+            if (DriverFactory.Driver.FindElements(Pencil).Count > 0)
             {
                 DriverFactory.Driver.FindElement(Pencil).Click();
-                WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, EditEmployeeContent);
-                new Actions(DriverFactory.Driver)
+                WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, FormSpinner);
+                WaitHelper.WaitFormSpinnerToDisappear(DriverFactory.Driver, FormSpinner);
+                if (DriverFactory.Driver.FindElement(Male).Displayed)
+                {
+                    new Actions(DriverFactory.Driver)
                     .MoveToElement(DriverFactory.Driver.FindElement(Male));
-                DriverFactory.Driver.FindElement(Male).Click();
+                    DriverFactory.Driver.FindElement(Male).Click();
+                }
                 DriverFactory.Driver.FindElement(SaveButton).Click();
                 WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, ToastMessage);
             }
@@ -171,5 +184,7 @@ namespace Selenium_POM_2026
             element.Click();
             return element;
         }
+
+        public record GetEmployeeDetailsFromTable(string Id, string FirstName, string LastName, string JobTitile);
     }
 }

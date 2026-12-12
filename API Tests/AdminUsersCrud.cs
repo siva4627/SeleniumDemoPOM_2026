@@ -23,6 +23,18 @@ namespace Selenium_POM_2026.API_Tests
         }
 
         [Test]
+        public async Task GetSpecificUserTest()
+        {
+            var user = await _apiHelperServices.CreateUserForUITest();
+            var details = await _apiHelperServices.GetSpecificUser(user.Data.Id);
+            Console.WriteLine(details.Data.Employee.FirstName);
+            Console.WriteLine(details.Data.UserRole.DisplayName);
+            //Cleanup 
+            await _apiHelperServices.DeleteUser(user.Data.Id);
+
+        }
+
+        [Test]
         public async Task UserCreationTest()
         {
             var user = await _apiHelperServices.GetUsersLists();

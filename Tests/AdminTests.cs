@@ -8,14 +8,14 @@ using Selenium_POM_2026.Driver;
 using Selenium_POM_2026.Pages;
 using Selenium_POM_2026.Utilities;
 
-[assembly: LevelOfParallelism(4)]
+//[assembly: LevelOfParallelism(4)]
 namespace Selenium_POM_2026.Tests
 {
     [TestFixture]
     [AllureNUnit]
     [AllureSuite("Admin Moduel")]
     [Category("sanity")]
-    [Parallelizable(ParallelScope.Children)]
+    //[Parallelizable(ParallelScope.Children)]
     internal class AdminTests : BaseTest
     {
         [Test]

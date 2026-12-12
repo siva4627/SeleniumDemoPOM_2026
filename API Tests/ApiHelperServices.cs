@@ -1,5 +1,6 @@
 ﻿using NUnit.Framework;
 using RestSharp;
+using Selenium_POM_2026.API_Tests.API_Models.API_ResponseModels;
 using System.Net;
 
 namespace Selenium_POM_2026.API_Tests
@@ -33,9 +34,6 @@ namespace Selenium_POM_2026.API_Tests
             };
             request.AddJsonBody(body);
             var response = await _orangeHrmApi.Client.ExecuteAsync<CreateUsersResponse>(request);
-            Console.WriteLine(response.Content);
-            Console.WriteLine("message = ", response.ErrorMessage);
-            Console.WriteLine("message = ", response.ErrorException);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             return response.Data;
         }
@@ -57,6 +55,16 @@ namespace Selenium_POM_2026.API_Tests
             var response = await _orangeHrmApi.Client.ExecuteAsync<UsersResponse>(request);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(response.Content, Is.Not.Null);
+            return response.Data;
+        }
+
+        public async Task<GetSpecificUserResponse> GetSpecificUser(int id)
+        {
+            await Initialize();
+            var request = new RestRequest("web/index.php/api/v2/admin/users/{Id}", Method.Get);
+            request.AddUrlSegment("Id", id);
+            var response = await _orangeHrmApi.Client.ExecuteAsync<GetSpecificUserResponse>(request);
+
             return response.Data;
         }
 
@@ -100,6 +108,17 @@ namespace Selenium_POM_2026.API_Tests
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(response.Content, Is.Not.Null);
             return response.Data;
+        }
+
+        public async Task<GetSepcificEmployeeResponse> GetSpecificEmployee(int id)
+        {
+            await Initialize();
+            var request = new RestRequest("web/index.php/api/v2/pim/employees/{empId}", Method.Get);
+            request.AddUrlSegment("empId", id);
+            var response = await _orangeHrmApi.Client.ExecuteAsync<GetSepcificEmployeeResponse>(request);
+            Console.WriteLine(response.Data);
+            return response.Data;
+
         }
 
         public async Task<AddEmployeeResponseModel> CreateEmployee(AddEmployeeRequestModel requestModel)

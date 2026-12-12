@@ -2,16 +2,18 @@
 using Allure.Net.Commons.Attributes;
 using Allure.NUnit;
 using NUnit.Framework;
+using Selenium_POM_2026.API_Tests;
 using Selenium_POM_2026.Base;
 using Selenium_POM_2026.Driver;
 using Selenium_POM_2026.Pages;
 using Selenium_POM_2026.Utilities;
 
+//[assembly: LevelOfParallelism(4)]
 namespace Selenium_POM_2026.Tests
 {
     [TestFixture]
     [AllureNUnit]
-    //[Parallelizable(ParallelScope.All)]
+    //[Parallelizable(ParallelScope.Children)]
     public class PimTests : BaseTest
     {
         [AllureSuite("PIM Moduel")]
@@ -41,7 +43,7 @@ namespace Selenium_POM_2026.Tests
         }
 
         [Test]
-        public void VerifyAddingNewEmployee()
+        public void VerifyAddEmployee()
         {
             LoginPage loginPage = new LoginPage(DriverFactory.Driver);
             HomePage homepage = new HomePage(DriverFactory.Driver);
@@ -52,17 +54,23 @@ namespace Selenium_POM_2026.Tests
             Assert.That(loginPage.GetTitle(), Is.EqualTo("OrangeHRM"));
             AllureApi.Step("Navigate to PIM");
             homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
-            pimPage.AddEmployee();
+            var empname = pimPage.AddEmployee();
             Assert.Multiple(() =>
             {
                 Assert.That(TestHelper.GetToast(DriverFactory.Driver, pimPage.ToastHeader), Is.EqualTo("Success"));
                 Assert.That(TestHelper.GetToast(DriverFactory.Driver, pimPage.ToastMessage), Is.EqualTo("Successfully Saved"));
             });
+            //ceanup
+            homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
+            pimPage.DeleteEmployee(empname);
         }
 
         [Test]
-        public void VerifySearchEmployee()
+        public async Task VerifySearchEmployee()
         {
+            //Add employee using api 
+            var apiServices = new ApiHelperServices();
+            var empDetatils = await apiServices.CreateEmployeeForUITest();
             LoginPage loginPage = new LoginPage(DriverFactory.Driver);
             HomePage homepage = new HomePage(DriverFactory.Driver);
             PimPage pimPage = new PimPage(DriverFactory.Driver);
@@ -72,14 +80,18 @@ namespace Selenium_POM_2026.Tests
             Assert.That(loginPage.GetTitle(), Is.EqualTo("OrangeHRM"));
             AllureApi.Step("Navigate to PIM");
             homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
-            var name = pimPage.AddEmployee();
-            homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
-            pimPage.SearchEmployee(name);
+            Console.WriteLine(empDetatils.Data.FirstName);
+            pimPage.SearchEmployee(empDetatils.Data.FirstName);
+            //cleanup
+            await apiServices.DeleteEmployee(empDetatils.Data.EmpNumber);
         }
 
         [Test]
-        public void VerifyUpdateEmployee()
+        public async Task VerifyUpdateEmployee()
         {
+            //Add employee using api 
+            var apiServices = new ApiHelperServices();
+            var empDetatils = await apiServices.CreateEmployeeForUITest();
             LoginPage loginPage = new LoginPage(DriverFactory.Driver);
             HomePage homepage = new HomePage(DriverFactory.Driver);
             PimPage pimPage = new PimPage(DriverFactory.Driver);
@@ -89,14 +101,14 @@ namespace Selenium_POM_2026.Tests
             Assert.That(loginPage.GetTitle(), Is.EqualTo("OrangeHRM"));
             AllureApi.Step("Navigate to PIM");
             homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
-            var name = pimPage.AddEmployee();
-            homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
-            pimPage.UpdateEmployee(name);
+            pimPage.UpdateEmployee(empDetatils.Data.FirstName);
             Assert.Multiple(() =>
             {
                 Assert.That(TestHelper.GetToast(DriverFactory.Driver, pimPage.ToastHeader), Is.EqualTo("Success"));
                 Assert.That(TestHelper.GetToast(DriverFactory.Driver, pimPage.ToastMessage), Is.EqualTo("Successfully Updated"));
             });
+            //celanup
+            await apiServices.DeleteEmployee(empDetatils.Data.EmpNumber);
         }
 
         [Test]
