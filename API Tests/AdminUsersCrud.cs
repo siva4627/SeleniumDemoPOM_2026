@@ -18,17 +18,18 @@ namespace Selenium_POM_2026.API_Tests
         [Test]
         public async Task GetUsersListsTest()
         {
-            await _apiHelperServices.GetUsersLists();
+            var user = await _apiHelperServices.GetUsersLists();
+            Assert.That(user.Data[0].Employee.EmpNumber, Is.Not.Null);
         }
 
         [Test]
         public async Task UserCreationTest()
         {
-            int eNumber = await _apiHelperServices.GetUsersLists();
+            var user = await _apiHelperServices.GetUsersLists();
             var name = $"simon_{DateTime.Now:yyyyMMddHHmmss}";
             var request = new CreateUserRequest
             {
-                EmpNumber = eNumber,
+                EmpNumber = user.Data[0].Employee.EmpNumber,
                 Password = "Wolters@123",
                 Status = true,
                 UserRoleId = 2,
@@ -36,10 +37,14 @@ namespace Selenium_POM_2026.API_Tests
             };
             var userResponse = await _apiHelperServices.CreateUser(request);
             Assert.That(userResponse, Is.Not.Null);
+            Assert.That(userResponse.Data.UserName, Is.EqualTo(name));
+            Assert.That(userResponse.Data.Employee.EmpNumber, Is.EqualTo(request.EmpNumber));
+            //Cleanup 
+            await _apiHelperServices.DeleteUser(userResponse.Data.Id);
         }
 
         [Test]
-        public async Task UpdateUserDataPartiallyTest()
+        public async Task UpdateUserDataTest()
         {
             var user = await _apiHelperServices.CreateUserForUITest();
             var request = new UpdateUserRequestModel
@@ -56,6 +61,9 @@ namespace Selenium_POM_2026.API_Tests
             Assert.That(response, Is.Not.Null);
             Assert.That(response.Data.UserName, Is.Not.EqualTo(user.Data.UserName));
             Assert.That(response.Data.UserName, Is.EqualTo(request.Username));
+            Assert.That(response.Data.Employee.EmpNumber, Is.EqualTo(request.EmpNumber));
+            //Cleanup 
+            await _apiHelperServices.DeleteUser(response.Data.Id);
         }
 
         [Test]

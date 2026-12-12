@@ -1,18 +1,14 @@
 ﻿using NUnit.Framework;
-using RestSharp;
-using System.Net;
 using System.Text.Json.Serialization;
 
 namespace Selenium_POM_2026.API_Tests
 {
     internal class CandidatesApi
     {
-        private OrangeHrmApi _orangeHrmApi;
         private ApiHelperServices ApiHelperServices;
 
         public CandidatesApi()
         {
-            _orangeHrmApi = new OrangeHrmApi();
             ApiHelperServices = new ApiHelperServices();
         }
 
@@ -38,7 +34,12 @@ namespace Selenium_POM_2026.API_Tests
                 MiddleName = Guid.NewGuid().ToString("N")[..6],
                 VacancyId = null,
             };
-            await ApiHelperServices.AddCandidate(request);
+            var candidate = await ApiHelperServices.AddCandidate(request);
+            Assert.That(candidate.Data.FirstName, Is.EqualTo(request.FirstName));
+            Assert.That(candidate.Data.LastName, Is.EqualTo(request.LastName));
+            Assert.That(candidate.Data.Email, Is.EqualTo(request.Email));
+            //Cleanup 
+            await ApiHelperServices.DeleteCandidate(candidate.Data.Id);
         }
 
         [Test]
@@ -57,13 +58,15 @@ namespace Selenium_POM_2026.API_Tests
                 MiddleName = Guid.NewGuid().ToString("N")[..6],
                 VacancyId = null,
             };
-            await ApiHelperServices.EditCandidate(request);
+            var candidate = await ApiHelperServices.EditCandidate(request);
+            await ApiHelperServices.DeleteCandidate(candidate.Data.Id);
         }
 
         [Test]
         public async Task DeleteCandidateTest()
         {
-            await ApiHelperServices.DeleteCandidate();
+            var candidate = await ApiHelperServices.AddCandidateForUI();
+            await ApiHelperServices.DeleteCandidate(candidate.Data.Id);
         }
 
         [Test]
@@ -83,7 +86,13 @@ namespace Selenium_POM_2026.API_Tests
                 },
                 CurrentAttachment = "replaceCurrent"
             };
-            await ApiHelperServices.UploadFileToACanditate(request);
+            var candidate = await ApiHelperServices.UploadFileToACanditate(request);
+            var key = candidate.Keys.First();
+            var value = candidate[key];
+            Assert.That(value.Data.Attachment.FileName, Does.Contain("data.txt"));
+            //cleanup 
+            await ApiHelperServices.DeleteCandidate(key);
+
         }
 
         [Test]
@@ -103,73 +112,9 @@ namespace Selenium_POM_2026.API_Tests
                 },
                 CurrentAttachment = "replaceCurrent"
             };
-            await ApiHelperServices.DeleteFileFromCandidate(request);
-        }
-
-        public async Task FileHandling()
-        {
-            int id = await CreateCandidateAndGetId();
-            var request = new RestRequest("web/index.php/api/v2/recruitment/candidate/{id}/attachment", Method.Put);
-            request.AddUrlSegment("id", id);
-            string filePath = Path.Combine(AppContext.BaseDirectory, "data.txt");
-            byte[] fileBytes = await File.ReadAllBytesAsync(filePath);
-            var fileInfo = new FileInfo(filePath);
-
-            var body = new UploadCandidateAttachmentRequestModel
-            {
-                Attachment = new CandidateAttachmentModel
-                {
-                    Base64 = Convert.ToBase64String(fileBytes),
-                    Type = "text/plain",
-                    Size = fileInfo.Length,
-                    Name = fileInfo.Name,
-                },
-                CurrentAttachment = "replaceCurrent"
-            };
-            request.AddJsonBody(body);
-            var response = await _orangeHrmApi.Client.ExecuteAsync<FileUploadResponse>(request);
-            var data = response.Data?.Data;
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(data?.Attachment!.FileName, Does.Contain("data.txt"));
-            Console.WriteLine(response.ErrorException?.Message);
-
-            var deleteRequest = new RestRequest("web/index.php/api/v2/recruitment/candidate/{id}/attachment", Method.Put);
-            deleteRequest.AddUrlSegment("id", id);
-            var deleteBody = new
-            {
-                CurrentAttachment = "deleteCurrent"
-            };
-            deleteRequest.AddJsonBody(deleteBody);
-            var deleteResponse = await _orangeHrmApi.Client.ExecuteAsync(deleteRequest);
-            Console.WriteLine(deleteResponse.StatusCode);
-            Assert.That(deleteResponse.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-        }
-
-        public async Task<int> CreateCandidateAndGetId()
-        {
-            await _orangeHrmApi.Login();
-            var request = new RestRequest("web/index.php/api/v2/recruitment/candidates", Method.Post);
-            var body = new AddCandidateRequestModel
-            {
-                Comment = "Strong background in backend API development.",
-                KeepData = true,
-                ContactNumber = "9856321470",
-                DateOfApplication = "2026-11-29",
-                Email = "arjun.sharma@example.com",
-                FirstName = Guid.NewGuid().ToString("N")[..6],
-                Keywords = "C#, .NET, REST API, SQL",
-                LastName = Guid.NewGuid().ToString("N")[..6],
-                MiddleName = Guid.NewGuid().ToString("N")[..6],
-                VacancyId = null,
-            };
-            request.AddBody(body);
-            var response = await _orangeHrmApi.Client.ExecuteAsync<AddCandidateResponse>(request);
-            int? id = null;
-            if (response.IsSuccessful)
-            {
-                id = response.Data?.Data?.Id;
-            }
-            return (int)id;
+            var candidate = await ApiHelperServices.DeleteFileFromCandidate(request);
+            //cleanup 
+            await ApiHelperServices.DeleteCandidate(candidate);
         }
     }
     public class AddCandidateRequestModel

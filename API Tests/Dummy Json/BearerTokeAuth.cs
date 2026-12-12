@@ -3,7 +3,7 @@ using NUnit.Framework;
 using RestSharp;
 using System.Net;
 
-namespace Selenium_POM_2026.API_Tests.Dummy_Json
+namespace Selenium_POM_2026.API_Tests
 {
     [TestFixture]
     [NUnit.Framework.Category("API")]

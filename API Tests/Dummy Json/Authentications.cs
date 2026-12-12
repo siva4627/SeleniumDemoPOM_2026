@@ -5,7 +5,7 @@ using RestSharp.Authenticators;
 using System.Net;
 using System.Text.Json.Serialization;
 
-namespace Selenium_POM_2026.API_Tests.Dummy_Json
+namespace Selenium_POM_2026.API_Tests
 {
     [TestFixture]
     [NUnit.Framework.Category("API")]

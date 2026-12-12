@@ -4,7 +4,7 @@ using RestSharp;
 using System.Net;
 using System.Text.Json.Serialization;
 
-namespace Selenium_POM_2026.API_Tests.Dummy_Json
+namespace Selenium_POM_2026.API_Tests
 {
     [TestFixture]
     [NUnit.Framework.Category("API")]
@@ -157,15 +157,15 @@ namespace Selenium_POM_2026.API_Tests.Dummy_Json
 
     }
 
-    public class Meta
-    {
-        [JsonPropertyName("createdAt")]
-        public string CreatedAt { get; set; }
-        [JsonPropertyName("updatedAt")]
-        public string UpdatedAt { get; set; }
-        [JsonPropertyName("barcode")]
-        public string Barcode { get; set; }
-    }
+    //public class Meta
+    //{
+    //    [JsonPropertyName("createdAt")]
+    //    public string CreatedAt { get; set; }
+    //    [JsonPropertyName("updatedAt")]
+    //    public string UpdatedAt { get; set; }
+    //    [JsonPropertyName("barcode")]
+    //    public string Barcode { get; set; }
+    //}
 
     public class GetAllProductResponse
     {

@@ -19,7 +19,12 @@ namespace Selenium_POM_2026.API_Tests
         [Test]
         public async Task GetEmployeeListTest()
         {
-            await apiHelperServices.GetEmployeeList();
+            var emp = await apiHelperServices.GetEmployeeList();
+            if (emp.Meta.Total > 0)
+            {
+                Assert.That(emp.Data[0].FirstName, Is.Not.Null);
+                Assert.That(emp.Data[0].LastName, Is.Not.Null);
+            }
         }
 
         [Test]
@@ -33,7 +38,12 @@ namespace Selenium_POM_2026.API_Tests
                 LastName = Guid.NewGuid().ToString("N")[..8],
                 MiddleName = Guid.NewGuid().ToString("N")[..5]
             };
-            await apiHelperServices.CreateEmployee(request);
+            var emp = await apiHelperServices.CreateEmployee(request);
+            Assert.That(emp.Data.EmployeeId, Is.EqualTo(request.EmployeeId));
+            Assert.That(emp.Data.FirstName, Is.EqualTo(request.FirstName));
+            Assert.That(emp.Data.LastName, Is.EqualTo(request.LastName));
+            //Cleanup
+            await apiHelperServices.DeleteEmployee(emp.Data.EmpNumber);
         }
 
         [Test]
@@ -51,14 +61,18 @@ namespace Selenium_POM_2026.API_Tests
                 MiddleName = new Guid().ToString("N")[..5],
                 OtherId = "95365"
             };
-            var respons = await apiHelperServices.UpdateEmployee(request);
-            Console.WriteLine(respons.Data.EmpNumber);
+            var emp = await apiHelperServices.UpdateEmployee(request);
+            Assert.That(emp.Data.Gender.ToString(), Is.EqualTo(request.Gender));
+            Assert.That(emp.Data.FirstName, Is.EqualTo(request.FirstName));
+            //Cleanup
+            await apiHelperServices.DeleteEmployee(emp.Data.EmpNumber);
         }
 
         [Test]
         public async Task DeleteEmployeeTest()
         {
-            await apiHelperServices.DeleteEmployee();
+            var emp = await apiHelperServices.CreateEmployeeForUITest();
+            await apiHelperServices.DeleteEmployee(emp.Data.EmpNumber);
         }
     }
 

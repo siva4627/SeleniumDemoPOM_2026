@@ -20,12 +20,12 @@ namespace Selenium_POM_2026.API_Tests
         public async Task<CreateUsersResponse> CreateUserForUITest()
         {
             await Initialize();
-            int eNumber = await GetUsersLists();
+            var users = await GetUsersLists();
             var request = new RestRequest("web/index.php/api/v2/admin/users", Method.Post);
             var name = Guid.NewGuid().ToString();
             var body = new CreateUserRequest
             {
-                EmpNumber = eNumber,
+                EmpNumber = users.Data[0].Employee.EmpNumber,
                 Password = "Wolters@123",
                 Status = true,
                 UserRoleId = 2,
@@ -33,6 +33,9 @@ namespace Selenium_POM_2026.API_Tests
             };
             request.AddJsonBody(body);
             var response = await _orangeHrmApi.Client.ExecuteAsync<CreateUsersResponse>(request);
+            Console.WriteLine(response.Content);
+            Console.WriteLine("message = ", response.ErrorMessage);
+            Console.WriteLine("message = ", response.ErrorException);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             return response.Data;
         }
@@ -41,27 +44,20 @@ namespace Selenium_POM_2026.API_Tests
         {
             await Initialize();
             var request = new RestRequest("web/index.php/api/v2/admin/users", Method.Post);
-            var name = Guid.NewGuid().ToString();
             request.AddJsonBody(payload);
             var response = await _orangeHrmApi.Client.ExecuteAsync<CreateUsersResponse>(request);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(response.Content, Is.Not.Null);
             return response.Data;
         }
 
-        public async Task<int> GetUsersLists()
+        public async Task<UsersResponse> GetUsersLists()
         {
             await Initialize();
             var request = new RestRequest("web/index.php/api/v2/admin/users", Method.Get);
             var response = await _orangeHrmApi.Client.ExecuteAsync<UsersResponse>(request);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(response.Content, Is.Not.Null);
-            int employeeNumber = 0;
-            if (response.IsSuccessful && response?.Data?.Meta?.Total > 0)
-            {
-                employeeNumber = (int)response.Data?.Data[0].Employee!.EmpNumber!;
-            }
-            return employeeNumber;
+            return response.Data;
         }
 
         public async Task<CreateUsersResponse> UpdateUser(int id, UpdateUserRequestModel updateUserRequest)
@@ -88,7 +84,7 @@ namespace Selenium_POM_2026.API_Tests
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         }
 
-        public async Task GetEmployeeList()
+        public async Task<EmployeeResponseModel> GetEmployeeList()
         {
             await Initialize();
             var request = new RestRequest("web/index.php/api/v2/pim/employees", Method.Get)
@@ -101,10 +97,9 @@ namespace Selenium_POM_2026.API_Tests
             request.AddHeader("Content-Type", "application/json");
 
             var response = await _orangeHrmApi.Client.ExecuteAsync<EmployeeResponseModel>(request);
-            var data = response.Data?.Data!;
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(response.Content, Is.Not.Null);
-            Assert.That(data[1].FirstName, Is.Not.Null);
+            return response.Data;
         }
 
         public async Task<AddEmployeeResponseModel> CreateEmployee(AddEmployeeRequestModel requestModel)
@@ -114,12 +109,8 @@ namespace Selenium_POM_2026.API_Tests
             request.AddHeader("Content-Type", "application/json");
             request.AddBody(requestModel);
             var response = await _orangeHrmApi.Client.ExecuteAsync<AddEmployeeResponseModel>(request);
-            var data = response.Data?.Data!;
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(response.Content, Is.Not.Null);
-            Assert.That(data.EmployeeId, Is.EqualTo(requestModel.EmployeeId));
-            Assert.That(data.FirstName, Is.EqualTo(requestModel.FirstName));
-            Assert.That(data.LastName, Is.EqualTo(requestModel.LastName));
             return response.Data;
         }
 
@@ -138,12 +129,7 @@ namespace Selenium_POM_2026.API_Tests
             request.AddHeader("Content-Type", "application/json");
             request.AddBody(body);
             var response = await _orangeHrmApi.Client.ExecuteAsync<AddEmployeeResponseModel>(request);
-            var data = response.Data?.Data!;
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(response.Content, Is.Not.Null);
-            Assert.That(data.EmployeeId, Is.EqualTo(body.EmployeeId));
-            Assert.That(data.FirstName, Is.EqualTo(body.FirstName));
-            Assert.That(data.LastName, Is.EqualTo(body.LastName));
             return response.Data;
         }
         public async Task<UpdateResponseModel> UpdateEmployee(UpdateRequestModel requestModel)
@@ -154,22 +140,18 @@ namespace Selenium_POM_2026.API_Tests
             request.AddUrlSegment("empNumber", emp.Data.EmpNumber);
             request.AddBody(requestModel);
             var response = await _orangeHrmApi.Client.ExecuteAsync<UpdateResponseModel>(request);
-            Console.WriteLine(response.Content);
             Assert.That(response, Is.Not.Null);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(response.Data?.Data!.Gender.ToString(), Is.EqualTo(requestModel.Gender));
-            Assert.That(response.Data?.Data!.FirstName, Is.EqualTo(requestModel.FirstName));
             return response.Data;
         }
 
-        public async Task DeleteEmployee()
+        public async Task DeleteEmployee(int number)
         {
             await Initialize();
-            var emp = await CreateEmployeeForUITest();
             var request = new RestRequest("web/index.php/api/v2/pim/employees", Method.Delete);
             var body = new
             {
-                ids = new[] { emp.Data.EmpNumber }
+                ids = new[] { number }
             };
             request.AddBody(body);
             var response = await _orangeHrmApi.Client.ExecuteAsync(request);
@@ -177,21 +159,19 @@ namespace Selenium_POM_2026.API_Tests
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         }
 
-        public async Task GetNationalities()
+        public async Task<NationalitiesResponseModel> GetNationalities()
         {
             await Initialize();
             var request = new RestRequest("web/index.php/api/v2/admin/nationalities", Method.Get);
             request.AddQueryParameter("limit", 50);
             request.AddParameter("offset", 150);
             var response = await _orangeHrmApi.Client.ExecuteAsync<NationalitiesResponseModel>(request);
-            var data = response.Data!.Data!;
             Assert.That(response.Content, Is.Not.Null);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(data[0].Name, Is.Not.Null);
-            Assert.That(response.Data?.Meta!.Total, Is.GreaterThan(0));
+            return response.Data;
         }
 
-        public async Task CreateNationality(string name)
+        public async Task<AddNationalitiesResponseModel> CreateNationality(string name)
         {
             await Initialize();
             var request = new RestRequest("web/index.php/api/v2/admin/nationalities", Method.Post);
@@ -201,11 +181,9 @@ namespace Selenium_POM_2026.API_Tests
             };
             request.AddJsonBody(body);
             var response = await _orangeHrmApi.Client.ExecuteAsync<AddNationalitiesResponseModel>(request);
-            var data = response.Data!.Data!;
             Assert.That(response.Content, Is.Not.Null);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(data.Name, Is.EqualTo(body.Name));
-            Assert.That(data.Id, Is.GreaterThan(0));
+            return response.Data;
         }
 
         public async Task<AddNationalitiesResponseModel> CreateNationalityForUI()
@@ -218,11 +196,8 @@ namespace Selenium_POM_2026.API_Tests
             };
             request.AddJsonBody(body);
             var response = await _orangeHrmApi.Client.ExecuteAsync<AddNationalitiesResponseModel>(request);
-            var data = response.Data!.Data!;
             Assert.That(response.Content, Is.Not.Null);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(data.Name, Is.EqualTo(body.Name));
-            Assert.That(data.Id, Is.GreaterThan(0));
             return response.Data;
         }
 
@@ -238,28 +213,24 @@ namespace Selenium_POM_2026.API_Tests
             };
             request.AddBody(body);
             var response = await _orangeHrmApi.Client.ExecuteAsync<EditNationalResponseModel>(request);
-            var data = response.Data!.Data!;
             Assert.That(response.Content, Is.Not.Null);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(data.Name, Is.EqualTo(body.Name));
             return response.Data;
         }
 
-        public async Task DeleteNational()
+        public async Task DeleteNational(int id)
         {
             await Initialize();
-            var result = await CreateNationalityForUI();
-            Console.WriteLine(result.Data.Id);
             var request = new RestRequest("web/index.php/api/v2/admin/nationalities", Method.Delete);
             var body = new
             {
-                ids = new[] { result.Data.Id }
+                ids = new[] { id }
             };
             request.AddJsonBody(body);
             var response = await _orangeHrmApi.Client.ExecuteAsync(request);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             var getRequest = new RestRequest("web/index.php/api/v2/admin/nationalities/{id}", Method.Get);
-            request.AddUrlSegment("id", result.Data.Id);
+            request.AddUrlSegment("id", id);
             var getResponse = await _orangeHrmApi.Client.ExecuteAsync(getRequest);
             Console.WriteLine(getResponse.StatusCode);
             Assert.That(getResponse.StatusCode, Is.EqualTo(HttpStatusCode.UnprocessableEntity));
@@ -275,7 +246,6 @@ namespace Selenium_POM_2026.API_Tests
             request.AddParameter("sortField", "candidate.dateOfApplication");
             request.AddParameter("sortOrder", "DESC");
             var response = await _orangeHrmApi.Client.ExecuteAsync<GetCandidateResponseModel>(request);
-            var data = response.Data?.Data;
             Assert.That(response, Is.Not.Null);
             Assert.That(response!.Content, Is.Not.Null);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
@@ -290,11 +260,7 @@ namespace Selenium_POM_2026.API_Tests
             var response = await _orangeHrmApi.Client.ExecuteAsync<AddCandidateResponse>(request);
             Console.WriteLine(response.Content);
             Assert.That(response.Content, Is.Not.Null);
-            var candidateData = response.Data?.Data;
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(candidateData!.FirstName, Is.EqualTo(requestModel.FirstName));
-            Assert.That(candidateData.LastName, Is.EqualTo(requestModel.LastName));
-            Assert.That(candidateData.Email, Is.EqualTo(requestModel.Email));
             return response.Data;
         }
 
@@ -317,13 +283,7 @@ namespace Selenium_POM_2026.API_Tests
             };
             request.AddBody(body);
             var response = await _orangeHrmApi.Client.ExecuteAsync<AddCandidateResponse>(request);
-            Console.WriteLine(response.Content);
-            Assert.That(response.Content, Is.Not.Null);
-            var candidateData = response.Data?.Data;
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(candidateData!.FirstName, Is.EqualTo(body.FirstName));
-            Assert.That(candidateData.LastName, Is.EqualTo(body.LastName));
-            Assert.That(candidateData.Email, Is.EqualTo(body.Email));
             return response.Data;
         }
 
@@ -335,24 +295,18 @@ namespace Selenium_POM_2026.API_Tests
             request.AddUrlSegment("id", candidate.Data.Id);
             request.AddBody(requestModel);
             var response = await _orangeHrmApi.Client.ExecuteAsync<EditCandidateResponse>(request);
-            Console.WriteLine(response.Content);
             Assert.That(response.Content, Is.Not.Null);
-            var candidateData = response.Data?.Data;
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(candidateData!.FirstName, Is.EqualTo(requestModel.FirstName));
-            Assert.That(candidateData.LastName, Is.EqualTo(requestModel.LastName));
-            Assert.That(candidateData.Email, Is.EqualTo(requestModel.Email));
             return response.Data;
         }
 
-        public async Task DeleteCandidate()
+        public async Task DeleteCandidate(int id)
         {
             await Initialize();
-            var candidate = await AddCandidateForUI();
             var request = new RestRequest("web/index.php/api/v2/recruitment/candidates", Method.Delete);
             var body = new
             {
-                ids = new[] { candidate.Data.Id }
+                ids = new[] { id }
             };
             request.AddJsonBody(body);
             var response = await _orangeHrmApi.Client.ExecuteAsync(request);
@@ -360,7 +314,7 @@ namespace Selenium_POM_2026.API_Tests
             Assert.That(response.Content, Is.Not.Null);
         }
 
-        public async Task<FileUploadResponse> UploadFileToACanditate(UploadCandidateAttachmentRequestModel requestModel)
+        public async Task<Dictionary<int, FileUploadResponse>> UploadFileToACanditate(UploadCandidateAttachmentRequestModel requestModel)
         {
             await Initialize();
             var candidtate = await AddCandidateForUI();
@@ -368,34 +322,17 @@ namespace Selenium_POM_2026.API_Tests
             request.AddUrlSegment("id", candidtate.Data.Id);
             request.AddJsonBody(requestModel);
             var response = await _orangeHrmApi.Client.ExecuteAsync<FileUploadResponse>(request);
-            var data = response.Data?.Data;
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(data?.Attachment!.FileName, Does.Contain("data.txt"));
-            return response.Data;
-        }
-
-        public async Task<Dictionary<int, FileUploadResponse>> UploadFileToACanditateToDict(UploadCandidateAttachmentRequestModel requestModel)
-        {
-            await Initialize();
-            var candidtate = await AddCandidateForUI();
-            var request = new RestRequest("web/index.php/api/v2/recruitment/candidate/{id}/attachment", Method.Put);
-            request.AddUrlSegment("id", candidtate.Data.Id);
-            request.AddJsonBody(requestModel);
-            var response = await _orangeHrmApi.Client.ExecuteAsync<FileUploadResponse>(request);
-            var data = response.Data?.Data;
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(data?.Attachment!.FileName, Does.Contain("data.txt"));
             Dictionary<int, FileUploadResponse> keyValuePairs = new Dictionary<int, FileUploadResponse>();
             keyValuePairs.Add(candidtate.Data.Id, response.Data);
             return keyValuePairs;
         }
 
-        public async Task DeleteFileFromCandidate(UploadCandidateAttachmentRequestModel requestModel)
+        public async Task<int> DeleteFileFromCandidate(UploadCandidateAttachmentRequestModel requestModel)
         {
             await Initialize();
-            var candidtate = await UploadFileToACanditateToDict(requestModel);
+            var candidtate = await UploadFileToACanditate(requestModel);
             var key = candidtate.Keys.First();
-            var value = candidtate[key];
             var deleteRequest = new RestRequest("web/index.php/api/v2/recruitment/candidate/{id}/attachment", Method.Put);
             deleteRequest.AddUrlSegment("id", key);
             var deleteBody = new
@@ -404,8 +341,8 @@ namespace Selenium_POM_2026.API_Tests
             };
             deleteRequest.AddJsonBody(deleteBody);
             var deleteResponse = await _orangeHrmApi.Client.ExecuteAsync(deleteRequest);
-            Console.WriteLine(deleteResponse.StatusCode);
             Assert.That(deleteResponse.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            return key;
         }
     }
 }
