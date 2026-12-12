@@ -121,7 +121,7 @@ namespace Selenium_POM_2026.Pages
 
         public string UpdateUser(string username)
         {
-            var name = Guid.NewGuid().ToString("N")[..10];
+            var name = Guid.NewGuid().ToString("N")[..5];
             SearchUser(username);
             if (DriverFactory.Driver.FindElements(Pencil).Count > 0)
             {
@@ -130,7 +130,7 @@ namespace Selenium_POM_2026.Pages
                 WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, EditUserForm);
                 DriverFactory.Driver.FindElement(Username).Clear();
                 DriverFactory.Driver.FindElement(Username).SendKeys(name);
-                DriverFactory.Driver.FindElement(Username).Click(); //work around
+                //DriverFactory.Driver.FindElement(Username).Click(); //work around
                 DriverFactory.Driver.FindElement(SaveButton).Click();
                 WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, ToastMessage);
             }

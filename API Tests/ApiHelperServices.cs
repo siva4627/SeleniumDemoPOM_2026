@@ -26,7 +26,7 @@ namespace Selenium_POM_2026.API_Tests
             await Initialize();
             var users = await GetUsersLists();
             var request = new RestRequest("web/index.php/api/v2/admin/users", Method.Post);
-            var name = Guid.NewGuid().ToString();
+            var name = Guid.NewGuid().ToString("N")[..7];
             var body = new CreateUserRequest
             {
                 EmpNumber = users.Data[0].Employee.EmpNumber,
