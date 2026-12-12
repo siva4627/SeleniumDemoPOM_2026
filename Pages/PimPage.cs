@@ -88,10 +88,6 @@ namespace Selenium_POM_2026
             DriverFactory.Driver.FindElement(EmpId).SendKeys(Guid.NewGuid().ToString("N")[..6]);
             DriverFactory.Driver.FindElement(SaveButton).Click();
             WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, ToastHeader);
-
-            //WaitHelper.WaitFormSpinnerToDisappear(DriverFactory.Driver, FormSpinner);
-            //WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, AddAttachment);
-            //var empName = DriverFactory.Driver.FindElement(GetEmpName).Text;
             var empFullName = firstName + " " + lastName;
             return empFullName;
         }
@@ -103,8 +99,6 @@ namespace Selenium_POM_2026
             {
                 DriverFactory.Driver.FindElement(Pencil).Click();
                 WaitHelper.WaitFormSpinnerToDisappear(DriverFactory.Driver);
-                //WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, FormSpinner);
-                //WaitHelper.WaitFormSpinnerToDisappear(DriverFactory.Driver);
                 if (DriverFactory.Driver.FindElement(Male).Displayed)
                 {
                     new Actions(DriverFactory.Driver)

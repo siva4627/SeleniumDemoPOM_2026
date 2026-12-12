@@ -46,8 +46,6 @@ namespace Selenium_POM_2026.Pages
         public void NavigateTo(Leftmenuitem menu)
         {
             DriverFactory.Driver?.FindElement(LeftMenuItems(menu.ToString())).Click();
-            //WaitHelper.WaitFormSpinnerToDisappear(DriverFactory.Driver);
-            //WaitHelper.WaitTableSpinnerToDisappear(DriverFactory.Driver);
             var loctor = MenuHeader(menu.ToString());
             WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, loctor);
             WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, footer);

@@ -88,7 +88,6 @@ namespace Selenium_POM_2026.Pages
         public string AddNewUser()
         {
             WaitHelper.WaitAndClick(DriverFactory.Driver, Add);
-            //WaitHelper.WaitFormSpinnerToDisappear(DriverFactory.Driver);
             WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, AddUserForm);
             DriverFactory.Driver.FindElement(RoleDropdown).Click();
             DriverFactory.Driver.FindElement(By.XPath("//div[@role='listbox']//span[normalize-space()='Admin']")).Click();
@@ -130,7 +129,6 @@ namespace Selenium_POM_2026.Pages
                 WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, EditUserForm);
                 DriverFactory.Driver.FindElement(Username).Clear();
                 DriverFactory.Driver.FindElement(Username).SendKeys(name);
-                //DriverFactory.Driver.FindElement(Username).Click(); //work around
                 DriverFactory.Driver.FindElement(SaveButton).Click();
                 WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, ToastMessage);
             }
