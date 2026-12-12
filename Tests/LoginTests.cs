@@ -12,9 +12,10 @@ namespace Selenium_POM_2026.Tests
 {
     [TestFixture]
     [AllureNUnit]
+    [Category("Login")]
     [AllureSuite("Admin Moduel")]
     [Author("Siva Mohan")]
-    [Category("smoke")]
+    //[Category("smoke")]
     internal class LoginTests : BaseTest
     {
         [Test]

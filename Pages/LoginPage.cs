@@ -16,7 +16,7 @@ namespace Selenium_POM_2026.Pages
         private readonly By Username = By.CssSelector("[name='username']");
         private readonly By Password = By.CssSelector("[name='password']");
         private readonly By LoginButton = By.CssSelector("[type='submit']");
-        private readonly By footer = By.CssSelector("[class='oxd-layout-footer']");
+        internal readonly By footer = By.CssSelector("[class='oxd-layout-footer']");
 
         public void Login()
         {

@@ -14,7 +14,7 @@ namespace Selenium_POM_2026.Tests
     [TestFixture]
     [AllureNUnit]
     [AllureSuite("Admin Moduel")]
-    [Category("sanity")]
+    [Category("Admin")]
     //[Parallelizable(ParallelScope.Children)]
     internal class AdminTests : BaseTest
     {

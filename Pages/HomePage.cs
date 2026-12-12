@@ -1,4 +1,5 @@
-﻿using OpenQA.Selenium;
+﻿using NPOI.SS.UserModel;
+using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
 using Selenium_POM_2026.Base;
 using Selenium_POM_2026.Driver;
@@ -23,6 +24,7 @@ namespace Selenium_POM_2026.Pages
         private readonly By DropdownOptions = By.XPath("//ul[@role='menu'] //li");
         private readonly By LogoutButton = By.XPath("//*[text()='Logout']");
         private readonly By LoginButton = By.CssSelector("[type='submit']");
+        internal readonly By footer = By.CssSelector("[class='oxd-layout-footer']");
 
         public void ExpandSidePanel()
         {
@@ -44,8 +46,11 @@ namespace Selenium_POM_2026.Pages
         public void NavigateTo(Leftmenuitem menu)
         {
             DriverFactory.Driver?.FindElement(LeftMenuItems(menu.ToString())).Click();
+            //WaitHelper.WaitFormSpinnerToDisappear(DriverFactory.Driver);
+            //WaitHelper.WaitTableSpinnerToDisappear(DriverFactory.Driver);
             var loctor = MenuHeader(menu.ToString());
-            WaitHelper.WaitUntilElementVisible(DriverFactory.Driver!, loctor);
+            WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, loctor);
+            WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, footer);
         }
 
         public void LogOut()

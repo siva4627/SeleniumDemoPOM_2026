@@ -33,6 +33,8 @@ namespace Selenium_POM_2026.Pages
         private readonly By CancelButton = By.XPath("//div[@class='oxd-form-actions'] //button[@type='button']");
         private readonly By SaveButton = By.XPath("//div[@class='oxd-form-actions'] //button[@type='submit']");
         private readonly By FormSpinner = By.XPath("//div[@class='oxd-form-loader'] //div[@class='oxd-loading-spinner']");
+        private readonly By TableSpinner = By.XPath("//div[@class='oxd-table-loader'] //div[@class='oxd-loading-spinner']");
+
         //Locators for delete user 
         private readonly By UserTable = By.XPath("//div[@class='oxd-table-body'] //div[@class='oxd-table-card']");
         private readonly By TrashCan = By.XPath(".//descendant::i[@class='oxd-icon bi-trash']");
@@ -57,6 +59,7 @@ namespace Selenium_POM_2026.Pages
         public UserDetailsFromList SearchUser(string username)
         {
             UserDetailsFromList userDetails = null;
+            WaitHelper.WaitTableSpinnerToDisappear(DriverFactory.Driver);  //adding here
             if (WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, UserTable).Displayed)
             {
                 DriverFactory.Driver.FindElement(UserNameTextBox).SendKeys(username);
@@ -85,6 +88,7 @@ namespace Selenium_POM_2026.Pages
         public string AddNewUser()
         {
             WaitHelper.WaitAndClick(DriverFactory.Driver, Add);
+            //WaitHelper.WaitFormSpinnerToDisappear(DriverFactory.Driver);
             WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, AddUserForm);
             DriverFactory.Driver.FindElement(RoleDropdown).Click();
             DriverFactory.Driver.FindElement(By.XPath("//div[@role='listbox']//span[normalize-space()='Admin']")).Click();
@@ -119,9 +123,10 @@ namespace Selenium_POM_2026.Pages
         {
             var name = Guid.NewGuid().ToString("N")[..10];
             SearchUser(username);
-            if (DriverFactory.Driver.FindElements(Pencil).Count == 1)
+            if (DriverFactory.Driver.FindElements(Pencil).Count > 0)
             {
                 DriverFactory.Driver.FindElement(Pencil).Click();
+                WaitHelper.WaitFormSpinnerToDisappear(DriverFactory.Driver);
                 WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, EditUserForm);
                 DriverFactory.Driver.FindElement(Username).Clear();
                 DriverFactory.Driver.FindElement(Username).SendKeys(name);

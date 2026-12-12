@@ -10,16 +10,19 @@ namespace Selenium_POM_2026.Utilities
             driver.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(sec);
         }
 
-        public static bool WaitFormSpinnerToDisappear(IWebDriver driver, By locator)
+        public static bool WaitFormSpinnerToDisappear(IWebDriver driver)
         {
+            By formSpinner = By.XPath("//div[@class='oxd-form-loader'] //div[@class='oxd-loading-spinner']");
+            WaitUntilElementVisible(driver, formSpinner);
             try
             {
-                WebDriverWait wait = new(driver, TimeSpan.FromSeconds(20));
+                WebDriverWait wait = new(driver, TimeSpan.FromSeconds(10));
                 return wait.Until(x =>
                 {
                     try
                     {
-                        return !x.FindElement(locator).Displayed;
+
+                        return !x.FindElement(formSpinner).Displayed;
                     }
                     catch (NoSuchElementException)
                     {
@@ -34,7 +37,37 @@ namespace Selenium_POM_2026.Utilities
             catch (WebDriverTimeoutException ex)
             {
                 throw new WebDriverTimeoutException(
-                    $"Element '{locator}' was not visible within 20 seconds.", ex);
+                    $"Element was not visible within 20 seconds.", ex);
+            }
+        }
+
+        public static bool WaitTableSpinnerToDisappear(IWebDriver driver)
+        {
+            try
+            {
+                WebDriverWait wait = new(driver, TimeSpan.FromSeconds(10));
+                By formSpinner = By.XPath("//div[@class='oxd-table-loader'] //div[@class='oxd-loading-spinner']");
+                return wait.Until(x =>
+                {
+                    try
+                    {
+                        //WaitUntilElementVisible(x, formSpinner);
+                        return !x.FindElement(formSpinner).Displayed;
+                    }
+                    catch (NoSuchElementException)
+                    {
+                        return true; // Element is not present, so it's considered "disappeared"
+                    }
+                    catch (StaleElementReferenceException)
+                    {
+                        return true;
+                    }
+                });
+            }
+            catch (WebDriverTimeoutException ex)
+            {
+                throw new WebDriverTimeoutException(
+                    $"Element was not visible within 20 seconds.", ex);
             }
         }
 

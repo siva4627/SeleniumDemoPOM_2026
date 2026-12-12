@@ -78,6 +78,7 @@ namespace Selenium_POM_2026
         public string AddEmployee()
         {
             DriverFactory.Driver.FindElement(AddButton).Click();
+            WaitHelper.WaitFormSpinnerToDisappear(DriverFactory.Driver);
             WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, AddForm);
             var firstName = Guid.NewGuid().ToString("N")[..6];
             var lastName = Guid.NewGuid().ToString("N")[..6];
@@ -101,8 +102,9 @@ namespace Selenium_POM_2026
             if (DriverFactory.Driver.FindElements(Pencil).Count > 0)
             {
                 DriverFactory.Driver.FindElement(Pencil).Click();
-                WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, FormSpinner);
-                WaitHelper.WaitFormSpinnerToDisappear(DriverFactory.Driver, FormSpinner);
+                WaitHelper.WaitFormSpinnerToDisappear(DriverFactory.Driver);
+                //WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, FormSpinner);
+                //WaitHelper.WaitFormSpinnerToDisappear(DriverFactory.Driver);
                 if (DriverFactory.Driver.FindElement(Male).Displayed)
                 {
                     new Actions(DriverFactory.Driver)

@@ -13,6 +13,7 @@ namespace Selenium_POM_2026.Tests
 {
     [TestFixture]
     [AllureNUnit]
+    [Category("Pim")]
     //[Parallelizable(ParallelScope.Children)]
     public class PimTests : BaseTest
     {
