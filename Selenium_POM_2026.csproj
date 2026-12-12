@@ -77,7 +77,6 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <Folder Include="API Tests\API_Models\API_RequestModels\" />
 	  <Folder Include="RunSettings\" />
 	  <Folder Include="Screenshots\" />
 	</ItemGroup>

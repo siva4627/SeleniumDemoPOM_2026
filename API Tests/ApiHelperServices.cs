@@ -1,6 +1,9 @@
 ﻿using NUnit.Framework;
 using RestSharp;
-using Selenium_POM_2026.API_Tests.API_Models.API_ResponseModels;
+using Selenium_POM_2026.API_Tests.API_Models.API_RequestModels.Admin_Module;
+using Selenium_POM_2026.API_Tests.API_Models.API_RequestModels.PIM_Module;
+using Selenium_POM_2026.API_Tests.API_Models.API_ResponseModels.Admin_Module;
+using Selenium_POM_2026.API_Tests.API_Models.API_ResponseModels.PIM_Module;
 using System.Net;
 
 namespace Selenium_POM_2026.API_Tests

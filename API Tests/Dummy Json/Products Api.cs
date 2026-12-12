@@ -1,6 +1,7 @@
 ﻿using Allure.NUnit;
 using NUnit.Framework;
 using RestSharp;
+using Selenium_POM_2026.API_Tests.API_Models.API_ResponseModels.Admin_Module;
 using System.Net;
 using System.Text.Json.Serialization;
 

@@ -1,5 +1,6 @@
 ﻿using Allure.NUnit;
 using NUnit.Framework;
+using Selenium_POM_2026.API_Tests.API_Models.API_RequestModels.Admin_Module;
 
 namespace Selenium_POM_2026.API_Tests
 {
@@ -84,37 +85,5 @@ namespace Selenium_POM_2026.API_Tests
             var data = await _apiHelperServices.CreateUserForUITest();
             await _apiHelperServices.DeleteUser(data.Data.Id);
         }
-    }
-    public class DeleteUsersRequest
-    {
-        public int[] Ids { get; set; }
-    }
-
-    public class CreateUserRequest
-    {
-        [System.Text.Json.Serialization.JsonPropertyName("empNumber")]
-        public int EmpNumber { get; set; }
-
-        [System.Text.Json.Serialization.JsonPropertyName("userRoleId")]
-        public int UserRoleId { get; set; }
-
-        [System.Text.Json.Serialization.JsonPropertyName("status")]
-        public bool Status { get; set; }
-
-        [System.Text.Json.Serialization.JsonPropertyName("username")]
-        public string UserName { get; set; }
-
-        [System.Text.Json.Serialization.JsonPropertyName("password")]
-        public string Password { get; set; }
-    }
-
-    public class UpdateUserRequestModel
-    {
-        public bool ChangePassword { get; set; }
-        public int EmpNumber { get; set; }
-        public string Password { get; set; } = string.Empty;
-        public bool Status { get; set; }
-        public int UserRoleId { get; set; }
-        public string Username { get; set; } = string.Empty;
     }
 }
