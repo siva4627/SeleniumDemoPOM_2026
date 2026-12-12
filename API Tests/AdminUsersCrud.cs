@@ -16,13 +16,13 @@ namespace Selenium_POM_2026.API_Tests
         }
 
         [Test]
-        public async Task GetLists()
+        public async Task GetUsersListsTest()
         {
             await _apiHelperServices.GetUsersLists();
         }
 
         [Test]
-        public async Task UserCreation()
+        public async Task UserCreationTest()
         {
             int eNumber = await _apiHelperServices.GetUsersLists();
             var name = $"simon_{DateTime.Now:yyyyMMddHHmmss}";
@@ -39,16 +39,27 @@ namespace Selenium_POM_2026.API_Tests
         }
 
         [Test]
-        public async Task UpdateUserDataPartially()
+        public async Task UpdateUserDataPartiallyTest()
         {
             var user = await _apiHelperServices.CreateUserForUITest();
-            var response = await _apiHelperServices.UpdateUser(user.Data.Id, user.Data.Employee.EmpNumber);
+            var request = new UpdateUserRequestModel
+            {
+                ChangePassword = false,
+                EmpNumber = user.Data.Employee.EmpNumber,
+                Password = "",
+                Status = true,
+                UserRoleId = 2,
+                Username = Guid.NewGuid().ToString("N")[..5]
+            };
+
+            var response = await _apiHelperServices.UpdateUser(user.Data.Id, request);
             Assert.That(response, Is.Not.Null);
             Assert.That(response.Data.UserName, Is.Not.EqualTo(user.Data.UserName));
+            Assert.That(response.Data.UserName, Is.EqualTo(request.Username));
         }
 
         [Test]
-        public async Task DeleteUser()
+        public async Task DeleteUserTest()
         {
             var data = await _apiHelperServices.CreateUserForUITest();
             await _apiHelperServices.DeleteUser(data.Data.Id);
@@ -75,5 +86,15 @@ namespace Selenium_POM_2026.API_Tests
 
         [System.Text.Json.Serialization.JsonPropertyName("password")]
         public string Password { get; set; }
+    }
+
+    public class UpdateUserRequestModel
+    {
+        public bool ChangePassword { get; set; }
+        public int EmpNumber { get; set; }
+        public string Password { get; set; } = string.Empty;
+        public bool Status { get; set; }
+        public int UserRoleId { get; set; }
+        public string Username { get; set; } = string.Empty;
     }
 }

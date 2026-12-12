@@ -1,7 +1,5 @@
 ﻿using Allure.NUnit;
 using NUnit.Framework;
-using RestSharp;
-using System.Net;
 using System.Text.Json.Serialization;
 
 namespace Selenium_POM_2026.API_Tests
@@ -12,95 +10,45 @@ namespace Selenium_POM_2026.API_Tests
     internal class Nationalities
     {
         private OrangeHrmApi _orangeHrmApi;
+        private ApiHelperServices apiHelperServices;
 
         public Nationalities()
         {
             _orangeHrmApi = new OrangeHrmApi();
+            apiHelperServices = new ApiHelperServices();
         }
 
         [Test]
-        public async Task GetNationalities()
+        public async Task GetNationalitiesTest()
         {
-            await _orangeHrmApi.Login();
-            var request = new RestRequest("web/index.php/api/v2/admin/nationalities", Method.Get);
-            request.AddQueryParameter("limit", 50);
-            request.AddParameter("offset", 150);
-            var response = await _orangeHrmApi.Client.ExecuteAsync<NationalitiesResponseModel>(request);
-            Console.WriteLine(response.ErrorMessage);
-            var data = response.Data!.Data!;
-            Console.WriteLine(response.ErrorMessage);
-            Assert.That(response.Content, Is.Not.Null);
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(data[0].Name, Is.Not.Null);
-            Assert.That(response.Data?.Meta!.Total, Is.GreaterThan(0));
+            await apiHelperServices.GetNationalities();
         }
 
         [Test]
-        public async Task AddNationalities()
+        public async Task AddNationalitiesTest()
         {
-            await CreateNational();
+            string name = Guid.NewGuid().ToString();
+            await apiHelperServices.CreateNationality(name);
         }
 
         [Test]
-        public async Task EditNational()
+        public async Task EditNationalitiesTest()
         {
-            int id = await CreateNational();
-            var request = new RestRequest("web/index.php/api/v2/admin/nationalities/{id}", Method.Put);
-            request.AddUrlSegment("id", id);
-            var body = new
-            {
-                Name = Guid.NewGuid().ToString()
-            };
-            request.AddBody(body);
-            var response = await _orangeHrmApi.Client.ExecuteAsync<EditNationalResponseModel>(request);
-            var data = response.Data!.Data!;
-            Assert.That(response.Content, Is.Not.Null);
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(data.Name, Is.EqualTo(body.Name));
-        }
-
-        public async Task<int> CreateNational()
-        {
-            await _orangeHrmApi.Login();
-            var request = new RestRequest("web/index.php/api/v2/admin/nationalities", Method.Post);
-            var body = new
-            {
-                Name = Guid.NewGuid().ToString(),
-            };
-            request.AddJsonBody(body);
-            var response = await _orangeHrmApi.Client.ExecuteAsync<AddNationalitiesResponseModel>(request);
-            var data = response.Data!.Data!;
-            Assert.That(response.Content, Is.Not.Null);
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(data.Name, Is.EqualTo(body.Name));
-            Assert.That(data.Id, Is.GreaterThan(0));
-            return (int)data.Id;
+            string name = Guid.NewGuid().ToString();
+            await apiHelperServices.EditNationality(name);
         }
 
         [Test]
-        public async Task DeleteNational()
+        public async Task DeleteNationalitiesTest()
         {
-            int id = await CreateNational();
-            var request = new RestRequest("web/index.php/api/v2/admin/nationalities", Method.Delete);
-            var body = new
-            {
-                ids = new[] { id }
-            };
-            request.AddJsonBody(body);
-            var response = await _orangeHrmApi.Client.ExecuteAsync(request);
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            var getRequest = new RestRequest("web/index.php/api/v2/admin/nationalities/{id}", Method.Get);
-            request.AddUrlSegment("id", id);
-            var getResponse = await _orangeHrmApi.Client.ExecuteAsync(getRequest);
-            Console.WriteLine(getResponse.StatusCode);
-            Assert.That(getResponse.StatusCode, Is.EqualTo(HttpStatusCode.UnprocessableEntity));
+            await apiHelperServices.DeleteNational();
         }
     }
 
     public class GetNationalitiesResponse
     {
         [JsonPropertyName("id")]
-        public int? Id { get; set; }
+        public int Id { get; set; }
 
         [JsonPropertyName("name")]
         public string Name { get; set; }

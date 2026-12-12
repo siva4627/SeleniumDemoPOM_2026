@@ -78,7 +78,7 @@ namespace Selenium_POM_2026.Tests
         }
 
         [Test]
-        public void VerifUpdateEmployee()
+        public void VerifyUpdateEmployee()
         {
             LoginPage loginPage = new LoginPage(DriverFactory.Driver);
             HomePage homepage = new HomePage(DriverFactory.Driver);

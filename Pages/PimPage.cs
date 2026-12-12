@@ -104,7 +104,7 @@ namespace Selenium_POM_2026
         public void DeleteEmployee(string empname)
         {
             SearchEmployee(empname);
-            if (DriverFactory.Driver.FindElements(TrashCan).Count == 1)
+            if (DriverFactory.Driver.FindElements(TrashCan).Count > 0)
             {
                 DriverFactory.Driver.FindElement(TrashCan).Click();
                 DriverFactory.Driver.FindElement(DeleteConfirm).Click();

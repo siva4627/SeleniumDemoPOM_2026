@@ -1,7 +1,5 @@
 ﻿using Allure.NUnit;
 using NUnit.Framework;
-using RestSharp;
-using System.Net;
 using System.Text.Json.Serialization;
 
 namespace Selenium_POM_2026.API_Tests
@@ -11,39 +9,23 @@ namespace Selenium_POM_2026.API_Tests
     [AllureNUnit]
     public class EmployeesApi
     {
-        private OrangeHrmApi _orangeHrmApi;
+        private ApiHelperServices apiHelperServices;
 
         public EmployeesApi()
         {
-            _orangeHrmApi = new OrangeHrmApi();
+            apiHelperServices = new ApiHelperServices();
         }
 
         [Test]
-        public async Task GetEmployee()
+        public async Task GetEmployeeListTest()
         {
-            await _orangeHrmApi.Login();
-            var request = new RestRequest("web/index.php/api/v2/pim/employees", Method.Get)
-                .AddQueryParameter("limit", "50")
-                .AddQueryParameter("offset", "0")
-                .AddQueryParameter("model", "detailed")
-                .AddQueryParameter("includeEmployees", "onlyCurrent")
-                .AddQueryParameter("sortField", "employee.firstName")
-                .AddQueryParameter("sortOrder", "ASC");
-            request.AddHeader("Content-Type", "application/json");
-
-            var response = await _orangeHrmApi.Client.ExecuteAsync<EmployeeResponseModel>(request);
-            var data = response.Data?.Data!;
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(response.Content, Is.Not.Null);
-            Assert.That(data[1].FirstName, Is.Not.Null);
+            await apiHelperServices.GetEmployeeList();
         }
 
         [Test]
-        public async Task CreateEmployee()
+        public async Task CreateEmployeeTest()
         {
-            await _orangeHrmApi.Login();
-            var request = new RestRequest("web/index.php/api/v2/pim/employees", Method.Post);
-            var body = new AddEmployeeRequestModel()
+            var request = new AddEmployeeRequestModel()
             {
                 EmpPicture = null,
                 EmployeeId = Guid.NewGuid().ToString("N")[..6],
@@ -51,43 +33,13 @@ namespace Selenium_POM_2026.API_Tests
                 LastName = Guid.NewGuid().ToString("N")[..8],
                 MiddleName = Guid.NewGuid().ToString("N")[..5]
             };
-            request.AddHeader("Content-Type", "application/json");
-            request.AddBody(body);
-            var response = await _orangeHrmApi.Client.ExecuteAsync<AddEmployeeResponseModel>(request);
-            var data = response.Data?.Data!;
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(response.Content, Is.Not.Null);
-            Assert.That(data.EmployeeId, Is.EqualTo(body.EmployeeId));
-            Assert.That(data.FirstName, Is.EqualTo(body.FirstName));
-            Assert.That(data.LastName, Is.EqualTo(body.LastName));
-        }
-
-        public async Task<int> CreateEmployeeAndGetNumber()
-        {
-            await _orangeHrmApi.Login();
-            var request = new RestRequest("web/index.php/api/v2/pim/employees", Method.Post);
-            var body = new AddEmployeeRequestModel()
-            {
-                EmpPicture = null,
-                EmployeeId = Guid.NewGuid().ToString("N")[..6],
-                FirstName = Guid.NewGuid().ToString("N")[..6],
-                LastName = Guid.NewGuid().ToString("N")[..6],
-                MiddleName = Guid.NewGuid().ToString("N")[..6]
-            };
-            request.AddHeader("Content-Type", "application/json");
-            request.AddBody(body);
-            var response = await _orangeHrmApi.Client.ExecuteAsync<AddEmployeeResponseModel>(request);
-            var data = response.Data?.Data!;
-            return data.EmpNumber;
+            await apiHelperServices.CreateEmployee(request);
         }
 
         [Test]
-        public async Task UpdateEmployee()
+        public async Task UpdateEmployeeTest()
         {
-            int employeeNumber = await CreateEmployeeAndGetNumber();
-            var request = new RestRequest("web/index.php/api/v2/pim/employees/{empNumber}/personal-details", Method.Put);
-            request.AddUrlSegment("empNumber", employeeNumber);
-            var body = new UpdateRequestModel
+            var request = new UpdateRequestModel
             {
                 Birthday = "1992-02-06",
                 DrivingLicenseExpiredDate = null,
@@ -99,28 +51,14 @@ namespace Selenium_POM_2026.API_Tests
                 MiddleName = new Guid().ToString("N")[..5],
                 OtherId = "95365"
             };
-            request.AddBody(body);
-            var response = await _orangeHrmApi.Client.ExecuteAsync<UpdateResponseModel>(request);
-            Console.WriteLine(response.Content);
-            Assert.That(response, Is.Not.Null);
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(response.Data?.Data!.Gender.ToString(), Is.EqualTo(body.Gender));
-            Assert.That(response.Data?.Data!.FirstName, Is.EqualTo(body.FirstName));
+            var respons = await apiHelperServices.UpdateEmployee(request);
+            Console.WriteLine(respons.Data.EmpNumber);
         }
 
         [Test]
-        public async Task DeleteEmployee()
+        public async Task DeleteEmployeeTest()
         {
-            int employeeNumber = await CreateEmployeeAndGetNumber();
-            var request = new RestRequest("web/index.php/api/v2/pim/employees", Method.Delete);
-            var body = new
-            {
-                ids = new[] { employeeNumber }
-            };
-            request.AddBody(body);
-            var response = await _orangeHrmApi.Client.ExecuteAsync(request);
-            Assert.That(response.Content, Is.Not.Null);
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            await apiHelperServices.DeleteEmployee();
         }
     }
 

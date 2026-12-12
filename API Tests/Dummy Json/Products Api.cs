@@ -116,6 +116,24 @@ namespace Selenium_POM_2026.API_Tests.Dummy_Json
             Console.WriteLine(product.IsDeleted);
             Console.WriteLine(product.DeletedOn);
         }
+
+        [Test]
+        public async Task TestMultipartUploadPetstore()
+        {
+            var client = new RestClient("https://petstore.swagger.io/v2");
+            var request = new RestRequest("pet/{petId}/uploadImage", Method.Post);
+            request.AddUrlSegment("petId", 1);
+
+            string filePath = Path.Combine(AppContext.BaseDirectory, "data.txt");
+            request.AddFile("file", filePath);
+            request.AddParameter("additionalMetadata", "Candidate document test");
+
+            var response = await client.ExecuteAsync(request);
+            Console.WriteLine(response.StatusCode);
+            Console.WriteLine(response.Content);
+
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+        }
     }
 
     public class Product

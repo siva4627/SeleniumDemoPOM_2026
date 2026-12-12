@@ -63,7 +63,7 @@ namespace Selenium_POM_2026.Pages
                 DriverFactory.Driver.FindElement(SearchButton).Click();
                 WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, UserTable);
                 IList<IWebElement> content = DriverFactory.Driver.FindElements(UserTable);
-                if (content.Count == 1)
+                if (content.Count > 0)
                 {
                     userDetails = new UserDetailsFromList
                     (

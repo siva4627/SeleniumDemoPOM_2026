@@ -8,18 +8,24 @@ namespace Selenium_POM_2026.API_Tests
     internal class CandidatesApi
     {
         private OrangeHrmApi _orangeHrmApi;
+        private ApiHelperServices ApiHelperServices;
 
         public CandidatesApi()
         {
             _orangeHrmApi = new OrangeHrmApi();
+            ApiHelperServices = new ApiHelperServices();
         }
 
         [Test]
-        public async Task ValidateAddCandidate()
+        public async Task CandidateListTest()
         {
-            await _orangeHrmApi.Login();
-            var request = new RestRequest("web/index.php/api/v2/recruitment/candidates", Method.Post);
-            var body = new AddCandidateRequestModel
+            await ApiHelperServices.GetCandidateList();
+        }
+
+        [Test]
+        public async Task AddCandidateTest()
+        {
+            var request = new AddCandidateRequestModel
             {
                 Comment = "Strong background in backend API development.",
                 KeepData = true,
@@ -32,26 +38,15 @@ namespace Selenium_POM_2026.API_Tests
                 MiddleName = Guid.NewGuid().ToString("N")[..6],
                 VacancyId = null,
             };
-            request.AddBody(body);
-            var response = await _orangeHrmApi.Client.ExecuteAsync<AddCandidateResponse>(request);
-            Console.WriteLine(response.Content);
-            Assert.That(response.Content, Is.Not.Null);
-            var candidateData = response.Data?.Data;
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(candidateData!.FirstName, Is.EqualTo(body.FirstName));
-            Assert.That(candidateData.LastName, Is.EqualTo(body.LastName));
-            Assert.That(candidateData.Email, Is.EqualTo(body.Email));
+            await ApiHelperServices.AddCandidate(request);
         }
 
         [Test]
-        public async Task ValidateEditCandidate()
+        public async Task EditCandidateTest()
         {
-            int id = await CreateCandidateAndGetId();
-            var request = new RestRequest("web/index.php/api/v2/recruitment/candidates/{id}", Method.Put);
-            request.AddUrlSegment("id", id);
-            var body = new AddCandidateRequestModel
+            var request = new AddCandidateRequestModel
             {
-                Comment = "Guid.NewGuid().ToString(\"N\")[..6]",
+                Comment = Guid.NewGuid().ToString("N")[..6],
                 KeepData = true,
                 ContactNumber = "+1-555-019-2834",
                 DateOfApplication = "2026-11-29",
@@ -62,58 +57,60 @@ namespace Selenium_POM_2026.API_Tests
                 MiddleName = Guid.NewGuid().ToString("N")[..6],
                 VacancyId = null,
             };
-            request.AddBody(body);
-            var response = await _orangeHrmApi.Client.ExecuteAsync<EditCandidateResponse>(request);
-            Console.WriteLine(response.Content);
-            Assert.That(response.Content, Is.Not.Null);
-            var candidateData = response.Data?.Data;
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(candidateData!.FirstName, Is.EqualTo(body.FirstName));
-            Assert.That(candidateData.LastName, Is.EqualTo(body.LastName));
-            Assert.That(candidateData.Email, Is.EqualTo(body.Email));
+            await ApiHelperServices.EditCandidate(request);
         }
 
         [Test]
-        public async Task GetCandidateList()
+        public async Task DeleteCandidateTest()
         {
-            await _orangeHrmApi.Login();
-            var request = new RestRequest("web/index.php/api/v2/recruitment/candidates", Method.Get);
-            request.AddParameter("limit", 50);    // is similar to AddQueryParameter
-            request.AddParameter("offset", 0);    //Prefer AddQueryParameter for readability
-            request.AddParameter("model", "list");
-            request.AddParameter("sortField", "candidate.dateOfApplication");
-            request.AddParameter("sortOrder", "DESC");
-            var response = await _orangeHrmApi.Client.ExecuteAsync<GetCandidateResponseModel>(request);
-            var data = response.Data?.Data;
-            Assert.That(response, Is.Not.Null);
-            Assert.That(response!.Content, Is.Not.Null);
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Console.WriteLine(response.Data?.Meta?.Total.ToString());
-            Console.WriteLine(response.StatusCode);
+            await ApiHelperServices.DeleteCandidate();
         }
 
         [Test]
-        public async Task DeleteCandidate()
+        public async Task UpoloadFileTest()
         {
-            int id = await CreateCandidateAndGetId();
-            var request = new RestRequest("web/index.php/api/v2/recruitment/candidates", Method.Delete);
-            var body = new
+            string filePath = Path.Combine(AppContext.BaseDirectory, "data.txt");
+            byte[] fileBytes = await File.ReadAllBytesAsync(filePath);
+            var fileInfo = new FileInfo(filePath);
+            var request = new UploadCandidateAttachmentRequestModel
             {
-                ids = new[] { id }
+                Attachment = new CandidateAttachmentModel
+                {
+                    Base64 = Convert.ToBase64String(fileBytes),
+                    Type = "text/plain",
+                    Size = fileInfo.Length,
+                    Name = fileInfo.Name,
+                },
+                CurrentAttachment = "replaceCurrent"
             };
-            request.AddJsonBody(body);
-            var response = await _orangeHrmApi.Client.ExecuteAsync(request);
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(response.Content, Is.Not.Null);
+            await ApiHelperServices.UploadFileToACanditate(request);
         }
 
         [Test]
+        public async Task DeleteFileTest()
+        {
+            string filePath = Path.Combine(AppContext.BaseDirectory, "data.txt");
+            byte[] fileBytes = await File.ReadAllBytesAsync(filePath);
+            var fileInfo = new FileInfo(filePath);
+            var request = new UploadCandidateAttachmentRequestModel
+            {
+                Attachment = new CandidateAttachmentModel
+                {
+                    Base64 = Convert.ToBase64String(fileBytes),
+                    Type = "text/plain",
+                    Size = fileInfo.Length,
+                    Name = fileInfo.Name,
+                },
+                CurrentAttachment = "replaceCurrent"
+            };
+            await ApiHelperServices.DeleteFileFromCandidate(request);
+        }
+
         public async Task FileHandling()
         {
             int id = await CreateCandidateAndGetId();
             var request = new RestRequest("web/index.php/api/v2/recruitment/candidate/{id}/attachment", Method.Put);
             request.AddUrlSegment("id", id);
-            Console.WriteLine(id);
             string filePath = Path.Combine(AppContext.BaseDirectory, "data.txt");
             byte[] fileBytes = await File.ReadAllBytesAsync(filePath);
             var fileInfo = new FileInfo(filePath);
@@ -146,24 +143,6 @@ namespace Selenium_POM_2026.API_Tests
             var deleteResponse = await _orangeHrmApi.Client.ExecuteAsync(deleteRequest);
             Console.WriteLine(deleteResponse.StatusCode);
             Assert.That(deleteResponse.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-        }
-
-        [Test]
-        public async Task TestMultipartUploadPetstore()
-        {
-            var client = new RestClient("https://petstore.swagger.io/v2");
-            var request = new RestRequest("pet/{petId}/uploadImage", Method.Post);
-            request.AddUrlSegment("petId", 1);
-
-            string filePath = Path.Combine(AppContext.BaseDirectory, "data.txt");
-            request.AddFile("file", filePath);
-            request.AddParameter("additionalMetadata", "Candidate document test");
-
-            var response = await client.ExecuteAsync(request);
-            Console.WriteLine(response.StatusCode);
-            Console.WriteLine(response.Content);
-
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         }
 
         public async Task<int> CreateCandidateAndGetId()

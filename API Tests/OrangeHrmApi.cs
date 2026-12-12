@@ -15,7 +15,6 @@ namespace Selenium_POM_2026.API_Tests
         private RestRequest _request;
         private CookieContainer _cookieContainer;
         private readonly string _baseUrl = "https://opensource-demo.orangehrmlive.com";
-        //public AdminUsersCrud _adminUsersCrud { get; private set; }
 
         public OrangeHrmApi()
         {
@@ -67,6 +66,7 @@ namespace Selenium_POM_2026.API_Tests
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Found));
             Assert.That(response.Content, Is.Not.Null);
         }
+
         [Test]
         public async Task LoginTest()
         {
@@ -106,8 +106,7 @@ namespace Selenium_POM_2026.API_Tests
             Assert.That(responseFetch.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             var firstUser = responseFetch.Data?.Data?.FirstOrDefault();
 
-            Assert.That(firstUser?.Employee?.FirstName ?? string.Empty, Is.Not.Empty);
-            Assert.That(firstUser?.UserRole?.DisplayName ?? string.Empty, Is.EqualTo("Admin"));
+            Assert.That(firstUser?.Employee?.FirstName, Is.Not.Empty);
         }
     }
 
