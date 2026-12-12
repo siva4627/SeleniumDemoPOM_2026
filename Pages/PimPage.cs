@@ -123,7 +123,7 @@ namespace Selenium_POM_2026
 
         public void DeleteEmployeeOld(string id)
         {
-            //NavigateToPIMTabs();
+            //NavigateToPIMTabs(); // adding comment here to check the status
             IList<IWebElement> content = DriverFactory.Driver?.FindElements(UserTable);
             for (int i = 0; i < content.Count; i++)
             {
