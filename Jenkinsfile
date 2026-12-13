@@ -2,6 +2,15 @@ pipeline {
     agent any
 
     stages {
+        stage('Debug PR Variables') {
+        steps {
+            script {
+                echo "CHANGE_ID=${env.CHANGE_ID}"
+                echo "CHANGE_BRANCH=${env.CHANGE_BRANCH}"
+                echo "CHANGE_TARGET=${env.CHANGE_TARGET}"
+            }
+        }
+    }
         stage('Checkout') {
             steps {
                 cleanWs() // Deletes stale files in the workspace
@@ -43,7 +52,7 @@ pipeline {
         stage('Run Edge Tests') {
 		    steps {
                 catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
-			        bat 'dotnet test --settings RunSettings/edge.runsettings'
+			        bat 'dotnet test --settings RunSettings/edge.runsettings'clear
                     }
                 bat 'if exist allure-results robocopy allure-results allure-results-edge /E /MOVE & if %ERRORLEVEL% LSS 8 exit /b 0'
 		    }
