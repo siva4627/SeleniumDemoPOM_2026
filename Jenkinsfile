@@ -2,6 +2,15 @@ pipeline {
     agent any
 
     stages {
+        stage('Debug PR Variables') {
+        steps {
+            script {
+                echo "CHANGE_ID=${env.CHANGE_ID}"
+                echo "CHANGE_BRANCH=${env.CHANGE_BRANCH}"
+                echo "CHANGE_TARGET=${env.CHANGE_TARGET}"
+            }
+        }
+    }
         stage('Checkout') {
             steps {
                 cleanWs() // Deletes stale files in the workspace

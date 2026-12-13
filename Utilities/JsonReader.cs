@@ -12,7 +12,7 @@ namespace Selenium_POM_2026.Utilities
                    ?? throw new InvalidOperationException("Deserialization returned null for LoginData.");
         }
 
-        //using nested json 
+
         public static LoginTestData ReadLoginTestData(string filepath)
         {
             string json = File.ReadAllText(filepath);
