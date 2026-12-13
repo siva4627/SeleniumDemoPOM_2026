@@ -52,7 +52,7 @@ pipeline {
         stage('Run Edge Tests') {
 		    steps {
                 catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
-			        bat 'dotnet test --settings RunSettings/edge.runsettings'clear
+			        bat 'dotnet test --settings RunSettings/edge.runsettings'
                     }
                 bat 'if exist allure-results robocopy allure-results allure-results-edge /E /MOVE & if %ERRORLEVEL% LSS 8 exit /b 0'
 		    }
