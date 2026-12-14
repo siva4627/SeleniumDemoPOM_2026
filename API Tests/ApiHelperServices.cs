@@ -67,7 +67,6 @@ namespace Selenium_POM_2026.API_Tests
             var request = new RestRequest("web/index.php/api/v2/admin/users/{Id}", Method.Get);
             request.AddUrlSegment("Id", id);
             var response = await _orangeHrmApi.Client.ExecuteAsync<GetSpecificUserResponse>(request);
-
             return response.Data;
         }
 
