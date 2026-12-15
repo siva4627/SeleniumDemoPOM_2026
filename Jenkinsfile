@@ -60,7 +60,7 @@ pipeline {
                             }
                             bat """
                               set ALLURE_CONFIG=%WORKSPACE%\\allureConfig-${BROWSER}.json
-                              dotnet test --settings RunSettings/${BROWSER}.runsettings --filter Name=VerifyLogin
+                              dotnet test --settings RunSettings/${BROWSER}.runsettings
                             """
                         }
                     }
