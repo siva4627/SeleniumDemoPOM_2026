@@ -1,101 +1,81 @@
 pipeline {
-    agent any
-
-    stages {
-        stage('Debug PR Variables') {
-        steps {
-            script {
-                echo "CHANGE_ID=${env.CHANGE_ID}"
-                echo "CHANGE_BRANCH=${env.CHANGE_BRANCH}"
-                echo "CHANGE_TARGET=${env.CHANGE_TARGET}"
-            }
-        }
+    agent {
+        label 'built-in'
     }
+	
+    parameters {
+        choice(
+            name: 'Browser',
+            choices: ['all', 'firefox', 'chrome', 'edge'],
+            description: 'Choosing the browsers from the choices'
+        )
+    }
+	
+    stages {
         stage('Checkout') {
             steps {
-                cleanWs() // Deletes stale files in the workspace
-                git branch: 'main',
-                    credentialsId: 'github-pat01',
-                    url: 'https://github.com/siva4627/SeleniumDemoPOM_2026.git'
+                cleanWs()
+                checkout scm
             }
         }
-
-        stage('Restore') {
+		
+        stage('Clean, Restore and Build the Solution') {
             steps {
                 bat 'dotnet clean'
                 bat 'dotnet restore'
+				bat 'dotnet build'
             }
         }
-
-        stage('Build') {
-            steps {
-                bat 'dotnet build'
-            }
-        }
-
-        stage('Run Chrome Tests') {
-            steps {
-                catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
-                    bat 'dotnet test --settings RunSettings/chrome.runsettings'
-                }
-                bat 'if exist allure-results robocopy allure-results allure-results-chrome /E /MOVE & if %ERRORLEVEL% LSS 8 exit /b 0'
-            }
-        }
-        stage('Run Firefox Tests') {
-		    steps {
-                catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
-			        bat 'dotnet test --settings RunSettings/firefox.runsettings'
-                }
-                bat 'if exist allure-results robocopy allure-results allure-results-firefox /E /MOVE & if %ERRORLEVEL% LSS 8 exit /b 0'
-		    }
-	    }
-        stage('Run Edge Tests') {
-		    steps {
-                catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
-			        bat 'dotnet test --settings RunSettings/edge.runsettings'
+        stage('Running the tests in selected browser') {
+            matrix {
+                axes {
+                    axis {
+                        name 'BROWSER'
+                        values 'firefox', 'chrome', 'edge'
                     }
-                bat 'if exist allure-results robocopy allure-results allure-results-edge /E /MOVE & if %ERRORLEVEL% LSS 8 exit /b 0'
-		    }
-	    }
+                }
+                stages {
+                    stage('Executing the tests') {
+                        when {
+                            anyOf {
+                                allOf {
+                                    expression { env.BRANCH_NAME == 'main' }
+                                    expression { params.Browser == 'all' }
+                                }
+                                allOf {
+                                    expression { env.BRANCH_NAME == 'main' }
+                                    expression { params.Browser == BROWSER }
+                                }
+                                allOf {
+                                    expression { env.BRANCH_NAME != 'main' }
+                                    expression { BROWSER == 'chrome' }
+                                }
+                            }
+                        }
+                        steps {
+                            echo "Selecting the browser ${BROWSER}"
+                            script {
+                                 def resultsDir = "${env.WORKSPACE}\\allure-results-${BROWSER}".replace('\\', '\\\\')
+                            writeFile file: "allureConfig-${BROWSER}.json", text: """{"allure":{"directory":"${resultsDir}"}}"""
+                            }
+                            bat """
+                              set ALLURE_CONFIG=%WORKSPACE%\\allureConfig-${BROWSER}.json
+                              dotnet test --settings RunSettings/${BROWSER}.runsettings --filter Name=VerifyLogin
+                            """
+                        }
+                    }
+                }
+            }
+        }
     }
 
     post {
         always {
             allure(results: [
-            [path: 'allure-results-chrome'],
             [path: 'allure-results-firefox'],
+            [path: 'allure-results-chrome'],
             [path: 'allure-results-edge']
-            ])
-
-            archiveArtifacts artifacts: 'allure-results-*/**', allowEmptyArchive: true
-
-            mail(
-                to: 'sivatesting4627@gmail.com',
-                subject: "${currentBuild.currentResult}: ${env.JOB_NAME} ${env.BUILD_NUMBER}",
-                body: """
-===================================
-JENKINS BUILD NOTIFICATION
-===================================
-
-Build Status  : ${currentBuild.currentResult}
-Job Name      : ${env.JOB_NAME}
-Build Number  : ${env.BUILD_NUMBER}
-
-Build URL:
-${env.BUILD_URL}
-
-Allure Report:
-${env.BUILD_URL}allure
-
-Triggered By:
-${currentBuild.getBuildCauses()[0].shortDescription}
-
-===================================
-Regards,
-Jenkins CI/CD Pipeline
-===================================
-"""
-            )
+        ])
         }
     }
 }
