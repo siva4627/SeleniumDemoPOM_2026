@@ -85,7 +85,7 @@ namespace Selenium_POM_2026.Pages
             return userDetails;
         }
 
-        public string AddNewUser()
+        public List<string> AddNewUser(string userName)
         {
             WaitHelper.WaitAndClick(DriverFactory.Driver, Add);
             WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, AddUserForm);
@@ -93,7 +93,7 @@ namespace Selenium_POM_2026.Pages
             DriverFactory.Driver.FindElement(By.XPath("//div[@role='listbox']//span[normalize-space()='Admin']")).Click();
             DriverFactory.Driver.FindElement(StatusDropdown).Click();
             DriverFactory.Driver.FindElement(By.XPath("//div[@role='listbox']//span[normalize-space()='Enabled']")).Click();
-            var name = Guid.NewGuid().ToString("N")[..8];
+            var password = "Test@987456";
             DriverFactory.Driver.FindElement(EmployeeName).SendKeys("a");
             var wait = new WebDriverWait(DriverFactory.Driver, TimeSpan.FromSeconds(10));
             wait.Until(driver =>
@@ -102,20 +102,24 @@ namespace Selenium_POM_2026.Pages
                 .SendKeys(Keys.ArrowDown)
                 .SendKeys(Keys.Enter)
                 .Perform();
-
-            DriverFactory.Driver.FindElement(Username).SendKeys(name);
-            DriverFactory.Driver.FindElement(Password).SendKeys("siva1234");
-            DriverFactory.Driver.FindElement(ConfirmPassword).SendKeys("siva1234");
-            DriverFactory.Driver.FindElement(AddUserForm).Click();
+            DriverFactory.Driver.FindElement(Username).SendKeys(userName);
+            DriverFactory.Driver.FindElement(Password).SendKeys(password);
+            DriverFactory.Driver.FindElement(ConfirmPassword).SendKeys(password);
             var values = DriverFactory.Driver.FindElements(UserCreationValues);
-            Console.WriteLine(values.Count);
+            List<string> selectedValues = [];
             foreach (var value in values)
             {
-                Console.WriteLine(value.GetAttribute("value"));
+                var autocomplete = value.FindElements(By.XPath(".//input"));
+                if (autocomplete.Count > 0)
+                    selectedValues.Add(autocomplete[0].GetAttribute("value"));
+                else if (!string.IsNullOrWhiteSpace(value.Text))
+                    selectedValues.Add(value.Text);
+                else
+                    selectedValues.Add(value.GetAttribute("value"));
             }
             DriverFactory.Driver.FindElement(SaveButton).Click();
             WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, ToastMessage);
-            return name;
+            return selectedValues;
         }
 
         public string UpdateUser(string username)
