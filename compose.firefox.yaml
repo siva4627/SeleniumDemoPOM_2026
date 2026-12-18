@@ -20,12 +20,12 @@ services:
     depends_on:
       selenium:
         condition: service_healthy
-    command:
-      - dotnet
-      - test
-      - Selenium_POM_2026.sln
-      - --no-restore
-      - --settings
-      - RunSettings/firefox.runsettings
+    # command:
+    #   - dotnet
+    #   - test
+    #   - Selenium_POM_2026.sln
+    #   - --no-restore
+    #   - --settings
+    #   - RunSettings/firefox.runsettings
     volumes:
       - ./allure-results:/src/allure-results
