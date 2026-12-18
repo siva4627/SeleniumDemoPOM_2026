@@ -8,4 +8,5 @@ RUN dotnet restore Selenium_POM_2026.sln
 
 COPY . .
 
-CMD ["dotnet", "test", "--settings", "./RunSettings/edge.runsettings", "--filter", "Name=VerifyLogin", "Selenium_POM_2026.sln", "--no-restore"]
+CMD ["./DockerBrowsersTest.sh"]
+#CMD ["dotnet", "test", "--settings", "./RunSettings/edge.runsettings", "--filter", "Name=VerifyLogin", "Selenium_POM_2026.sln", "--no-restore"]

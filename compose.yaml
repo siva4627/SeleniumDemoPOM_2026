@@ -1,9 +1,7 @@
 services:
   selenium:
-    image: selenium/standalone-chrome:latest
+    image: selenium/standalone-all-browsers:latest
     shm_size: 2gb
-    ports:
-      - "127.0.0.1:4444:4444"
     healthcheck:
       test:
         - CMD-SHELL
@@ -22,12 +20,15 @@ services:
     depends_on:
       selenium:
         condition: service_healthy
-    command:
-      - dotnet
-      - test
-      - Selenium_POM_2026.sln
-      - --no-restore
-      - --settings
-      - RunSettings/chrome.runsettings
-      - --filter
-      - Name=VerifyLogin
+    volumes:
+      - ./allure-results:/src/allure-results
+    #command: ["./run-tests.sh"]
+    # command:
+    #   - dotnet
+    #   - test
+    #   - Selenium_POM_2026.sln
+    #   - --no-restore
+    #   - --settings
+    #   - RunSettings/chrome.runsettings
+    #   - --filter
+    #   - Name=VerifyLogin
