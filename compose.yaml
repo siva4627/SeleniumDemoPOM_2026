@@ -23,12 +23,12 @@ services:
     volumes:
       - ./allure-results:/src/allure-results
     #command: ["./run-tests.sh"]
-    # command:
-    #   - dotnet
-    #   - test
-    #   - Selenium_POM_2026.sln
-    #   - --no-restore
-    #   - --settings
-    #   - RunSettings/chrome.runsettings
-    #   - --filter
-    #   - Name=VerifyLogin
+    command:
+      - dotnet
+      - test
+      - Selenium_POM_2026.sln
+      - --no-restore
+      - --settings
+      - RunSettings/chrome.runsettings
+      - --filter
+      - Name=VerifyLogin
