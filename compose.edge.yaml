@@ -29,4 +29,4 @@ services:
       - --filter
       - Name=VerifyLogin
     volumes:
-      - ./allure-results:/src/allure-results
+      - ./allure-results-edge:/src/allure-results
