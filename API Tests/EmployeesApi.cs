@@ -32,10 +32,6 @@ namespace Selenium_POM_2026.API_Tests
         {
             var test = await apiHelperServices.CreateEmployeeForUITest();
             var emp = await apiHelperServices.GetSpecificEmployee(test.Data.EmpNumber);
-            Console.WriteLine(emp.Data.FirstName);
-            Console.WriteLine(emp.Data.MiddleName);
-            Console.WriteLine(emp.Data.LastName);
-            Console.WriteLine(emp.Data.EmployeeId);
             //Cleanup
             await apiHelperServices.DeleteEmployee(emp.Data.EmpNumber);
         }

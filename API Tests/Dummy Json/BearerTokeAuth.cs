@@ -41,11 +41,7 @@ namespace Selenium_POM_2026.API_Tests
         [Test]
         public async Task GetTokens()
         {
-            var tokens = await Login();
-            foreach (var token in tokens)
-            {
-                Console.WriteLine(token);
-            }
+            await Login();
         }
 
         [Test]
@@ -59,8 +55,6 @@ namespace Selenium_POM_2026.API_Tests
             Assert.That(response.Content, Is.Not.Null);
             Assert.That(data.Email, Is.EqualTo("emily.johnson@x.dummyjson.com"));
             Assert.That(data.FirstName, Is.EqualTo("Emily"));
-            Console.WriteLine(response.StatusCode);
-            Console.WriteLine(response.Content);
         }
 
         [Test]
@@ -68,7 +62,6 @@ namespace Selenium_POM_2026.API_Tests
         {
             var tokens = await Login();
             var refreshToken = tokens[1];
-            Console.WriteLine(refreshToken);
             var request = new RestRequest("auth/refresh", Method.Post);
             request.AddHeader("Content-Type", "application/json");
             var body = new

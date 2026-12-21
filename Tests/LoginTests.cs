@@ -15,9 +15,14 @@ namespace Selenium_POM_2026.Tests
     [Category("Login")]
     [AllureSuite("Login Moduel")]
     [Author("Siva Mohan")]
+    //[Parallelizable(ParallelScope.Fixtures)]
     //[Category("smoke")]
     internal class LoginTests : BaseTest
     {
+        public LoginTests() : base()
+        {
+        }
+
         [Test]
         [Description("Verify valid login")]
         [Author("Siva")]

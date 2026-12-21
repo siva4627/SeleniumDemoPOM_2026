@@ -41,10 +41,6 @@ namespace Selenium_POM_2026.API_Tests
                 token = match.Groups[1].Value;
             }
 
-            foreach (Cookie cookie in _cookieContainer.GetCookies(new Uri(_baseUrl)))
-            {
-                Console.WriteLine($"{cookie.Name}={cookie.Value}");
-            }
             return token;
         }
         public async Task Login()
@@ -86,21 +82,7 @@ namespace Selenium_POM_2026.API_Tests
                 "application/x-www-form-urlencoded");
 
             var response = await Client.ExecuteAsync(_request);
-            foreach (Cookie cookie in _cookieContainer.GetCookies(
-                        new Uri(_baseUrl)))
-            {
-                Console.WriteLine(
-                    $"{cookie.Name}={cookie.Value}");
-            }
-            var content = response.Content;
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Found));
-            if (response.Headers != null)
-            {
-                foreach (var header in response.Headers)
-                {
-                    Console.WriteLine($"header Name {header.Name} = {header.Value}");
-                }
-            }
             //Fetching the list of users
             _request = new RestRequest("web/index.php/api/v2/admin/users", Method.Get);
             var responseFetch = await Client.ExecuteAsync<UsersResponse>(_request);

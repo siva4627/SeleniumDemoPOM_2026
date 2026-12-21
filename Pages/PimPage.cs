@@ -58,15 +58,7 @@ namespace Selenium_POM_2026
                 IList<IWebElement> content = DriverFactory.Driver.FindElements(UserTable);
                 if (content.Count > 0)
                 {
-                    var employeeDetails = new GetEmployeeDetailsFromTable(
-                        Id: content[0].FindElement(By.XPath(".//div[@role='cell'][2]")).Text,
-                        FirstName: content[0].FindElement(By.XPath(".//div[@role='cell'][3]")).Text,
-                        LastName: content[0].FindElement(By.XPath(".//div[@role='cell'][4]")).Text,
-                        JobTitile: content[0].FindElement(By.XPath(".//div[@role='cell'][5]")).Text
-                        );
                     Assert.That(true);
-                    Console.WriteLine("id = {0} firstname = {1} lastname = {2}, title = {3}", employeeDetails.Id, employeeDetails.FirstName,
-                        employeeDetails.LastName, employeeDetails.JobTitile);
                 }
                 else
                 {
@@ -167,7 +159,6 @@ namespace Selenium_POM_2026
 
                 if (!nextPages.Any())
                 {
-                    Console.WriteLine($"Employee {id} not found.");
                     break;
                 }
                 nextPages[0].Click();

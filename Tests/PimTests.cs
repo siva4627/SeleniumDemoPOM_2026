@@ -8,15 +8,19 @@ using Selenium_POM_2026.Driver;
 using Selenium_POM_2026.Pages;
 using Selenium_POM_2026.Utilities;
 
-//[assembly: LevelOfParallelism(4)]
 namespace Selenium_POM_2026.Tests
 {
     [TestFixture]
     [AllureNUnit]
+    [AllureSuite("Pim Moduel")]
     [Category("Pim")]
-    //[Parallelizable(ParallelScope.Children)]
+    //[Parallelizable(ParallelScope.Fixtures)]
     public class PimTests : BaseTest
     {
+        public PimTests() : base()
+        {
+        }
+
         [AllureSuite("PIM Moduel")]
         [AllureSubSuite("Pagination")]
         [AllureOwner("siva")]
@@ -81,7 +85,6 @@ namespace Selenium_POM_2026.Tests
             Assert.That(loginPage.GetTitle(), Is.EqualTo("OrangeHRM"));
             AllureApi.Step("Navigate to PIM");
             homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
-            Console.WriteLine(empDetatils.Data.FirstName);
             pimPage.SearchEmployee(empDetatils.Data.FirstName);
             //cleanup
             await apiServices.DeleteEmployee(empDetatils.Data.EmpNumber);

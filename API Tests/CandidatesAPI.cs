@@ -1,8 +1,12 @@
-﻿using NUnit.Framework;
+﻿using Allure.NUnit;
+using NUnit.Framework;
 using Selenium_POM_2026.API_Tests.API_Models.API_RequestModels.PIM_Module;
 
 namespace Selenium_POM_2026.API_Tests
 {
+    [AllureNUnit]
+    [TestFixture]
+    [NUnit.Framework.Category("API")]
     internal class CandidatesApi
     {
         private ApiHelperServices ApiHelperServices;

@@ -9,22 +9,24 @@ namespace Selenium_POM_2026.Driver
     public class DriverFactory
     {
         private static AsyncLocal<IWebDriver> driver = new();
-        //private static IWebDriver driver;
         public static IWebDriver Driver
         {
             get => driver.Value;
             set => driver.Value = value;
         }
 
-        public static IWebDriver InitializeDriver(bool headless = false)
+        public static IWebDriver InitializeDriver(string browser = "chrome", bool headless = false)
         {
-            Driver = Config.Config.Browser.ToLowerInvariant() switch
+            var selectedBrowser = string.IsNullOrWhiteSpace(browser)
+                ? "chrome"
+                : browser.Trim().ToLowerInvariant();
+
+            Driver = selectedBrowser switch
             {
                 "chrome" => CreateChromeDriver(headless),
                 "edge" => CreateEdgeDriver(headless),
                 "firefox" => CreateFirefoxDriver(headless),
-                _ => throw new ArgumentException(
-                    $"Browser is not supported"),
+                _ => throw new ArgumentException($"Browser '{browser}' is not supported.", nameof(browser)),
             };
 
             if (!headless)
@@ -46,7 +48,6 @@ namespace Selenium_POM_2026.Driver
                 options.AddArgument("--window-size=1920,1080");
             }
             var remoteUrl = Environment.GetEnvironmentVariable("SELENIUM_REMOTE_URL");
-            Console.WriteLine(options.BrowserName);
 
             return string.IsNullOrWhiteSpace(remoteUrl)
                 ? new ChromeDriver(options)
@@ -67,7 +68,6 @@ namespace Selenium_POM_2026.Driver
             options.AcceptInsecureCertificates = true;
 
             var remoteUrl = Environment.GetEnvironmentVariable("SELENIUM_REMOTE_URL");
-            Console.WriteLine(options.BrowserName);
             return string.IsNullOrWhiteSpace(remoteUrl)
                 ? new EdgeDriver(options)
                 : new RemoteWebDriver(new Uri(remoteUrl), options);
@@ -85,7 +85,6 @@ namespace Selenium_POM_2026.Driver
             options.PageLoadStrategy = PageLoadStrategy.Eager;
 
             var remoteUrl = Environment.GetEnvironmentVariable("SELENIUM_REMOTE_URL");
-            Console.WriteLine(options.BrowserName);
             return string.IsNullOrWhiteSpace(remoteUrl)
                 ? new FirefoxDriver(options)
                 : new RemoteWebDriver(new Uri(remoteUrl), options);

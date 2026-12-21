@@ -29,7 +29,6 @@ namespace Selenium_POM_2026.API_Tests
             Assert.That(response, Is.Not.Null);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(response.Data?.Products!.Count(), Is.GreaterThan(0));
-            Console.WriteLine(response.Data?.Total);
         }
 
         [Test]
@@ -83,7 +82,6 @@ namespace Selenium_POM_2026.API_Tests
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Created));
             Assert.That(product.Title, Is.EqualTo("siva mohan"));
             Assert.That(product.Brand, Is.EqualTo("original"));
-            Console.WriteLine(product.Category);
         }
 
         [Test]
@@ -111,11 +109,8 @@ namespace Selenium_POM_2026.API_Tests
             var request = new RestRequest("https://dummyjson.com/products/1", Method.Delete);
             request.AddHeader("Content-Type", "application/json");
             var response = await _restClient!.ExecuteAsync<Product>(request);
-            var product = response.Data!;
             Assert.That(response.Content, Is.Not.Null);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Console.WriteLine(product.IsDeleted);
-            Console.WriteLine(product.DeletedOn);
         }
 
         [Test]
@@ -130,8 +125,6 @@ namespace Selenium_POM_2026.API_Tests
             request.AddParameter("additionalMetadata", "Candidate document test");
 
             var response = await client.ExecuteAsync(request);
-            Console.WriteLine(response.StatusCode);
-            Console.WriteLine(response.Content);
 
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         }
@@ -157,16 +150,6 @@ namespace Selenium_POM_2026.API_Tests
         public string DeletedOn { get; set; }
 
     }
-
-    //public class Meta
-    //{
-    //    [JsonPropertyName("createdAt")]
-    //    public string CreatedAt { get; set; }
-    //    [JsonPropertyName("updatedAt")]
-    //    public string UpdatedAt { get; set; }
-    //    [JsonPropertyName("barcode")]
-    //    public string Barcode { get; set; }
-    //}
 
     public class GetAllProductResponse
     {

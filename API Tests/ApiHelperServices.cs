@@ -118,7 +118,6 @@ namespace Selenium_POM_2026.API_Tests
             var request = new RestRequest("web/index.php/api/v2/pim/employees/{empId}", Method.Get);
             request.AddUrlSegment("empId", id);
             var response = await _orangeHrmApi.Client.ExecuteAsync<GetSepcificEmployeeResponse>(request);
-            Console.WriteLine(response.Data);
             return response.Data;
 
         }
@@ -253,7 +252,6 @@ namespace Selenium_POM_2026.API_Tests
             var getRequest = new RestRequest("web/index.php/api/v2/admin/nationalities/{id}", Method.Get);
             request.AddUrlSegment("id", id);
             var getResponse = await _orangeHrmApi.Client.ExecuteAsync(getRequest);
-            Console.WriteLine(getResponse.StatusCode);
             Assert.That(getResponse.StatusCode, Is.EqualTo(HttpStatusCode.UnprocessableEntity));
         }
 
@@ -279,7 +277,6 @@ namespace Selenium_POM_2026.API_Tests
             var request = new RestRequest("web/index.php/api/v2/recruitment/candidates", Method.Post);
             request.AddBody(requestModel);
             var response = await _orangeHrmApi.Client.ExecuteAsync<AddCandidateResponse>(request);
-            Console.WriteLine(response.Content);
             Assert.That(response.Content, Is.Not.Null);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             return response.Data;

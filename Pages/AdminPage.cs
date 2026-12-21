@@ -75,7 +75,6 @@ namespace Selenium_POM_2026.Pages
                         EmpName: content[0].FindElement(By.XPath(".//div[@role='cell'][4]")).Text,
                         Status: content[0].FindElement(By.XPath(".//div[@role='cell'][5]")).Text
                     );
-                    Console.WriteLine($"username = {userDetails.UserName} userrole = {userDetails.UserRole} Name = {userDetails.EmpName} Status = {userDetails.Status}");
                 }
                 else
                 {
@@ -178,7 +177,6 @@ namespace Selenium_POM_2026.Pages
 
                 if (!nextPages.Any())
                 {
-                    Console.WriteLine($"Employee {name} not found.");
                     break;
                 }
                 nextPages[0].Click();

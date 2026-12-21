@@ -28,8 +28,8 @@ namespace Selenium_POM_2026.API_Tests
         {
             var user = await _apiHelperServices.CreateUserForUITest();
             var details = await _apiHelperServices.GetSpecificUser(user.Data.Id);
-            Console.WriteLine(details.Data.Employee.FirstName);
-            Console.WriteLine(details.Data.UserRole.DisplayName);
+            Assert.That(details.Data.Employee.FirstName, Is.Not.Empty);
+            Assert.That(details.Data.UserRole.DisplayName, Is.Not.Empty);
             //Cleanup 
             await _apiHelperServices.DeleteUser(user.Data.Id);
 

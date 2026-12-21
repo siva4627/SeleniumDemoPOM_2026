@@ -37,7 +37,6 @@ namespace Selenium_POM_2026.API_Tests
             Assert.That(response.Content, Is.Not.Null);
             //Data! - Null forgiving operator
             Assert.That(response.Data!.Authenticated, Is.True);
-            Console.WriteLine(response.Data.Authenticated.ToString());
         }
 
         [Test]

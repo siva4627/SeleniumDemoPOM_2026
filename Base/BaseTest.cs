@@ -8,12 +8,26 @@ namespace Selenium_POM_2026.Base
 {
     public class BaseTest
     {
+        private readonly string browser;
+        private readonly bool headless;
+
+        public BaseTest() : this(Config.Config.Browser)
+        {
+        }
+
+        public BaseTest(string browser)
+        {
+            this.browser = browser;
+            headless = Config.Config.Headless;
+        }
+
         [SetUp]
         public void Setup()
         {
-            Console.WriteLine($"Thread Before Driver Init : {Environment.CurrentManagedThreadId}");
-            DriverFactory.InitializeDriver(headless: Config.Config.Headless);
-            AllureApi.AddTestParameter("Browser", Config.Config.Browser);
+            DriverFactory.InitializeDriver(
+                browser: browser,
+                headless: headless);
+            AllureApi.AddTestParameter("Browser", browser);
             DriverFactory.Driver.Navigate().GoToUrl(ConfigReader.BaseUrl);
             By locator = By.XPath("//button[@type='submit']");
             WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, locator);
@@ -23,7 +37,6 @@ namespace Selenium_POM_2026.Base
         public void TearDown()
         {
             var status = TestContext.CurrentContext.Result.Outcome.Status;
-            Console.WriteLine(status);
             if (status == NUnit.Framework.Interfaces.TestStatus.Failed)
             {
                 var testName = TestContext.CurrentContext.Test.Name;
