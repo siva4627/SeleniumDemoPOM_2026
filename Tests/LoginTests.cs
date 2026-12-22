@@ -12,12 +12,18 @@ namespace Selenium_POM_2026.Tests
 {
     [TestFixture]
     [AllureNUnit]
+    [TestFixture("chrome")]
+    [TestFixture("edge")]
+    [TestFixture("firefox")]
     [Category("Login")]
     [AllureSuite("Login Moduel")]
     [Author("Siva Mohan")]
     internal class LoginTests : BaseTest
     {
         public LoginTests() : base()
+        {
+        }
+        public LoginTests(string browser) : base(browser)
         {
         }
 

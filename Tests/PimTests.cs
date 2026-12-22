@@ -12,6 +12,9 @@ namespace Selenium_POM_2026.Tests
 {
     [TestFixture]
     [AllureNUnit]
+    [TestFixture("chrome")]
+    [TestFixture("edge")]
+    [TestFixture("firefox")]
     [AllureSuite("Pim Moduel")]
     [Category("Pim")]
     public class PimTests : BaseTest
@@ -19,6 +22,10 @@ namespace Selenium_POM_2026.Tests
         public PimTests() : base()
         {
         }
+        public PimTests(string browser) : base(browser)
+        {
+        }
+
 
         [AllureSuite("PIM Moduel")]
         [AllureSubSuite("Pagination")]

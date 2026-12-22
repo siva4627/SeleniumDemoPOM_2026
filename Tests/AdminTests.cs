@@ -20,9 +20,9 @@ namespace Selenium_POM_2026.Tests
     [Category("Admin")]
     internal class AdminTests : BaseTest
     {
-        //public AdminTests(string browser) : base(browser)
-        //{
-        //}
+        public AdminTests(string browser) : base(browser)
+        {
+        }
 
         public AdminTests() : base()
         {
