@@ -82,7 +82,7 @@ namespace Selenium_POM_2026.Driver
             options.AcceptInsecureCertificates = true;
             if (headless)
             {
-                options.AddArgument("-headless=new");
+                options.AddArgument("--headless=new");
             }
             options.PageLoadStrategy = PageLoadStrategy.Eager;
 
