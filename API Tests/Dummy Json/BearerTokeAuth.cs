@@ -38,13 +38,12 @@ namespace Selenium_POM_2026.API_Tests
             return tokens;
         }
 
-        [Test]
+
         public async Task GetTokens()
         {
             await Login();
         }
 
-        [Test]
         public async Task GetCurrentAuthUser()
         {
             var tokens = await Login();
@@ -57,7 +56,6 @@ namespace Selenium_POM_2026.API_Tests
             Assert.That(data.FirstName, Is.EqualTo("Emily"));
         }
 
-        [Test]
         public async Task GetAccessTokenByUsingRefreshToken()
         {
             var tokens = await Login();

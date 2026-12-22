@@ -1,16 +1,8 @@
 pipeline {
     agent {
-        label 'built-in'
+        label 'docker-vm'
     }
-	
-    parameters {
-        choice(
-            name: 'Browser',
-            choices: ['all', 'firefox', 'chrome', 'edge'],
-            description: 'Choosing the browsers from the choices'
-        )
-    }
-	
+
     stages {
         stage('Checkout') {
             steps {
@@ -18,64 +10,23 @@ pipeline {
                 checkout scm
             }
         }
-		
-        stage('Clean, Restore and Build the Solution') {
+
+        stage('Run the entire suite against all browsers') {
             steps {
-                bat 'dotnet clean'
-                bat 'dotnet restore'
-				bat 'dotnet build'
-            }
-        }
-        stage('Running the tests in selected browser') {
-            matrix {
-                axes {
-                    axis {
-                        name 'BROWSER'
-                        values 'firefox', 'chrome', 'edge'
-                    }
-                }
-                stages {
-                    stage('Executing the tests') {
-                        when {
-                            anyOf {
-                                allOf {
-                                    expression { env.BRANCH_NAME == 'main' }
-                                    expression { params.Browser == 'all' }
-                                }
-                                allOf {
-                                    expression { env.BRANCH_NAME == 'main' }
-                                    expression { params.Browser == BROWSER }
-                                }
-                                allOf {
-                                    expression { env.BRANCH_NAME != 'main' }
-                                    expression { BROWSER == 'chrome' }
-                                }
-                            }
-                        }
-                        steps {
-                            echo "Selecting the browser ${BROWSER}"
-                            script {
-                                 def resultsDir = "${env.WORKSPACE}\\allure-results-${BROWSER}".replace('\\', '\\\\')
-                            writeFile file: "allureConfig-${BROWSER}.json", text: """{"allure":{"directory":"${resultsDir}"}}"""
-                            }
-                            bat """
-                              set ALLURE_CONFIG=%WORKSPACE%\\allureConfig-${BROWSER}.json
-                              dotnet test --settings RunSettings/${BROWSER}.runsettings
-                            """
-                        }
-                    }
-                }
+                sh '''
+                    mkdir -p allure-results
+                    docker compose up --build --abort-on-container-exit --exit-code-from tests
+                '''
             }
         }
     }
 
     post {
         always {
-            allure(results: [
-            [path: 'allure-results-firefox'],
-            [path: 'allure-results-chrome'],
-            [path: 'allure-results-edge']
-        ])
+            sh 'docker compose down -v || true'
+            allure commandline: 'allure',
+                   includeProperties: false,
+                   results: [[path: 'allure-results']]
         }
     }
 }

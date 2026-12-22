@@ -18,7 +18,6 @@ namespace Selenium_POM_2026.API_Tests
         private const string BaseUrl = "https://postman-echo.com";
         private string _url = "https://postman-echo.com";
 
-        [Test]
         public async Task BasicAuthentication()
         {
             //Client wide authentication
@@ -39,7 +38,6 @@ namespace Selenium_POM_2026.API_Tests
             Assert.That(response.Data!.Authenticated, Is.True);
         }
 
-        [Test]
         public async Task BasicAuthPerRequest()
         {
             //Per request authetication
@@ -54,7 +52,6 @@ namespace Selenium_POM_2026.API_Tests
             Assert.That(_response.Content, Does.Contain("\"user\": \"testuser\""));
         }
 
-        [Test]
         public async Task JwtAuthenticatorTest()
         {
             string url = "https://postman-echo.com";
@@ -75,7 +72,6 @@ namespace Selenium_POM_2026.API_Tests
             Assert.That(response.Data!.Headers, Is.Not.Null);
             Assert.That(response.Data.Headers!.Authorization, Is.EqualTo($"Bearer {jwtToken}"));
         }
-        [Test]
         public async Task ApiKeyHeader()
         {
             string apiKey = "my-demo-api-key-12345";

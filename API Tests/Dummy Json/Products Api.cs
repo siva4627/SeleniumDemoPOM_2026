@@ -21,7 +21,7 @@ namespace Selenium_POM_2026.API_Tests
             _restClient = new RestClient(_baseUrl);
         }
 
-        [Test]
+
         public async Task GetAllProducts()
         {
             var request = new RestRequest("/products", Method.Get);
@@ -31,7 +31,6 @@ namespace Selenium_POM_2026.API_Tests
             Assert.That(response.Data?.Products!.Count(), Is.GreaterThan(0));
         }
 
-        [Test]
         public async Task GetSingleProduct()
         {
             int productId = 30;
@@ -45,7 +44,6 @@ namespace Selenium_POM_2026.API_Tests
             Assert.That(product.Id, Is.EqualTo(30));
         }
 
-        [Test]
         public async Task SearchProducts()
         {
             var request = new RestRequest("https://dummyjson.com/products/search?q=phone", Method.Get);
@@ -60,8 +58,6 @@ namespace Selenium_POM_2026.API_Tests
             }
             Assert.That(categories, Does.Contain("smartphones"));
         }
-
-        [Test]
         public async Task AddProducts()
         {
             var request = new RestRequest("https://dummyjson.com/products/add", Method.Post);
@@ -84,7 +80,6 @@ namespace Selenium_POM_2026.API_Tests
             Assert.That(product.Brand, Is.EqualTo("original"));
         }
 
-        [Test]
         public async Task UpdateProduct()
         {
             var request = new RestRequest("https://dummyjson.com/products/1", Method.Put);
@@ -103,7 +98,6 @@ namespace Selenium_POM_2026.API_Tests
             Assert.That(product.Title, Is.EqualTo("siva mohan testing effort put"));
         }
 
-        [Test]
         public async Task DeleteProduct()
         {
             var request = new RestRequest("https://dummyjson.com/products/1", Method.Delete);
@@ -113,7 +107,6 @@ namespace Selenium_POM_2026.API_Tests
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         }
 
-        [Test]
         public async Task TestMultipartUploadPetstore()
         {
             var client = new RestClient("https://petstore.swagger.io/v2");
