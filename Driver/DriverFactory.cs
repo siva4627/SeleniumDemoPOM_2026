@@ -40,54 +40,56 @@ namespace Selenium_POM_2026.Driver
         private static IWebDriver CreateChromeDriver(bool headless)
         {
             var options = new ChromeOptions();
+            options.AddArgument("--no-sandbox");
+            options.AddArgument("--disable-dev-shm-usage");
+            options.AddArgument("--window-size=1920,1080");
             if (headless)
             {
                 options.AddArgument("--headless=new");
-                options.AddArgument("--no-sandbox");
-                options.AddArgument("--disable-dev-shm-usage");
-                options.AddArgument("--window-size=1920,1080");
+
             }
             var remoteUrl = Environment.GetEnvironmentVariable("SELENIUM_REMOTE_URL");
 
             return string.IsNullOrWhiteSpace(remoteUrl)
                 ? new ChromeDriver(options)
-                : new RemoteWebDriver(new Uri(remoteUrl), options);
+                : new RemoteWebDriver(new Uri(remoteUrl), options.ToCapabilities(), TimeSpan.FromSeconds(180));
         }
 
         private static IWebDriver CreateEdgeDriver(bool headless)
         {
             var options = new EdgeOptions();
+            options.AddArgument("--no-sandbox");
+            options.AddArgument("--disable-dev-shm-usage");
+            options.AddArgument("--window-size=1920,1080");
             if (headless)
             {
                 options.AddArgument("--headless=new");
-                options.AddArgument("--no-sandbox");
-                options.AddArgument("--disable-dev-shm-usage");
-                options.AddArgument("--disable-gpu");
-                options.AddArgument("--window-size=1920,1080");
             }
             options.AcceptInsecureCertificates = true;
 
             var remoteUrl = Environment.GetEnvironmentVariable("SELENIUM_REMOTE_URL");
             return string.IsNullOrWhiteSpace(remoteUrl)
                 ? new EdgeDriver(options)
-                : new RemoteWebDriver(new Uri(remoteUrl), options);
+                : new RemoteWebDriver(new Uri(remoteUrl), options.ToCapabilities(), TimeSpan.FromSeconds(180));
         }
 
         private static IWebDriver CreateFirefoxDriver(bool headless)
         {
             var options = new FirefoxOptions();
+            options.AddArgument("--no-sandbox");
+            options.AddArgument("--disable-dev-shm-usage");
+            options.AddArgument("--window-size=1920,1080");
             options.AcceptInsecureCertificates = true;
             if (headless)
             {
-                options.AddArgument("-headless");
-                options.AddArguments("--width=1920", "--height=1080");
+                options.AddArgument("-headless=new");
             }
             options.PageLoadStrategy = PageLoadStrategy.Eager;
 
             var remoteUrl = Environment.GetEnvironmentVariable("SELENIUM_REMOTE_URL");
             return string.IsNullOrWhiteSpace(remoteUrl)
                 ? new FirefoxDriver(options)
-                : new RemoteWebDriver(new Uri(remoteUrl), options);
+                : new RemoteWebDriver(new Uri(remoteUrl), options.ToCapabilities(), TimeSpan.FromSeconds(180));
         }
 
         public static void QuitDriver()

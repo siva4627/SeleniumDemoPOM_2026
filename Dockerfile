@@ -14,4 +14,5 @@ COPY . .
 
 #CMD ["./DockerBrowsersTest.sh"]
 #CMD ["dotnet", "test", "--settings", "./RunSettings/edge.runsettings", "--filter", "Name=VerifyLogin", "Selenium_POM_2026.sln", "--no-restore"]
-CMD ["dotnet", "test", "--filter", "Category=Admin", "Selenium_POM_2026.sln", "--no-restore"]
+#CMD ["dotnet", "test", "--filter", "Category=Admin", "Selenium_POM_2026.sln", "--no-restore"]
+CMD ["dotnet", "test", "Selenium_POM_2026.sln", "--no-restore"]

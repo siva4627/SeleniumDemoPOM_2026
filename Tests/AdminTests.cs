@@ -8,16 +8,16 @@ using Selenium_POM_2026.Driver;
 using Selenium_POM_2026.Pages;
 using Selenium_POM_2026.Utilities;
 
-//[assembly: LevelOfParallelism(3)]
+[assembly: Parallelizable(ParallelScope.All)]
+[assembly: LevelOfParallelism(3)]
 namespace Selenium_POM_2026.Tests
 {
-    //[TestFixture("chrome")]
-    //[TestFixture("edge")]
-    //[TestFixture("firefox")]
+    [TestFixture("chrome")]
+    [TestFixture("edge")]
+    [TestFixture("firefox")]
     [AllureNUnit]
     [AllureSuite("Admin Moduel")]
     [Category("Admin")]
-    //[Parallelizable(ParallelScope.Fixtures)]
     internal class AdminTests : BaseTest
     {
         //public AdminTests(string browser) : base(browser)

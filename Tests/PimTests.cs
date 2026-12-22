@@ -14,7 +14,6 @@ namespace Selenium_POM_2026.Tests
     [AllureNUnit]
     [AllureSuite("Pim Moduel")]
     [Category("Pim")]
-    //[Parallelizable(ParallelScope.Fixtures)]
     public class PimTests : BaseTest
     {
         public PimTests() : base()

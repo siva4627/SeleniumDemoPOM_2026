@@ -2,6 +2,11 @@ services:
   selenium:
     image: selenium/standalone-all-browsers:latest
     shm_size: 2gb
+    environment:
+      - SE_NODE_MAX_SESSIONS=4
+      - SE_NODE_OVERRIDE_MAX_SESSIONS=true
+      - SE_SESSION_REQUEST_TIMEOUT=300
+      - SE_SESSION_RETRY_INTERVAL=2
     healthcheck:
       test:
         - CMD-SHELL
@@ -28,7 +33,7 @@ services:
       - test
       - Selenium_POM_2026.sln
       - --no-restore
-      - --settings
-      - ${TEST_SETTINGS:-RunSettings/chrome.runsettings}
-      - --filter
-      - ${TEST_FILTER:-Category=Admin}
+      # - --settings
+      # - ${TEST_SETTINGS:-RunSettings/chrome.runsettings}
+      # - --filter
+      # - ${TEST_FILTER:-Category=Admin}
