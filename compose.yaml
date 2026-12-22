@@ -29,6 +29,6 @@ services:
       - Selenium_POM_2026.sln
       - --no-restore
       - --settings
-      - RunSettings/chrome.runsettings
+      - ${TEST_SETTINGS:-RunSettings/chrome.runsettings}
       - --filter
-      - Name=VerifyLogin
+      - ${TEST_FILTER:-Category=Admin}
