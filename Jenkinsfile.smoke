@@ -1,0 +1,34 @@
+pipeline {
+    agent {
+        label 'docker-vm'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                cleanWs()
+                git branch: 'main',
+                    credentialsId: 'github-token',
+                    url: 'https://github.com/siva4627/SeleniumDemoPOM_2026.git'
+            }
+        }
+
+        stage('Run Smoke & API Tests in Docker') {
+            steps {
+                sh '''
+                    mkdir -p allure-results
+                    docker compose -f compose.smokesuite.yaml up --build --abort-on-container-exit --exit-code-from tests
+                '''
+            }
+        }
+    }
+
+    post {
+        always {
+            sh 'docker compose -f compose.smokesuite.yaml down -v || true'
+            allure commandline: 'allure',
+                   includeProperties: false,
+                   results: [[path: 'allure-results']]
+        }
+    }
+}
