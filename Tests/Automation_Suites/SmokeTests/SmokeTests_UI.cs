@@ -103,7 +103,7 @@ namespace Selenium_POM_2026.Tests.Automation_Suites.SmokeTests
 
         [TestCaseSource(typeof(DataProvider), nameof(DataProvider.LoginData))]      //object creation
         [TestCaseSource(typeof(DataProvider), nameof(DataProvider.GetLoginData))]   // creation of method which yeild return
-        [TestCaseSource(typeof(DataProvider), nameof(DataProvider.TestLoginData))]  // ugit sing testcase attribute as a type 
+        [TestCaseSource(typeof(DataProvider), nameof(DataProvider.TestLoginData))]  // using testcase attribute as a type 
         public void VerifyLoginUsingTestSource(string name, string pwd)
         {
             LoginPage loginPage = new LoginPage(DriverFactory.Driver);
@@ -127,6 +127,7 @@ namespace Selenium_POM_2026.Tests.Automation_Suites.SmokeTests
             Assert.That(loginPage.GetTitle(), Is.EqualTo("OrangeHRM"));
             AllureApi.Step("Navigate to PIM");
             homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
+            //WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, pimPage.UserTable);
             var empname = pimPage.AddEmployee();
             Assert.Multiple(() =>
             {
@@ -164,8 +165,10 @@ namespace Selenium_POM_2026.Tests.Automation_Suites.SmokeTests
         }
 
         [Test]
-        public void VerifyDeleteEmployee()
+        public async Task VerifyDeleteEmployee()
         {
+            var apiServices = new ApiHelperServices();
+            var empDetatils = await apiServices.CreateEmployeeForUITest();
             LoginPage loginPage = new LoginPage(DriverFactory.Driver);
             HomePage homepage = new HomePage(DriverFactory.Driver);
             PimPage pimPage = new PimPage(DriverFactory.Driver);
@@ -174,10 +177,10 @@ namespace Selenium_POM_2026.Tests.Automation_Suites.SmokeTests
             AllureApi.Step("Successful Valid Assertions");
             Assert.That(loginPage.GetTitle(), Is.EqualTo("OrangeHRM"));
             AllureApi.Step("Navigate to PIM");
+            //homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
+            //var name = pimPage.AddEmployee();
             homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
-            var name = pimPage.AddEmployee();
-            homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
-            pimPage.DeleteEmployee(name);
+            pimPage.DeleteEmployee(empDetatils.Data.FirstName);
             Assert.Multiple(() =>
             {
                 Assert.That(TestHelper.GetToast(DriverFactory.Driver, pimPage.ToastHeader), Is.EqualTo("Success"));

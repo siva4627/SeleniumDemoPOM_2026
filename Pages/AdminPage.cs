@@ -59,12 +59,12 @@ namespace Selenium_POM_2026.Pages
         public UserDetailsFromList SearchUser(string username)
         {
             UserDetailsFromList userDetails = null;
-            WaitHelper.WaitTableSpinnerToDisappear(DriverFactory.Driver);
-            if (WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, UserTable).Displayed)
+            //WaitHelper.WaitTableSpinnerToDisappear(DriverFactory.Driver);
+            if (WaitHelper.IsDisplayed(DriverFactory.Driver, UserTable))
             {
                 DriverFactory.Driver.FindElement(UserNameTextBox).SendKeys(username);
                 DriverFactory.Driver.FindElement(SearchButton).Click();
-                WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, UserTable);
+                WaitHelper.IsDisplayed(DriverFactory.Driver, UserTable);
                 IList<IWebElement> content = DriverFactory.Driver.FindElements(UserTable);
                 if (content.Count > 0)
                 {

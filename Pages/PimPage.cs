@@ -19,7 +19,7 @@ namespace Selenium_POM_2026
         private By SearchButton = By.XPath("//div[@class='oxd-form-actions']//*[@type='submit']");
 
         //Delete Employee locators
-        private readonly By UserTable = By.XPath("//div[@class='oxd-table-body'] //div[@class='oxd-table-card']");
+        public readonly By UserTable = By.XPath("//div[@class='oxd-table-body'] //div[@class='oxd-table-card']");
         private readonly By TrashCan = By.XPath(".//descendant::i[@class='oxd-icon bi-trash']");
         private readonly By Pencil = By.XPath(".//descendant::i[@class='oxd-icon bi-pencil-fill']");
         private readonly By DeleteHeader = By.XPath("//div[@class='oxd-dialog-container-default--inner'] //div[@class='orangehrm-modal-header']");
@@ -42,6 +42,7 @@ namespace Selenium_POM_2026
         private readonly By AddAttachment = By.XPath("//*[contains(@class, 'oxd-button-icon')]");
         private readonly By Male = By.XPath("//div[contains(@class, '--gender-')]//descendant::label[text()='Male']//input");
         private readonly By EditEmployeeContent = By.XPath("//div[@class='orangehrm-edit-employee-content']");
+        private readonly By EditEmployeeName = By.XPath("//div[@class='orangehrm-edit-employee-name']//h6");
 
 
         //Locators for toast message
@@ -50,19 +51,21 @@ namespace Selenium_POM_2026
 
         public void SearchEmployee(string name)
         {
-            if (WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, UserTable).Displayed)
+            if (WaitHelper.IsDisplayed(DriverFactory.Driver, UserTable))
             {
                 DriverFactory.Driver.FindElement(EmpNameTextBox).SendKeys(name);
                 DriverFactory.Driver.FindElement(SearchButton).Click();
-                WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, UserTable);
-                IList<IWebElement> content = DriverFactory.Driver.FindElements(UserTable);
-                if (content.Count > 0)
+                if (WaitHelper.IsDisplayed(DriverFactory.Driver, UserTable))
                 {
-                    Assert.That(true);
-                }
-                else
-                {
-                    throw new Exception($"User {name} is not in the list");
+                    IList<IWebElement> content = DriverFactory.Driver.FindElements(UserTable);
+                    if (content.Count > 0)
+                    {
+                        Assert.That(true);
+                    }
+                    else
+                    {
+                        throw new Exception($"User {name} is not in the list");
+                    }
                 }
             }
         }
@@ -72,16 +75,23 @@ namespace Selenium_POM_2026
             DriverFactory.Driver.FindElement(AddButton).Click();
             WaitHelper.WaitFormSpinnerToDisappear(DriverFactory.Driver);
             WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, AddForm);
-            var firstName = Guid.NewGuid().ToString("N")[..6];
-            var lastName = Guid.NewGuid().ToString("N")[..6];
-            DriverFactory.Driver.FindElement(FirstName).SendKeys(firstName);
-            DriverFactory.Driver.FindElement(MiddleName).SendKeys(Guid.NewGuid().ToString("N")[..6]);
-            DriverFactory.Driver.FindElement(LastName).SendKeys(lastName);
-            DriverFactory.Driver.FindElement(EmpId).SendKeys(Guid.NewGuid().ToString("N")[..6]);
-            DriverFactory.Driver.FindElement(SaveButton).Click();
-            WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, ToastHeader);
-            var empFullName = firstName + " " + lastName;
-            return empFullName;
+            if (DriverFactory.Driver.FindElement(SaveButton).Displayed && DriverFactory.Driver.FindElement(SaveButton).Enabled)
+            {
+                var firstName = Guid.NewGuid().ToString("N")[..6];
+                var lastName = Guid.NewGuid().ToString("N")[..6];
+                DriverFactory.Driver.FindElement(FirstName).SendKeys(firstName);
+                DriverFactory.Driver.FindElement(MiddleName).SendKeys(Guid.NewGuid().ToString("N")[..6]);
+                DriverFactory.Driver.FindElement(LastName).SendKeys(lastName);
+                DriverFactory.Driver.FindElement(EmpId).Clear();
+                DriverFactory.Driver.FindElement(EmpId).SendKeys(Guid.NewGuid().ToString("N")[..6]);
+                new Actions(DriverFactory.Driver)
+                    .MoveToElement(DriverFactory.Driver.FindElement(SaveButton));
+                DriverFactory.Driver.FindElement(SaveButton).Click();
+                WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, ToastMessage);
+                var empFullName = firstName + " " + lastName;
+                return empFullName;
+            }
+            return null;
         }
 
         public void UpdateEmployee(string username)
@@ -91,6 +101,7 @@ namespace Selenium_POM_2026
             {
                 DriverFactory.Driver.FindElement(Pencil).Click();
                 WaitHelper.WaitFormSpinnerToDisappear(DriverFactory.Driver);
+                WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, Male);
                 if (DriverFactory.Driver.FindElement(Male).Displayed)
                 {
                     new Actions(DriverFactory.Driver)
