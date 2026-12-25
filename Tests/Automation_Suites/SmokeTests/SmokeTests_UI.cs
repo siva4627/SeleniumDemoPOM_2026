@@ -30,7 +30,7 @@ namespace Selenium_POM_2026.Tests.Automation_Suites.SmokeTests
             Assert.That(TestHelper.GetTitle(DriverFactory.Driver), Is.EqualTo("OrangeHRM"));
             AllureApi.Step("Create New User");
             homepage.NavigateTo(HomePage.Leftmenuitem.Admin);
-            var name = Guid.NewGuid().ToString("N")[..8];
+            var name = TestHelper.GetRandomString(8);
             var userCreationValues = adminPage.AddNewUser(name);
             Assert.Multiple(() =>
             {
@@ -101,9 +101,9 @@ namespace Selenium_POM_2026.Tests.Automation_Suites.SmokeTests
             Assert.That(check.Data, Is.Null);
         }
 
-        [TestCaseSource(typeof(DataProvider), nameof(DataProvider.LoginData))]      //object creation
-        [TestCaseSource(typeof(DataProvider), nameof(DataProvider.GetLoginData))]   // creation of method which yeild return
-        [TestCaseSource(typeof(DataProvider), nameof(DataProvider.TestLoginData))]  // using testcase attribute as a type 
+        [TestCaseSource(typeof(DataProvider), nameof(DataProvider.LoginData))]
+        [TestCaseSource(typeof(DataProvider), nameof(DataProvider.GetLoginData))]
+        [TestCaseSource(typeof(DataProvider), nameof(DataProvider.TestLoginData))]
         public void VerifyLoginUsingTestSource(string name, string pwd)
         {
             LoginPage loginPage = new LoginPage(DriverFactory.Driver);
@@ -127,7 +127,6 @@ namespace Selenium_POM_2026.Tests.Automation_Suites.SmokeTests
             Assert.That(loginPage.GetTitle(), Is.EqualTo("OrangeHRM"));
             AllureApi.Step("Navigate to PIM");
             homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
-            //WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, pimPage.UserTable);
             var empname = pimPage.AddEmployee();
             Assert.Multiple(() =>
             {
@@ -177,8 +176,6 @@ namespace Selenium_POM_2026.Tests.Automation_Suites.SmokeTests
             AllureApi.Step("Successful Valid Assertions");
             Assert.That(loginPage.GetTitle(), Is.EqualTo("OrangeHRM"));
             AllureApi.Step("Navigate to PIM");
-            //homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
-            //var name = pimPage.AddEmployee();
             homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
             pimPage.DeleteEmployee(empDetatils.Data.FirstName);
             Assert.Multiple(() =>

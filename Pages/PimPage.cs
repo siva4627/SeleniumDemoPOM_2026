@@ -57,7 +57,7 @@ namespace Selenium_POM_2026
                 DriverFactory.Driver.FindElement(SearchButton).Click();
                 if (WaitHelper.IsDisplayed(DriverFactory.Driver, UserTable, 10))
                 {
-                    IList<IWebElement> content = DriverFactory.Driver.FindElements(UserTable);
+                    var content = DriverFactory.Driver.FindElements(UserTable);
                     if (content.Count > 0)
                     {
                         Assert.That(true);
@@ -87,7 +87,6 @@ namespace Selenium_POM_2026
                 new Actions(DriverFactory.Driver)
                     .MoveToElement(DriverFactory.Driver.FindElement(SaveButton));
                 DriverFactory.Driver.FindElement(SaveButton).Click();
-                // WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, ToastMessage, 3);
                 var empFullName = firstName + " " + lastName;
                 return empFullName;
             }
@@ -109,7 +108,6 @@ namespace Selenium_POM_2026
                     DriverFactory.Driver.FindElement(Male).Click();
                 }
                 DriverFactory.Driver.FindElement(SaveButton).Click();
-                //WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, ToastMessage, 3);
             }
         }
 
@@ -120,14 +118,13 @@ namespace Selenium_POM_2026
             {
                 DriverFactory.Driver.FindElement(TrashCan).Click();
                 DriverFactory.Driver.FindElement(DeleteConfirm).Click();
-                //WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, ToastMessage, 5);
             }
         }
 
         public void DeleteEmployeeOld(string id)
         {
             //NavigateToPIMTabs(); // adding comment here to check the status
-            IList<IWebElement> content = DriverFactory.Driver?.FindElements(UserTable);
+            var content = DriverFactory.Driver?.FindElements(UserTable);
             for (int i = 0; i < content.Count; i++)
             {
                 //. is very important and ./(Immediate child) vs .//(Children, grandchildren, great-grandchildren, etc.)
@@ -147,7 +144,7 @@ namespace Selenium_POM_2026
             WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, UserTable);
             while (true)
             {
-                IList<IWebElement> content = DriverFactory.Driver!.FindElements(UserTable);
+                var content = DriverFactory.Driver!.FindElements(UserTable);
                 bool employeeFound = false;
 
                 for (int i = 0; i < content.Count; i++)

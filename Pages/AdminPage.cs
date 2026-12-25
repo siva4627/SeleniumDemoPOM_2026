@@ -116,7 +116,6 @@ namespace Selenium_POM_2026.Pages
                     selectedValues.Add(value.GetAttribute("value"));
             }
             DriverFactory.Driver.FindElement(SaveButton).Click();
-            //WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, ToastMessage, 5);
             return selectedValues;
         }
 
@@ -132,7 +131,6 @@ namespace Selenium_POM_2026.Pages
                 DriverFactory.Driver.FindElement(Username).Clear();
                 DriverFactory.Driver.FindElement(Username).SendKeys(name);
                 DriverFactory.Driver.FindElement(SaveButton).Click();
-                //WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, ToastMessage, 5);
             }
             return name;
         }
@@ -143,7 +141,6 @@ namespace Selenium_POM_2026.Pages
             {
                 DriverFactory.Driver.FindElement(TrashCan).Click();
                 DriverFactory.Driver.FindElement(DeleteConfirm).Click();
-                //WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, ToastMessage, 5);
             }
         }
         public void PaginationCase(string name)
