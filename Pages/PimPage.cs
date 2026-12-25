@@ -51,11 +51,11 @@ namespace Selenium_POM_2026
 
         public void SearchEmployee(string name)
         {
-            if (WaitHelper.IsDisplayed(DriverFactory.Driver, UserTable))
+            if (WaitHelper.IsDisplayed(DriverFactory.Driver, UserTable, 10))
             {
                 DriverFactory.Driver.FindElement(EmpNameTextBox).SendKeys(name);
                 DriverFactory.Driver.FindElement(SearchButton).Click();
-                if (WaitHelper.IsDisplayed(DriverFactory.Driver, UserTable))
+                if (WaitHelper.IsDisplayed(DriverFactory.Driver, UserTable, 10))
                 {
                     IList<IWebElement> content = DriverFactory.Driver.FindElements(UserTable);
                     if (content.Count > 0)
@@ -77,17 +77,17 @@ namespace Selenium_POM_2026
             WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, AddForm);
             if (DriverFactory.Driver.FindElement(SaveButton).Displayed && DriverFactory.Driver.FindElement(SaveButton).Enabled)
             {
-                var firstName = Guid.NewGuid().ToString("N")[..6];
-                var lastName = Guid.NewGuid().ToString("N")[..6];
+                var firstName = TestHelper.GetRandomString(8);
+                var lastName = TestHelper.GetRandomString(8);
                 DriverFactory.Driver.FindElement(FirstName).SendKeys(firstName);
-                DriverFactory.Driver.FindElement(MiddleName).SendKeys(Guid.NewGuid().ToString("N")[..6]);
+                DriverFactory.Driver.FindElement(MiddleName).SendKeys(TestHelper.GetRandomString(8));
                 DriverFactory.Driver.FindElement(LastName).SendKeys(lastName);
                 DriverFactory.Driver.FindElement(EmpId).Clear();
-                DriverFactory.Driver.FindElement(EmpId).SendKeys(Guid.NewGuid().ToString("N")[..6]);
+                DriverFactory.Driver.FindElement(EmpId).SendKeys(TestHelper.GetRandomString(5));
                 new Actions(DriverFactory.Driver)
                     .MoveToElement(DriverFactory.Driver.FindElement(SaveButton));
                 DriverFactory.Driver.FindElement(SaveButton).Click();
-                WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, ToastMessage);
+                // WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, ToastMessage, 3);
                 var empFullName = firstName + " " + lastName;
                 return empFullName;
             }
@@ -109,7 +109,7 @@ namespace Selenium_POM_2026
                     DriverFactory.Driver.FindElement(Male).Click();
                 }
                 DriverFactory.Driver.FindElement(SaveButton).Click();
-                WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, ToastMessage);
+                //WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, ToastMessage, 3);
             }
         }
 
@@ -120,7 +120,7 @@ namespace Selenium_POM_2026
             {
                 DriverFactory.Driver.FindElement(TrashCan).Click();
                 DriverFactory.Driver.FindElement(DeleteConfirm).Click();
-                WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, ToastMessage);
+                //WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, ToastMessage, 5);
             }
         }
 

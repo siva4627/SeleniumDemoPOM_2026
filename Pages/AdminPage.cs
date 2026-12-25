@@ -59,12 +59,11 @@ namespace Selenium_POM_2026.Pages
         public UserDetailsFromList SearchUser(string username)
         {
             UserDetailsFromList userDetails = null;
-            //WaitHelper.WaitTableSpinnerToDisappear(DriverFactory.Driver);
             if (WaitHelper.IsDisplayed(DriverFactory.Driver, UserTable))
             {
                 DriverFactory.Driver.FindElement(UserNameTextBox).SendKeys(username);
                 DriverFactory.Driver.FindElement(SearchButton).Click();
-                WaitHelper.IsDisplayed(DriverFactory.Driver, UserTable);
+                WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, UserTable, 10);
                 IList<IWebElement> content = DriverFactory.Driver.FindElements(UserTable);
                 if (content.Count > 0)
                 {
@@ -117,13 +116,13 @@ namespace Selenium_POM_2026.Pages
                     selectedValues.Add(value.GetAttribute("value"));
             }
             DriverFactory.Driver.FindElement(SaveButton).Click();
-            WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, ToastMessage);
+            //WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, ToastMessage, 5);
             return selectedValues;
         }
 
         public string UpdateUser(string username)
         {
-            var name = Guid.NewGuid().ToString("N")[..5];
+            var name = TestHelper.GetRandomString(8);
             SearchUser(username);
             if (DriverFactory.Driver.FindElements(Pencil).Count > 0)
             {
@@ -133,18 +132,18 @@ namespace Selenium_POM_2026.Pages
                 DriverFactory.Driver.FindElement(Username).Clear();
                 DriverFactory.Driver.FindElement(Username).SendKeys(name);
                 DriverFactory.Driver.FindElement(SaveButton).Click();
-                WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, ToastMessage);
+                //WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, ToastMessage, 5);
             }
             return name;
         }
         public void DeleteUser(string username)
         {
             SearchUser(username);
-            if (DriverFactory.Driver.FindElements(TrashCan).Count == 1)
+            if (DriverFactory.Driver.FindElements(TrashCan).Count > 0)
             {
                 DriverFactory.Driver.FindElement(TrashCan).Click();
                 DriverFactory.Driver.FindElement(DeleteConfirm).Click();
-                WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, ToastMessage);
+                //WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, ToastMessage, 5);
             }
         }
         public void PaginationCase(string name)
