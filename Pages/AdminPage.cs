@@ -1,6 +1,5 @@
 ﻿using Allure.Net.Commons;
 using OpenQA.Selenium;
-using OpenQA.Selenium.Interactions;
 using OpenQA.Selenium.Support.UI;
 using Selenium_POM_2026.Base;
 using Selenium_POM_2026.Driver;
@@ -67,7 +66,8 @@ namespace Selenium_POM_2026.Pages
             {
                 DriverFactory.Driver.FindElement(UserNameTextBox).SendKeys(username);
                 DriverFactory.Driver.FindElement(SearchButton).Click();
-                WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, UserTable, 10);
+                WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, UserTable);
+                WaitHelper.WaitTableSpinnerToDisappear(DriverFactory.Driver);
                 IList<IWebElement> content = DriverFactory.Driver.FindElements(UserTable);
                 if (content.Count > 0)
                 {
@@ -121,11 +121,12 @@ namespace Selenium_POM_2026.Pages
             AllureApi.Step("Select Enabled Status");
             WaitHelper.WaitAndClick(DriverFactory.Driver, ListBox("Enabled"));
             AllureApi.Step("Select Employee Name");
+            DriverFactory.Driver.FindElement(EmployeeName).Click();
             DriverFactory.Driver.FindElement(EmployeeName).SendKeys("a");
             var wait = new DefaultWait<IWebDriver>(DriverFactory.Driver)
             {
                 Timeout = TimeSpan.FromSeconds(15),
-                PollingInterval = TimeSpan.FromMilliseconds(500),
+                PollingInterval = TimeSpan.FromMilliseconds(300),
                 Message = "Waiting for the autocomplete suggestions to appear"
             };
             wait.IgnoreExceptionTypes(
@@ -133,12 +134,24 @@ namespace Selenium_POM_2026.Pages
                 typeof(StaleElementReferenceException),
                 typeof(TimeoutException)
             );
-            wait.Until(driver =>
-                driver.FindElements(By.XPath("//div[@role='listbox']//span")).Count > 0);
-            new Actions(DriverFactory.Driver)
-                .SendKeys(Keys.ArrowDown)
-                .SendKeys(Keys.Enter)
-                .Perform();
+
+            IWebElement firstValidOption = wait.Until(driver =>
+            {
+                var options = driver.FindElements(By.XPath("//div[@role='listbox']//div[@role='option']//span"));
+                return options.FirstOrDefault(opt =>
+                    opt.Displayed &&
+                    !string.IsNullOrWhiteSpace(opt.Text) &&
+                    !opt.Text.Contains("Searching", StringComparison.OrdinalIgnoreCase) &&
+                    !opt.Text.Contains("No Records Found", StringComparison.OrdinalIgnoreCase));
+            });
+
+            firstValidOption.Click();
+            //wait.Until(driver =>
+            //    driver.FindElements(By.XPath("//div[@role='listbox']//span")).Count > 0);
+            //new Actions(DriverFactory.Driver)
+            //    .SendKeys(Keys.ArrowDown)
+            //    .SendKeys(Keys.Enter)
+            //    .Perform();
             AllureApi.Step("Enter Username and Password");
             DriverFactory.Driver.FindElement(Username).SendKeys(userName);
             DriverFactory.Driver.FindElement(Password).SendKeys("Test@987456");
