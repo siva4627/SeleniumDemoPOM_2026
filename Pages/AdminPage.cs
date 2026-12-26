@@ -61,7 +61,6 @@ namespace Selenium_POM_2026.Pages
         public IWebElement SearchUser(string username)
         {
             AllureApi.Step($"Search for user {username}");
-            UserDetailsFromList userDetails = null;
             IWebElement expectedRow = null;
             if (WaitHelper.IsDisplayed(DriverFactory.Driver, UserTable))
             {
@@ -81,13 +80,6 @@ namespace Selenium_POM_2026.Pages
                             if (row.Text == username)
                             {
                                 expectedRow = row.FindElement(By.XPath(".//parent::div[@role='row']"));
-                                userDetails = new UserDetailsFromList
-                                (
-                                    UserName: content[0].FindElement(By.XPath(".//div[@role='cell'][2]")).Text,
-                                    UserRole: content[0].FindElement(By.XPath(".//div[@role='cell'][3]")).Text,
-                                    EmpName: content[0].FindElement(By.XPath(".//div[@role='cell'][4]")).Text,
-                                    Status: content[0].FindElement(By.XPath(".//div[@role='cell'][5]")).Text
-                                );
                                 userFound = true;
                                 break;
                             }
@@ -169,10 +161,10 @@ namespace Selenium_POM_2026.Pages
         public string UpdateUser(string username)
         {
             var name = TestHelper.GetRandomString(8);
-            SearchUser(username);
+            var row = SearchUser(username);
             if (DriverFactory.Driver.FindElements(Pencil).Count > 0)
             {
-                DriverFactory.Driver.FindElement(Pencil).Click();
+                row.FindElement(Pencil).Click();
                 WaitHelper.WaitFormSpinnerToDisappear(DriverFactory.Driver);
                 WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, EditUserForm);
                 DriverFactory.Driver.FindElement(Username).Clear();
@@ -183,15 +175,15 @@ namespace Selenium_POM_2026.Pages
         }
         public void DeleteUser(string username)
         {
-            SearchUser(username);
+            var row = SearchUser(username);
             if (DriverFactory.Driver.FindElements(TrashCan).Count > 0)
             {
-                DriverFactory.Driver.FindElement(TrashCan).Click();
+                row.FindElement(TrashCan).Click();
                 DriverFactory.Driver.FindElement(DeleteConfirm).Click();
             }
         }
 
-        public void DeleteUserCreated(IWebElement row)
+        public void DeleteUserByRow(IWebElement row)
         {
             if (DriverFactory.Driver.FindElements(TrashCan).Count > 0)
             {
