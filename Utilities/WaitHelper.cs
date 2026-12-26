@@ -146,24 +146,31 @@ namespace Selenium_POM_2026.Utilities
 
         public static void WaitAndClick(IWebDriver driver, By locator, int timeoutInSeconds = 10)
         {
-            DefaultWait<IWebDriver> fluentwait = new DefaultWait<IWebDriver>(driver)
+            DefaultWait<IWebDriver> fluentWait = new DefaultWait<IWebDriver>(driver)
             {
                 Timeout = TimeSpan.FromSeconds(timeoutInSeconds),
-                PollingInterval = TimeSpan.FromSeconds(timeoutInSeconds),
-                Message = $"waiting for the locator{locator}"
+                PollingInterval = TimeSpan.FromMilliseconds(500),
+                Message = $"Timed out after {timeoutInSeconds}s waiting for locator: {locator}"
             };
-            try
+
+            fluentWait.IgnoreExceptionTypes(
+                typeof(NoSuchElementException),
+                typeof(StaleElementReferenceException),
+                typeof(ElementClickInterceptedException)
+            );
+
+            fluentWait.Until(d =>
             {
-                bool result = fluentwait.Until(d => d.FindElement(locator).Displayed);
-                if (result)
+                var element = d.FindElement(locator);
+                if (!element.Displayed || !element.Enabled)
                 {
-                    driver.FindElement(locator).Click();
+                    return false;
                 }
-            }
-            catch
-            {
-                fluentwait.IgnoreExceptionTypes(typeof(NoSuchElementException));
-            }
+
+                element.Click();
+                return true;
+            });
         }
+
     }
 }

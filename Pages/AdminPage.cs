@@ -128,9 +128,15 @@ namespace Selenium_POM_2026.Pages
             DriverFactory.Driver.FindElement(EmployeeName).SendKeys("a");
             var wait = new DefaultWait<IWebDriver>(DriverFactory.Driver)
             {
-                Timeout = TimeSpan.FromSeconds(10),
-                PollingInterval = TimeSpan.FromMilliseconds(500)
+                Timeout = TimeSpan.FromSeconds(15),
+                PollingInterval = TimeSpan.FromMilliseconds(500),
+                Message = "Waiting for the autocomplete suggestions to appear"
             };
+            wait.IgnoreExceptionTypes(
+                typeof(NoSuchElementException),
+                typeof(StaleElementReferenceException),
+                typeof(TimeoutException)
+            );
             wait.Until(driver =>
                 driver.FindElements(By.XPath("//div[@role='listbox']//span")).Count > 0);
             new Actions(DriverFactory.Driver)

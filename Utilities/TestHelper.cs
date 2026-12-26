@@ -15,15 +15,27 @@ namespace Selenium_POM_2026.Utilities
             return driver.Url.ToString();
         }
 
-        public static string GetToast(IWebDriver driver, By locator)
+        public static string GetToast(IWebDriver driver, By locator, int timeoutInSeconds = 15)
         {
-            WebDriverWait wait = new(driver, TimeSpan.FromSeconds(5));
-            var toast = wait.Until(drv =>
+            DefaultWait<IWebDriver> wait = new(driver)
+            {
+                Timeout = TimeSpan.FromSeconds(timeoutInSeconds),
+                PollingInterval = TimeSpan.FromMilliseconds(250),
+                Message = $"Timed out after {timeoutInSeconds}s waiting for toast locator: {locator}"
+            };
+
+            return wait.Until(drv =>
             {
                 try
                 {
                     var element = drv.FindElement(locator);
-                    return element.Displayed ? element : null;
+                    if (!element.Displayed)
+                    {
+                        return null;
+                    }
+
+                    var text = element.Text?.Trim();
+                    return string.IsNullOrEmpty(text) ? null : text;
                 }
                 catch (NoSuchElementException)
                 {
@@ -34,8 +46,8 @@ namespace Selenium_POM_2026.Utilities
                     return null;
                 }
             });
-            return toast.Text;
         }
+
 
         public static string GetRandomString(int length)
         {
