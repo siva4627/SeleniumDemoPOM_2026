@@ -14,77 +14,82 @@ namespace Selenium_POM_2026.Utilities
         public static bool WaitFormSpinnerToDisappear(IWebDriver driver, int timeoutInSeconds = 20)
         {
             By formSpinner = By.XPath("//div[@class='oxd-form-loader'] //div[@class='oxd-loading-spinner']");
-            if (IsDisplayed(driver, formSpinner))
+            try
             {
-                try
+                WebDriverWait wait = new(driver, TimeSpan.FromSeconds(timeoutInSeconds))
                 {
-                    WebDriverWait wait = new(driver, TimeSpan.FromSeconds(timeoutInSeconds));
-                    return wait.Until(x =>
+                    PollingInterval = TimeSpan.FromMilliseconds(250)
+                };
+                return wait.Until(x =>
+                {
+                    try
                     {
-                        try
-                        {
-                            return !x.FindElements(formSpinner).Any(e => e.Displayed);
-                        }
-                        catch (NoSuchElementException)
-                        {
-                            return true; // Element is not present, so it's considered "disappeared"
-                        }
-                        catch (StaleElementReferenceException)
-                        {
-                            return true;
-                        }
-                    });
-                }
-                catch (WebDriverTimeoutException ex)
-                {
-                    //throw new WebDriverTimeoutException(
-                    //    $"Element was not visible within 20 seconds.", ex);
-                    TestContext.WriteLine($"Element was not visible within {timeoutInSeconds} seconds. Exception: {ex.Message}");
-                }
+                        return !x.FindElements(formSpinner).Any(e => e.Displayed);
+                    }
+                    catch (NoSuchElementException)
+                    {
+                        return false;
+                    }
+                    catch (StaleElementReferenceException)
+                    {
+                        return false;
+                    }
+                    catch (ElementClickInterceptedException)
+                    {
+                        return false;
+                    }
+                });
             }
-            return true;
+            catch (WebDriverTimeoutException ex)
+            {
+                TestContext.WriteLine($"Element was not visible within {timeoutInSeconds} seconds. Exception: {ex.Message}");
+                return false;
+            }
         }
 
         public static bool WaitTableSpinnerToDisappear(IWebDriver driver, int timeoutInSeconds = 20)
         {
-            By formSpinner = By.XPath("//div[@class='oxd-table-loader'] //div[@class='oxd-loading-spinner']");
-            if (IsDisplayed(driver, formSpinner))
+            By tableSpinner = By.XPath("//div[@class='oxd-table-loader'] //div[@class='oxd-loading-spinner']");
+            try
             {
-                try
+                WebDriverWait wait = new(driver, TimeSpan.FromSeconds(timeoutInSeconds))
                 {
-                    WebDriverWait wait = new(driver, TimeSpan.FromSeconds(timeoutInSeconds));
-
-                    return wait.Until(x =>
+                    PollingInterval = TimeSpan.FromMilliseconds(250)
+                };
+                return wait.Until(x =>
+                {
+                    try
                     {
-                        try
-                        {
-                            return !x.FindElements(formSpinner).Any(e => e.Displayed);
-                        }
-                        catch (NoSuchElementException)
-                        {
-                            return true; // Element is not present, so it's considered "disappeared"
-                        }
-                        catch (StaleElementReferenceException)
-                        {
-                            return true;
-                        }
-                    });
-                }
-                catch (WebDriverTimeoutException ex)
-                {
-                    //throw new WebDriverTimeoutException(
-                    //    $"Element was not visible within 20 seconds.", ex);
-                    TestContext.WriteLine($"Element was not visible within {timeoutInSeconds} seconds. Exception: {ex.Message}");
-                }
+                        return !x.FindElements(tableSpinner).Any(e => e.Displayed);
+                    }
+                    catch (NoSuchElementException)
+                    {
+                        return false;
+                    }
+                    catch (StaleElementReferenceException)
+                    {
+                        return false;
+                    }
+                });
             }
-            return true;
+            catch (WebDriverTimeoutException ex)
+            {
+                TestContext.WriteLine($"Element was not visible within {timeoutInSeconds} seconds. Exception: {ex.Message}");
+                return false;
+            }
+
         }
 
         public static IWebElement WaitUntilElementVisible(IWebDriver driver, By locator, int timeoutInSeconds = 10)
         {
             try
             {
-                WebDriverWait wait = new(driver, TimeSpan.FromSeconds(timeoutInSeconds));
+                DefaultWait<IWebDriver> wait = new(driver)
+                {
+                    Timeout = TimeSpan.FromSeconds(timeoutInSeconds),
+                    PollingInterval = TimeSpan.FromMilliseconds(500),
+                    Message = $"Timed out after {timeoutInSeconds}s waiting for locator: {locator}"
+                };
                 return wait.Until(x =>
                 {
                     try
@@ -105,8 +110,6 @@ namespace Selenium_POM_2026.Utilities
             }
             catch (WebDriverTimeoutException ex)
             {
-                //throw new WebDriverTimeoutException(
-                //    $"Element '{locator}' was not visible within 20 seconds.", ex);3
                 TestContext.WriteLine($"Element '{locator}' was not visible within {timeoutInSeconds} seconds. Exception: {ex.Message}");
                 return null;
             }
@@ -116,7 +119,12 @@ namespace Selenium_POM_2026.Utilities
         {
             try
             {
-                WebDriverWait wait = new(driver, TimeSpan.FromSeconds(timeoutInSeconds));
+                DefaultWait<IWebDriver> wait = new(driver)
+                {
+                    Timeout = TimeSpan.FromSeconds(timeoutInSeconds),
+                    PollingInterval = TimeSpan.FromMilliseconds(500),
+                    Message = $"Timed out after {timeoutInSeconds}s waiting for locator: {locator}"
+                };
                 return wait.Until(x =>
                 {
                     try
@@ -137,8 +145,6 @@ namespace Selenium_POM_2026.Utilities
             }
             catch (WebDriverTimeoutException ex)
             {
-                //throw new WebDriverTimeoutException(
-                //    $"Element '{locator}' was not visible within 5 seconds.", ex);
                 TestContext.WriteLine($"Element '{locator}' was not visible within {timeoutInSeconds} seconds. Exception: {ex.Message}");
                 return false;
             }
@@ -166,7 +172,6 @@ namespace Selenium_POM_2026.Utilities
                 {
                     return false;
                 }
-
                 element.Click();
                 return true;
             });

@@ -97,7 +97,7 @@ namespace Selenium_POM_2026.Tests.Automation_Suites.SmokeTests
             Assert.That(loginPage.GetTitle(), Is.EqualTo("OrangeHRM"));
             AllureApi.Step("Deleting the newly created user");
             homepage.NavigateTo(HomePage.Leftmenuitem.Admin);
-            adminPage.DeleteUser(response.Data.UserName);
+            adminPage.DeleteUserByName(response.Data.UserName);
             Assert.Multiple(() =>
             {
                 Assert.That(TestHelper.GetToast(DriverFactory.Driver, adminPage.ToastHeader), Is.EqualTo("Success"));
