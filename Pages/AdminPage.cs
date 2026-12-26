@@ -1,4 +1,5 @@
-﻿using OpenQA.Selenium;
+﻿using Allure.Net.Commons;
+using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 using OpenQA.Selenium.Support.UI;
 using Selenium_POM_2026.Base;
@@ -15,8 +16,9 @@ namespace Selenium_POM_2026.Pages
 
         }
         //Locator for the Admin page
-        private By UserNameTextBox = By.XPath("//form[@class='oxd-form']//descendant::input");
-        private By SearchButton = By.XPath("//div[@class='oxd-form-actions']//*[@type='submit']");
+        private readonly By UserNameTextBox = By.XPath("//form[@class='oxd-form']//descendant::input");
+        private readonly By SearchButton = By.XPath("//div[@class='oxd-form-actions']//*[@type='submit']");
+        private By ListBox(string value) => By.XPath($"//div[@role='listbox']//span[normalize-space()='{value}']");
         private By MenuItem(string name) => By.XPath($"//nav[@class='oxd-topbar-body-nav'] //*[contains(text(), '{name}')]");
         private readonly By Add = By.XPath("//i[@class='oxd-icon bi-plus oxd-button-icon']");
         //Locator for Add user widgets
@@ -56,9 +58,11 @@ namespace Selenium_POM_2026.Pages
             return element;
         }
 
-        public UserDetailsFromList SearchUser(string username)
+        public IWebElement SearchUser(string username)
         {
+            AllureApi.Step($"Search for user {username}");
             UserDetailsFromList userDetails = null;
+            IWebElement expectedRow = null;
             if (WaitHelper.IsDisplayed(DriverFactory.Driver, UserTable))
             {
                 DriverFactory.Driver.FindElement(UserNameTextBox).SendKeys(username);
@@ -67,19 +71,52 @@ namespace Selenium_POM_2026.Pages
                 IList<IWebElement> content = DriverFactory.Driver.FindElements(UserTable);
                 if (content.Count > 0)
                 {
-                    userDetails = new UserDetailsFromList
-                    (
-                        UserName: content[0].FindElement(By.XPath(".//div[@role='cell'][2]")).Text,
-                        UserRole: content[0].FindElement(By.XPath(".//div[@role='cell'][3]")).Text,
-                        EmpName: content[0].FindElement(By.XPath(".//div[@role='cell'][4]")).Text,
-                        Status: content[0].FindElement(By.XPath(".//div[@role='cell'][5]")).Text
-                    );
+                    while (true)
+                    {
+                        content = DriverFactory.Driver.FindElements(UserTable);
+                        bool userFound = false;
+                        for (int i = 0; i < content.Count; i++)
+                        {
+                            var row = content[i].FindElement(By.XPath(".//div[@role='cell'][2]"));
+                            if (row.Text == username)
+                            {
+                                expectedRow = row.FindElement(By.XPath(".//parent::div[@role='row']"));
+                                userDetails = new UserDetailsFromList
+                                (
+                                    UserName: content[0].FindElement(By.XPath(".//div[@role='cell'][2]")).Text,
+                                    UserRole: content[0].FindElement(By.XPath(".//div[@role='cell'][3]")).Text,
+                                    EmpName: content[0].FindElement(By.XPath(".//div[@role='cell'][4]")).Text,
+                                    Status: content[0].FindElement(By.XPath(".//div[@role='cell'][5]")).Text
+                                );
+                                userFound = true;
+                                break;
+                            }
+                        }
+                        if (userFound)
+                            break;
+                        var nextPages = DriverFactory.Driver.FindElements(NextButton);
+                        if (!nextPages.Any())
+                            break;
+                        nextPages[0].Click();
+                    }
                 }
                 else
-                {
                     throw new Exception($"User {username} is not in the list");
-                }
             }
+            return expectedRow;
+        }
+
+        public UserDetailsFromList GetUserDetailsFromList(IWebElement row)
+        {
+            var userDetails = new UserDetailsFromList
+                (
+                    UserName: row.FindElement(By.XPath(".//div[@role='cell'][2]")).Text,
+                    UserRole: row.FindElement(By.XPath(".//div[@role='cell'][3]")).Text,
+                    EmpName: row.FindElement(By.XPath(".//div[@role='cell'][4]")).Text,
+                    Status: row.FindElement(By.XPath(".//div[@role='cell'][5]")).Text
+                );
+            AllureApi.Step($"User Details: Username: {userDetails.UserName}, UserRole: {userDetails.UserRole}, " +
+                $"EmpName: {userDetails.EmpName}, Status: {userDetails.Status}");
             return userDetails;
         }
 
@@ -88,21 +125,30 @@ namespace Selenium_POM_2026.Pages
             WaitHelper.WaitAndClick(DriverFactory.Driver, Add);
             WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, AddUserForm);
             DriverFactory.Driver.FindElement(RoleDropdown).Click();
-            DriverFactory.Driver.FindElement(By.XPath("//div[@role='listbox']//span[normalize-space()='Admin']")).Click();
+            AllureApi.Step("Select Admin Role");
+            WaitHelper.WaitAndClick(DriverFactory.Driver, ListBox("Admin"));
+            //DriverFactory.Driver.FindElement(By.XPath("//div[@role='listbox']//span[normalize-space()='Admin']")).Click();
             DriverFactory.Driver.FindElement(StatusDropdown).Click();
-            DriverFactory.Driver.FindElement(By.XPath("//div[@role='listbox']//span[normalize-space()='Enabled']")).Click();
-            var password = "Test@987456";
+            AllureApi.Step("Select Enabled Status");
+            WaitHelper.WaitAndClick(DriverFactory.Driver, ListBox("Enabled"));
+            //DriverFactory.Driver.FindElement(By.XPath("//div[@role='listbox']//span[normalize-space()='Enabled']")).Click();
+            AllureApi.Step("Select Employee Name");
             DriverFactory.Driver.FindElement(EmployeeName).SendKeys("a");
-            var wait = new WebDriverWait(DriverFactory.Driver, TimeSpan.FromSeconds(10));
+            var wait = new DefaultWait<IWebDriver>(DriverFactory.Driver)
+            {
+                Timeout = TimeSpan.FromSeconds(10),
+                PollingInterval = TimeSpan.FromMilliseconds(500)
+            };
             wait.Until(driver =>
                 driver.FindElements(By.XPath("//div[@role='listbox']//span")).Count > 0);
             new Actions(DriverFactory.Driver)
                 .SendKeys(Keys.ArrowDown)
                 .SendKeys(Keys.Enter)
                 .Perform();
+            AllureApi.Step("Enter Username and Password");
             DriverFactory.Driver.FindElement(Username).SendKeys(userName);
-            DriverFactory.Driver.FindElement(Password).SendKeys(password);
-            DriverFactory.Driver.FindElement(ConfirmPassword).SendKeys(password);
+            DriverFactory.Driver.FindElement(Password).SendKeys("Test@987456");
+            DriverFactory.Driver.FindElement(ConfirmPassword).SendKeys("Test@987456");
             var values = DriverFactory.Driver.FindElements(UserCreationValues);
             List<string> selectedValues = [];
             foreach (var value in values)
@@ -115,6 +161,7 @@ namespace Selenium_POM_2026.Pages
                 else
                     selectedValues.Add(value.GetAttribute("value"));
             }
+            AllureApi.Step("Click Save Button");
             DriverFactory.Driver.FindElement(SaveButton).Click();
             return selectedValues;
         }
@@ -143,6 +190,16 @@ namespace Selenium_POM_2026.Pages
                 DriverFactory.Driver.FindElement(DeleteConfirm).Click();
             }
         }
+
+        public void DeleteUserCreated(IWebElement row)
+        {
+            if (DriverFactory.Driver.FindElements(TrashCan).Count > 0)
+            {
+                row.FindElement(TrashCan).Click();
+                DriverFactory.Driver.FindElement(DeleteConfirm).Click();
+            }
+        }
+
         public void PaginationCase(string name)
         {
             WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, UserTable);
