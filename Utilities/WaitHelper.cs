@@ -18,7 +18,7 @@ namespace Selenium_POM_2026.Utilities
             {
                 WebDriverWait wait = new(driver, TimeSpan.FromSeconds(timeoutInSeconds))
                 {
-                    PollingInterval = TimeSpan.FromMilliseconds(250)
+                    PollingInterval = TimeSpan.FromMilliseconds(100)
                 };
                 return wait.Until(x =>
                 {
@@ -80,7 +80,7 @@ namespace Selenium_POM_2026.Utilities
 
         }
 
-        public static IWebElement WaitUntilElementVisible(IWebDriver driver, By locator, int timeoutInSeconds = 10)
+        public static IWebElement WaitUntilElementVisible(IWebDriver driver, By locator, int timeoutInSeconds = 15)
         {
             try
             {

@@ -163,15 +163,27 @@ namespace Selenium_POM_2026.Pages
         public string UpdateUser(string username)
         {
             var name = TestHelper.GetRandomString(8);
+            Console.WriteLine(name);
+            Console.WriteLine(username);
             var row = SearchUser(username);
             DriverFactory.Driver.FindElement(row).FindElement(Pencil).Click();
-            WaitHelper.WaitFormSpinnerToDisappear(DriverFactory.Driver);
             WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, EditUserForm);
-            DriverFactory.Driver.FindElement(Username).Clear();
+            WaitHelper.WaitFormSpinnerToDisappear(DriverFactory.Driver);
+            int attempts = 0;
+            int maxTries = 10;
+            do
+            {
+                DriverFactory.Driver.FindElement(Username).Click();
+                DriverFactory.Driver.FindElement(Username).SendKeys(Keys.Control + "a");
+                DriverFactory.Driver.FindElement(Username).SendKeys(Keys.Backspace);
+                attempts++;
+            } while (DriverFactory.Driver.FindElement(Username).GetAttribute("value") != "" && attempts < maxTries);
+
             DriverFactory.Driver.FindElement(Username).SendKeys(name);
             DriverFactory.Driver.FindElement(SaveButton).Click();
             return name;
         }
+
         public void DeleteUserByName(string username)
         {
             var row = SearchUser(username);
