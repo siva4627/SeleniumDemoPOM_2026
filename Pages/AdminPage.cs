@@ -132,7 +132,7 @@ namespace Selenium_POM_2026.Pages
             wait.IgnoreExceptionTypes(
                 typeof(NoSuchElementException),
                 typeof(StaleElementReferenceException),
-                typeof(TimeoutException)
+                typeof(ElementClickInterceptedException)
             );
 
             IWebElement firstValidOption = wait.Until(driver =>
