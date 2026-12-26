@@ -1,6 +1,7 @@
 ﻿using Allure.NUnit;
 using NUnit.Framework;
 using Selenium_POM_2026.API_Tests.API_Models.API_RequestModels.PIM_Module;
+using Selenium_POM_2026.Utilities;
 
 namespace Selenium_POM_2026.API_Tests
 {
@@ -32,10 +33,10 @@ namespace Selenium_POM_2026.API_Tests
                 ContactNumber = "9856321470",
                 DateOfApplication = "2026-11-29",
                 Email = "arjun.sharma@example.com",
-                FirstName = Guid.NewGuid().ToString("N")[..6],
+                FirstName = TestHelper.GetRandomString(6),
                 Keywords = "C#, .NET, REST API, SQL",
-                LastName = Guid.NewGuid().ToString("N")[..6],
-                MiddleName = Guid.NewGuid().ToString("N")[..6],
+                LastName = TestHelper.GetRandomString(6),
+                MiddleName = TestHelper.GetRandomString(6),
                 VacancyId = null,
             };
             var candidate = await ApiHelperServices.AddCandidate(request);
@@ -51,15 +52,15 @@ namespace Selenium_POM_2026.API_Tests
         {
             var request = new AddCandidateRequestModel
             {
-                Comment = Guid.NewGuid().ToString("N")[..6],
+                Comment = TestHelper.GetRandomString(6),
                 KeepData = true,
                 ContactNumber = "+1-555-019-2834",
                 DateOfApplication = "2026-11-29",
                 Email = "arjun.sharma@example.com",
-                FirstName = Guid.NewGuid().ToString("N")[..6],
-                Keywords = Guid.NewGuid().ToString("N")[..6],
-                LastName = Guid.NewGuid().ToString("N")[..6],
-                MiddleName = Guid.NewGuid().ToString("N")[..6],
+                FirstName = TestHelper.GetRandomString(6),
+                Keywords = TestHelper.GetRandomString(6),
+                LastName = TestHelper.GetRandomString(6),
+                MiddleName = TestHelper.GetRandomString(6),
                 VacancyId = null,
             };
             var candidate = await ApiHelperServices.EditCandidate(request);

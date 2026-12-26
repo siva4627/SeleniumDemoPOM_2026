@@ -40,7 +40,7 @@ namespace Selenium_POM_2026.Tests
             Assert.That(TestHelper.GetTitle(DriverFactory.Driver), Is.EqualTo("OrangeHRM"));
             AllureApi.Step("Create New User");
             homepage.NavigateTo(HomePage.Leftmenuitem.Admin);
-            var name = Guid.NewGuid().ToString("N")[..8];
+            var name = TestHelper.GetRandomString(8);
             var userCreationValues = adminPage.AddNewUser(name);
             Assert.Multiple(() =>
             {

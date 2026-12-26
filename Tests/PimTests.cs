@@ -122,8 +122,10 @@ namespace Selenium_POM_2026.Tests
         }
 
         [Test]
-        public void VerifyDeleteEmployee()
+        public async Task VerifyDeleteEmployee()
         {
+            var apiServices = new ApiHelperServices();
+            var empDetatils = await apiServices.CreateEmployeeForUITest();
             LoginPage loginPage = new LoginPage(DriverFactory.Driver);
             HomePage homepage = new HomePage(DriverFactory.Driver);
             PimPage pimPage = new PimPage(DriverFactory.Driver);
@@ -133,9 +135,7 @@ namespace Selenium_POM_2026.Tests
             Assert.That(loginPage.GetTitle(), Is.EqualTo("OrangeHRM"));
             AllureApi.Step("Navigate to PIM");
             homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
-            var name = pimPage.AddEmployee();
-            homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
-            pimPage.DeleteEmployee(name);
+            pimPage.DeleteEmployee(empDetatils.Data.FirstName);
             Assert.Multiple(() =>
             {
                 Assert.That(TestHelper.GetToast(DriverFactory.Driver, pimPage.ToastHeader), Is.EqualTo("Success"));

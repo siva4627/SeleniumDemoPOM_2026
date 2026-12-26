@@ -4,6 +4,7 @@ using Selenium_POM_2026.API_Tests.API_Models.API_RequestModels.Admin_Module;
 using Selenium_POM_2026.API_Tests.API_Models.API_RequestModels.PIM_Module;
 using Selenium_POM_2026.API_Tests.API_Models.API_ResponseModels.Admin_Module;
 using Selenium_POM_2026.API_Tests.API_Models.API_ResponseModels.PIM_Module;
+using Selenium_POM_2026.Utilities;
 using System.Net;
 
 namespace Selenium_POM_2026.API_Tests
@@ -26,7 +27,7 @@ namespace Selenium_POM_2026.API_Tests
             await Initialize();
             var users = await GetUsersLists();
             var request = new RestRequest("web/index.php/api/v2/admin/users", Method.Post);
-            var name = Guid.NewGuid().ToString("N")[..7];
+            var name = TestHelper.GetRandomString(8);
             var body = new CreateUserRequest
             {
                 EmpNumber = users.Data[0].Employee.EmpNumber,
@@ -141,10 +142,10 @@ namespace Selenium_POM_2026.API_Tests
             var body = new AddEmployeeRequestModel()
             {
                 EmpPicture = null,
-                EmployeeId = Guid.NewGuid().ToString("N")[..6],
-                FirstName = Guid.NewGuid().ToString("N")[..5],
-                LastName = Guid.NewGuid().ToString("N")[..8],
-                MiddleName = Guid.NewGuid().ToString("N")[..5]
+                EmployeeId = TestHelper.GetRandomString(8),
+                FirstName = TestHelper.GetRandomString(8),
+                LastName = TestHelper.GetRandomString(8),
+                MiddleName = TestHelper.GetRandomString(5)
             };
             request.AddHeader("Content-Type", "application/json");
             request.AddBody(body);
@@ -212,7 +213,7 @@ namespace Selenium_POM_2026.API_Tests
             var request = new RestRequest("web/index.php/api/v2/admin/nationalities", Method.Post);
             var body = new
             {
-                Name = Guid.NewGuid().ToString(),
+                Name = TestHelper.GetRandomString(6),
             };
             request.AddJsonBody(body);
             var response = await _orangeHrmApi.Client.ExecuteAsync<AddNationalitiesResponseModel>(request);
@@ -293,10 +294,10 @@ namespace Selenium_POM_2026.API_Tests
                 ContactNumber = "9856321470",
                 DateOfApplication = "2026-11-29",
                 Email = "arjun.sharma@example.com",
-                FirstName = Guid.NewGuid().ToString("N")[..6],
+                FirstName = TestHelper.GetRandomString(5),
                 Keywords = "C#, .NET, REST API, SQL",
-                LastName = Guid.NewGuid().ToString("N")[..6],
-                MiddleName = Guid.NewGuid().ToString("N")[..6],
+                LastName = TestHelper.GetRandomString(5),
+                MiddleName = TestHelper.GetRandomString(5),
                 VacancyId = null,
             };
             request.AddBody(body);

@@ -16,14 +16,14 @@ namespace Selenium_POM_2026.Pages
         private readonly By Username = By.CssSelector("[name='username']");
         private readonly By Password = By.CssSelector("[name='password']");
         private readonly By LoginButton = By.CssSelector("[type='submit']");
-        internal readonly By footer = By.CssSelector("[class='oxd-layout-footer']");
+        internal readonly By Dashboard = By.XPath("//div[@class='oxd-topbar-header-title']");
 
         public void Login()
         {
             DriverFactory.Driver.FindElement(Username).SendKeys("Admin");
             DriverFactory.Driver.FindElement(Password).SendKeys("admin123");
             DriverFactory.Driver.FindElement(LoginButton).Click();
-            WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, footer);
+            WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, Dashboard);
         }
 
         public void Login(string usernaem, string pwd)
@@ -31,7 +31,7 @@ namespace Selenium_POM_2026.Pages
             DriverFactory.Driver!.FindElement(Username).SendKeys(usernaem);
             DriverFactory.Driver.FindElement(Password).SendKeys(pwd);
             DriverFactory.Driver.FindElement(LoginButton).Click();
-            WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, footer);
+            WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, Dashboard);
         }
         public string GetTitle()
         {

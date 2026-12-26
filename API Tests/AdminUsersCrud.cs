@@ -1,6 +1,7 @@
 ﻿using Allure.NUnit;
 using NUnit.Framework;
 using Selenium_POM_2026.API_Tests.API_Models.API_RequestModels.Admin_Module;
+using Selenium_POM_2026.Utilities;
 
 namespace Selenium_POM_2026.API_Tests
 {
@@ -39,7 +40,7 @@ namespace Selenium_POM_2026.API_Tests
         public async Task UserCreationTest()
         {
             var user = await _apiHelperServices.GetUsersLists();
-            var name = $"simon_{DateTime.Now:yyyyMMddHHmmss}";
+            var name = TestHelper.GetRandomString(6);
             var request = new CreateUserRequest
             {
                 EmpNumber = user.Data[0].Employee.EmpNumber,
@@ -67,7 +68,7 @@ namespace Selenium_POM_2026.API_Tests
                 Password = "",
                 Status = true,
                 UserRoleId = 2,
-                Username = Guid.NewGuid().ToString("N")[..5]
+                Username = TestHelper.GetRandomString(8)
             };
 
             var response = await _apiHelperServices.UpdateUser(user.Data.Id, request);

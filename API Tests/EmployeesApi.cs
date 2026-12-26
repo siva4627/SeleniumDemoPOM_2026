@@ -1,6 +1,7 @@
 ﻿using Allure.NUnit;
 using NUnit.Framework;
 using Selenium_POM_2026.API_Tests.API_Models.API_RequestModels.PIM_Module;
+using Selenium_POM_2026.Utilities;
 
 namespace Selenium_POM_2026.API_Tests
 {
@@ -42,10 +43,10 @@ namespace Selenium_POM_2026.API_Tests
             var request = new AddEmployeeRequestModel()
             {
                 EmpPicture = null,
-                EmployeeId = Guid.NewGuid().ToString("N")[..6],
-                FirstName = Guid.NewGuid().ToString("N")[..5],
-                LastName = Guid.NewGuid().ToString("N")[..8],
-                MiddleName = Guid.NewGuid().ToString("N")[..5]
+                EmployeeId = TestHelper.GetRandomString(5),
+                FirstName = TestHelper.GetRandomString(6),
+                LastName = TestHelper.GetRandomString(6),
+                MiddleName = TestHelper.GetRandomString(6)
             };
             var emp = await apiHelperServices.CreateEmployee(request);
             Assert.That(emp.Data.EmployeeId, Is.EqualTo(request.EmployeeId));
@@ -63,11 +64,11 @@ namespace Selenium_POM_2026.API_Tests
                 Birthday = "1992-02-06",
                 DrivingLicenseExpiredDate = null,
                 DrivingLicenseNo = "95641236575",
-                EmployeeId = new Guid().ToString("N")[..5],
-                FirstName = new Guid().ToString("N")[..5],
+                EmployeeId = TestHelper.GetRandomString(8),
+                FirstName = TestHelper.GetRandomString(6),
                 Gender = "1",
-                LastName = new Guid().ToString("N")[..5],
-                MiddleName = new Guid().ToString("N")[..5],
+                LastName = TestHelper.GetRandomString(6),
+                MiddleName = TestHelper.GetRandomString(6),
                 OtherId = "95365"
             };
             var emp = await apiHelperServices.UpdateEmployee(request);
