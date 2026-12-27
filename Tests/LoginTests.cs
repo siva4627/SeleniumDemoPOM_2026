@@ -12,9 +12,9 @@ namespace Selenium_POM_2026.Tests.LoginTests
 {
     [TestFixture]
     [AllureNUnit]
-    //[TestFixture("chrome")]
-    //[TestFixture("edge")]
-    //[TestFixture("firefox")]
+    [TestFixture("chrome")]
+    [TestFixture("edge")]
+    [TestFixture("firefox")]
     [Category("Login")]
     [AllureSuite("Login Module")]
     [Author("Siva Mohan")]

@@ -11,9 +11,9 @@ using Selenium_POM_2026.Utilities;
 
 namespace Selenium_POM_2026.Tests.Automation_Suites.SmokeTests
 {
-    //[TestFixture("chrome")]
-    //[TestFixture("edge")]
-    //[TestFixture("firefox")]
+    [TestFixture("chrome")]
+    [TestFixture("edge")]
+    [TestFixture("firefox")]
     [AllureNUnit]
     [AllureSuite("Smoke Tests UI")]
     internal class SmokeTests_UI : BaseTest
