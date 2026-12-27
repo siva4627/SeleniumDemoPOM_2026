@@ -63,34 +63,41 @@ namespace Selenium_POM_2026.Pages
             By expectedRow = By.XPath($"//div[@role='row'][.//div[@role='cell'][2]" +
                 $"[normalize-space()='{username}']]");
             WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, UserTable);
+            WaitHelper.WaitTableSpinnerToDisappear(DriverFactory.Driver);
             if (WaitHelper.IsDisplayed(DriverFactory.Driver, UserTable))
             {
                 DriverFactory.Driver.FindElement(UserNameTextBox).SendKeys(username);
                 DriverFactory.Driver.FindElement(SearchButton).Click();
+
                 WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, UserTable);
                 WaitHelper.WaitTableSpinnerToDisappear(DriverFactory.Driver);
-                IList<IWebElement> content = DriverFactory.Driver.FindElements(UserTable);
-                if (content.Count > 0)
+                while (true)
                 {
-                    while (true)
+                    IList<IWebElement> content = DriverFactory.Driver.FindElements(UserTable);
+                    if (content.Count == 0)
+                        break;
+
+                    for (int i = 0; i < content.Count; i++)
                     {
-                        content = DriverFactory.Driver.FindElements(UserTable);
-                        for (int i = 0; i < content.Count; i++)
+                        var cell = content[i].FindElement(By.XPath(".//div[@role='cell'][2]"));
+                        if (cell.Text.Trim() == username)
                         {
-                            var row = content[i].FindElement(By.XPath(".//div[@role='cell'][2]"));
-                            if (row.Text == username)
-                            {
-                                return expectedRow;
-                            }
+                            return expectedRow;
                         }
-                        var nextPages = DriverFactory.Driver.FindElements(NextButton);
-                        if (!nextPages.Any())
-                            break;
-                        nextPages[0].Click();
                     }
+
+                    var nextPages = DriverFactory.Driver.FindElements(NextButton);
+                    if (!nextPages.Any())
+                        break;
+
+                    nextPages[0].Click();
+
+                    // 3. Wait for next page's table spinner to finish before reading page 2 rows
+                    WaitHelper.WaitTableSpinnerToDisappear(DriverFactory.Driver);
                 }
             }
-            throw new Exception($"User {username} is not in the list");
+
+            throw new Exception($"User '{username}' is not in the list");
         }
 
         public UserDetailsFromList GetUserDetailsFromList(By row)
