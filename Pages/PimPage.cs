@@ -1,4 +1,5 @@
-﻿using NUnit.Framework;
+﻿using Allure.Net.Commons;
+using NUnit.Framework;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 using Selenium_POM_2026.Base;
@@ -49,6 +50,49 @@ namespace Selenium_POM_2026
         internal readonly By ToastMessage = By.XPath("//div[@class='oxd-toast-start'] //p[contains(@class, 'oxd-text--toast-message')]");
         internal readonly By ToastHeader = By.XPath("//div[@class='oxd-toast-start'] //p[contains(@class, 'oxd-text--toast-title')]");
 
+        public By SearchEmployeenew(string username)
+        {
+            AllureApi.Step($"Search for user {username}");
+            By expectedRow = By.XPath($"//div[@role='row'][.//div[@role='cell'][3]" +
+                $"[normalize-space()='{username}']]");
+            WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, UserTable);
+            WaitHelper.WaitTableSpinnerToDisappear(DriverFactory.Driver);
+            if (WaitHelper.IsDisplayed(DriverFactory.Driver, UserTable))
+            {
+                DriverFactory.Driver.FindElement(EmpNameTextBox).SendKeys(username);
+                DriverFactory.Driver.FindElement(SearchButton).Click();
+
+                WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, UserTable);
+                WaitHelper.WaitTableSpinnerToDisappear(DriverFactory.Driver);
+                while (true)
+                {
+                    IList<IWebElement> content = DriverFactory.Driver.FindElements(UserTable);
+                    if (content.Count == 0)
+                        break;
+
+                    for (int i = 0; i < content.Count; i++)
+                    {
+                        var cell = content[i].FindElement(By.XPath(".//div[@role='cell'][3]"));
+                        if (cell.Text.Trim() == username)
+                        {
+                            return expectedRow;
+                        }
+                    }
+
+                    var nextPages = DriverFactory.Driver.FindElements(NextButton);
+                    if (!nextPages.Any())
+                        break;
+
+                    nextPages[0].Click();
+
+                    // 3. Wait for next page's table spinner to finish before reading page 2 rows
+                    WaitHelper.WaitTableSpinnerToDisappear(DriverFactory.Driver);
+                }
+            }
+
+            throw new Exception($"User '{username}' is not in the list");
+        }
+
         public void SearchEmployee(string name)
         {
             if (WaitHelper.IsDisplayed(DriverFactory.Driver, UserTable, 10))
@@ -73,21 +117,23 @@ namespace Selenium_POM_2026
         public string AddEmployee()
         {
             DriverFactory.Driver.FindElement(AddButton).Click();
-            WaitHelper.WaitFormSpinnerToDisappear(DriverFactory.Driver);
             WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, AddForm);
+            WaitHelper.WaitFormSpinnerToDisappear(DriverFactory.Driver);
             if (DriverFactory.Driver.FindElement(SaveButton).Displayed && DriverFactory.Driver.FindElement(SaveButton).Enabled)
             {
                 var firstName = TestHelper.GetRandomString(8);
+                var middleName = TestHelper.GetRandomString(8);
                 var lastName = TestHelper.GetRandomString(8);
                 DriverFactory.Driver.FindElement(FirstName).SendKeys(firstName);
-                DriverFactory.Driver.FindElement(MiddleName).SendKeys(TestHelper.GetRandomString(8));
+                DriverFactory.Driver.FindElement(MiddleName).SendKeys(middleName);
                 DriverFactory.Driver.FindElement(LastName).SendKeys(lastName);
-                DriverFactory.Driver.FindElement(EmpId).Clear();
+                DriverFactory.Driver.FindElement(EmpId).Click();
+                DriverFactory.Driver.FindElement(EmpId).SendKeys(Keys.Backspace);
                 DriverFactory.Driver.FindElement(EmpId).SendKeys(TestHelper.GetRandomString(5));
                 new Actions(DriverFactory.Driver)
                     .MoveToElement(DriverFactory.Driver.FindElement(SaveButton));
                 DriverFactory.Driver.FindElement(SaveButton).Click();
-                var empFullName = firstName + " " + lastName;
+                var empFullName = firstName + " " + middleName;
                 return empFullName;
             }
             return null;
@@ -111,12 +157,36 @@ namespace Selenium_POM_2026
             }
         }
 
+        public void UpdateEmployeeNew(string username)
+        {
+            var row = SearchEmployeenew(username);
+            DriverFactory.Driver.FindElement(row).FindElement(Pencil).Click();
+            WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, Male);
+            WaitHelper.WaitFormSpinnerToDisappear(DriverFactory.Driver);
+            if (DriverFactory.Driver.FindElement(Male).Displayed)
+            {
+                new Actions(DriverFactory.Driver)
+                .MoveToElement(DriverFactory.Driver.FindElement(Male));
+                DriverFactory.Driver.FindElement(Male).Click();
+            }
+            DriverFactory.Driver.FindElement(SaveButton).Click();
+        }
+
         public void DeleteEmployee(string empname)
         {
             SearchEmployee(empname);
             if (DriverFactory.Driver.FindElements(TrashCan).Count > 0)
             {
                 DriverFactory.Driver.FindElement(TrashCan).Click();
+                DriverFactory.Driver.FindElement(DeleteConfirm).Click();
+            }
+        }
+
+        public void DeleteEmployeeByRow(By row)
+        {
+            if (DriverFactory.Driver.FindElements(TrashCan).Count > 0)
+            {
+                DriverFactory.Driver.FindElement(row).FindElement(TrashCan).Click();
                 DriverFactory.Driver.FindElement(DeleteConfirm).Click();
             }
         }

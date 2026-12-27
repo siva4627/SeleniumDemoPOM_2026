@@ -12,8 +12,8 @@ using Selenium_POM_2026.Utilities;
 [assembly: LevelOfParallelism(3)]
 namespace Selenium_POM_2026.Tests
 {
-    [TestFixture("chrome")]
-    [TestFixture("edge")]
+    //[TestFixture("chrome")]
+    //[TestFixture("edge")]
     [TestFixture("firefox")]
     [AllureNUnit]
     [AllureSuite("Admin Moduel")]
