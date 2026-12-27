@@ -17,7 +17,7 @@ namespace Selenium_POM_2026.Pages
         //Locator for the Admin page
         private readonly By UserNameTextBox = By.XPath("//form[@class='oxd-form']//descendant::input");
         private readonly By SearchButton = By.XPath("//div[@class='oxd-form-actions']//*[@type='submit']");
-        private By ListBox(string value) => By.XPath($"//div[@role='listbox']//span[normalize-space()='{value}']");
+        private By ListBox(string value) => By.XPath($"//div[@role='listbox']//div[@role='option'][normalize-space()='{value}']");
         private By MenuItem(string name) => By.XPath($"//nav[@class='oxd-topbar-body-nav'] //*[contains(text(), '{name}')]");
         private readonly By Add = By.XPath("//i[@class='oxd-icon bi-plus oxd-button-icon']");
         //Locator for Add user widgets
@@ -62,6 +62,7 @@ namespace Selenium_POM_2026.Pages
             AllureApi.Step($"Search for user {username}");
             By expectedRow = By.XPath($"//div[@role='row'][.//div[@role='cell'][2]" +
                 $"[normalize-space()='{username}']]");
+            WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, UserTable);
             if (WaitHelper.IsDisplayed(DriverFactory.Driver, UserTable))
             {
                 DriverFactory.Driver.FindElement(UserNameTextBox).SendKeys(username);
@@ -96,8 +97,8 @@ namespace Selenium_POM_2026.Pages
         {
             var userDetails = new UserDetailsFromList
                 (
-                    UserName: DriverFactory.Driver.FindElement(row).
-                    FindElement(By.XPath(".//div[@role='cell'][2]")).Text,
+                    UserName: DriverFactory.Driver.FindElement(row)
+                    .FindElement(By.XPath(".//div[@role='cell'][2]")).Text,
                     UserRole: DriverFactory.Driver.FindElement(row).
                     FindElement(By.XPath(".//div[@role='cell'][3]")).Text,
                     EmpName: DriverFactory.Driver.FindElement(row).
@@ -114,47 +115,14 @@ namespace Selenium_POM_2026.Pages
         {
             WaitHelper.WaitAndClick(DriverFactory.Driver, Add);
             WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, AddUserForm);
-            DriverFactory.Driver.FindElement(RoleDropdown).Click();
             AllureApi.Step("Select Admin Role");
-            //WaitHelper.WaitAndClick(DriverFactory.Driver, ListBox("Admin"));
-            DriverFactory.Driver.FindElement(ListBox("Admin")).Click();
-
+            SelectCustomDropdown(DriverFactory.Driver, RoleDropdown, ListBox("Admin"));
             AllureApi.Step("Select Enabled Status");
-            DriverFactory.Driver.FindElement(StatusDropdown).Click();
-            //WaitHelper.WaitAndClick(DriverFactory.Driver, ListBox("Enabled"));
-            DriverFactory.Driver.FindElement(ListBox("Enabled")).Click();
-
-
-            //DriverFactory.Driver.FindElement(EmployeeName).Click();
-            //DriverFactory.Driver.FindElement(EmployeeName).SendKeys("a");
-            //var wait = new DefaultWait<IWebDriver>(DriverFactory.Driver)
-            //{
-            //    Timeout = TimeSpan.FromSeconds(20),
-            //    PollingInterval = TimeSpan.FromMilliseconds(300),
-            //    Message = "Waiting for the autocomplete suggestions to appear"
-            //};
-            //wait.IgnoreExceptionTypes(
-            //    typeof(NoSuchElementException),
-            //    typeof(StaleElementReferenceException),
-            //    typeof(ElementClickInterceptedException)
-            //);
-
-            //IWebElement firstValidOption = wait.Until(driver =>
-            //{
-            //    var options = driver.FindElements(By.XPath("//div[@role='listbox']//div[@role='option']//span"));
-            //    return options.FirstOrDefault(opt =>
-            //        opt.Displayed &&
-            //        !string.IsNullOrWhiteSpace(opt.Text) &&
-            //        !opt.Text.Contains("Searching", StringComparison.OrdinalIgnoreCase) &&
-            //        !opt.Text.Contains("No Records Found", StringComparison.OrdinalIgnoreCase));
-            //});
-
-            //firstValidOption.Click();
+            SelectCustomDropdown(DriverFactory.Driver, StatusDropdown, ListBox("Enabled"));
             AllureApi.Step("Enter Username and Password");
             DriverFactory.Driver.FindElement(Username).SendKeys(userName);
             DriverFactory.Driver.FindElement(Password).SendKeys("Test@987456");
             DriverFactory.Driver.FindElement(ConfirmPassword).SendKeys("Test@987456");
-
             AllureApi.Step("Select Employee Name");
             SelectAutoCompleteOption(EmployeeName, "a");
             var values = DriverFactory.Driver.FindElements(UserCreationValues);
@@ -177,8 +145,6 @@ namespace Selenium_POM_2026.Pages
         public string UpdateUser(string username)
         {
             var name = TestHelper.GetRandomString(8);
-            Console.WriteLine(name);
-            Console.WriteLine(username);
             var row = SearchUser(username);
             DriverFactory.Driver.FindElement(row).FindElement(Pencil).Click();
             WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, EditUserForm);
@@ -243,6 +209,42 @@ namespace Selenium_POM_2026.Pages
             });
             desiredOption.Click();
         }
+
+        public static void SelectCustomDropdown(IWebDriver driver, By dropdownTrigger, By optionLocator, int timeoutInSeconds = 15)
+        {
+            DefaultWait<IWebDriver> wait = new(driver)
+            {
+                Timeout = TimeSpan.FromSeconds(timeoutInSeconds),
+                PollingInterval = TimeSpan.FromMilliseconds(400),
+                Message = $"Timed out selecting option {optionLocator} from dropdown {dropdownTrigger}"
+            };
+
+            wait.IgnoreExceptionTypes(
+                typeof(NoSuchElementException),
+                typeof(StaleElementReferenceException),
+                typeof(ElementClickInterceptedException)
+            );
+
+            wait.Until(d =>
+            {
+                // Wait if OrangeHRM's form loader overlay is covering the dropdown
+                if (d.FindElements(By.CssSelector("div.oxd-form-loader")).Any(e => e.Displayed))
+                    return false;
+
+                // If the dropdown option isn't visible yet, click the dropdown trigger to open it
+                var options = d.FindElements(optionLocator);
+                if (!options.Any(o => o.Displayed))
+                {
+                    d.FindElement(dropdownTrigger).Click();
+                    return false; // Wait for next 400ms poll so the listbox renders cleanly
+                }
+
+                // Option is visible—click it
+                options.First(o => o.Displayed).Click();
+                return true;
+            });
+        }
+
 
         public void PaginationCase(string name)
         {
