@@ -13,11 +13,20 @@ namespace Selenium_POM_2026.Tests.Automation_Suites.SmokeTests
 {
     //[TestFixture("chrome")]
     //[TestFixture("edge")]
-    [TestFixture("firefox")]
+    //[TestFixture("firefox")]
     [AllureNUnit]
     [AllureSuite("Smoke Tests UI")]
-    internal class SmokeTests_UI(string browser) : BaseTest(browser)
+    internal class SmokeTests_UI : BaseTest
     {
+        public SmokeTests_UI()
+        {
+
+        }
+
+        public SmokeTests_UI(string browser) : base(browser)
+        {
+        }
+
         [Test]
         public void AddNewUserTest()
         {
@@ -163,7 +172,7 @@ namespace Selenium_POM_2026.Tests.Automation_Suites.SmokeTests
             AllureApi.Step("Navigate to PIM");
             homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
             AllureApi.Step("Update employee details");
-            pimPage.UpdateEmployeeNew(empDetatils.Data.FirstName + " " + empDetatils.Data.MiddleName + " " + empDetatils.Data.LastName);
+            pimPage.UpdateEmployeeNew(empDetatils.Data.FirstName + " " + empDetatils.Data.MiddleName);
             AllureApi.Step("Verify toast message");
             Assert.Multiple(() =>
             {
@@ -188,7 +197,7 @@ namespace Selenium_POM_2026.Tests.Automation_Suites.SmokeTests
             loginPage.Login();
             AllureApi.Step("Navigate to PIM");
             homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
-            var row = pimPage.SearchEmployeenew(empDetatils.Data.FirstName + " " + empDetatils.Data.MiddleName + " " + empDetatils.Data.LastName);
+            var row = pimPage.SearchEmployeenew(empDetatils.Data.FirstName + " " + empDetatils.Data.MiddleName);
             AllureApi.Step("Delete employee...");
             pimPage.DeleteEmployeeByRow(row);
             AllureApi.Step("Verify toast message");

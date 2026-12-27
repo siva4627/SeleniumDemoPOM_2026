@@ -60,11 +60,10 @@ namespace Selenium_POM_2026.Pages
         public By SearchUser(string username)
         {
             AllureApi.Step($"Search for user {username}");
-            By expectedRow = By.XPath($"//div[@role='row'][.//div[@role='cell'][2]" +
-                $"[normalize-space()='{username}']]");
+            By expectedRow = By.XPath($"//div[@role='row'][.//div[@role='cell'][2][normalize-space()='{username}']]");
             WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, UserTable);
             WaitHelper.WaitTableSpinnerToDisappear(DriverFactory.Driver);
-            if (WaitHelper.IsDisplayed(DriverFactory.Driver, UserTable))
+            if (WaitHelper.IsDisplayed(DriverFactory.Driver, UserTable, 10))
             {
                 DriverFactory.Driver.FindElement(UserNameTextBox).SendKeys(username);
                 DriverFactory.Driver.FindElement(SearchButton).Click();
@@ -93,6 +92,7 @@ namespace Selenium_POM_2026.Pages
                     nextPages[0].Click();
 
                     // 3. Wait for next page's table spinner to finish before reading page 2 rows
+                    WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, UserTable);
                     WaitHelper.WaitTableSpinnerToDisappear(DriverFactory.Driver);
                 }
             }
@@ -195,27 +195,53 @@ namespace Selenium_POM_2026.Pages
             {
                 Timeout = TimeSpan.FromSeconds(20),
                 PollingInterval = TimeSpan.FromMilliseconds(300),
-                Message = "Waiting for the autocomplete suggestions to appear"
+                Message = $"Timed out waiting for autocomplete suggestions for '{inputText}'"
             };
             wait.IgnoreExceptionTypes(
                 typeof(NoSuchElementException),
                 typeof(StaleElementReferenceException),
                 typeof(ElementClickInterceptedException)
             );
-            DriverFactory.Driver.FindElement(locator).Click();
-            DriverFactory.Driver.FindElement(locator).SendKeys(inputText);
-            IWebElement desiredOption = null;
-            desiredOption = wait.Until(driver =>
+
+            By listBox = By.XPath("//div[@role='listbox']");
+            By listBoxOption = By.XPath("//div[@role='listbox']//div[@role='option']");
+
+            var input = DriverFactory.Driver.FindElement(locator);
+            input.Click();
+            input.SendKeys(inputText);
+
+            WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, listBox);
+
+            wait.Until(driver =>
             {
-                var options = driver.FindElements(By.XPath("//div[@role='listbox']//div[@role='option']//span"));
-                return options.FirstOrDefault(opt =>
+                var selections = driver.FindElements(listBoxOption);
+                if (selections.Count == 0)
+                {
+                    return false;
+                }
+
+                // Keep polling if "Searching...." is still shown at the top
+                if (selections[0].Text.Contains("Searching", StringComparison.OrdinalIgnoreCase))
+                {
+                    return false;
+                }
+
+                var validOption = selections.FirstOrDefault(opt =>
                     opt.Displayed &&
                     !string.IsNullOrWhiteSpace(opt.Text) &&
                     !opt.Text.Contains("Searching", StringComparison.OrdinalIgnoreCase) &&
                     !opt.Text.Contains("No Records Found", StringComparison.OrdinalIgnoreCase));
+
+                if (validOption == null)
+                {
+                    return false;
+                }
+
+                validOption.Click();
+                return true;
             });
-            desiredOption.Click();
         }
+
 
         public static void SelectCustomDropdown(IWebDriver driver, By dropdownTrigger, By optionLocator, int timeoutInSeconds = 15)
         {
@@ -232,6 +258,9 @@ namespace Selenium_POM_2026.Pages
                 typeof(ElementClickInterceptedException)
             );
 
+            By listBox = By.XPath("//div[@class='oxd-select-dropdown --positon-bottom']");
+            By listBoxOptions = By.XPath("//div[@class='oxd-select-option']");
+
             wait.Until(d =>
             {
                 // Wait if OrangeHRM's form loader overlay is covering the dropdown
@@ -243,12 +272,20 @@ namespace Selenium_POM_2026.Pages
                 if (!options.Any(o => o.Displayed))
                 {
                     d.FindElement(dropdownTrigger).Click();
+                    WaitHelper.WaitUntilElementVisible(d, listBox);
                     return false; // Wait for next 400ms poll so the listbox renders cleanly
                 }
 
                 // Option is visible—click it
-                options.First(o => o.Displayed).Click();
-                return true;
+                if (d.FindElements(listBoxOptions).Count > 1)
+                {
+                    options.First(o => o.Displayed).Click();
+                    return true;
+                }
+                else
+                {
+                    throw new Exception($"Dropdown option {optionLocator} not found or not visible.");
+                }
             });
         }
 

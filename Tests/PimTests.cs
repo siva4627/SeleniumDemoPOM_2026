@@ -8,14 +8,14 @@ using Selenium_POM_2026.Driver;
 using Selenium_POM_2026.Pages;
 using Selenium_POM_2026.Utilities;
 
-namespace Selenium_POM_2026.Tests
+namespace Selenium_POM_2026.Tests.PimTests
 {
     [TestFixture]
     [AllureNUnit]
     //[TestFixture("chrome")]
     //[TestFixture("edge")]
-    [TestFixture("firefox")]
-    [AllureSuite("Pim Moduel")]
+    //[TestFixture("firefox")]
+    [AllureSuite("Pim Module")]
     [Category("Pim")]
     public class PimTests : BaseTest
     {
@@ -80,7 +80,7 @@ namespace Selenium_POM_2026.Tests
             AllureApi.Step("Navigate to PIM");
             homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
             AllureApi.Step("Verify search..");
-            var row = pimPage.SearchEmployeenew(empDetatils.Data.FirstName + " " + empDetatils.Data.MiddleName + " " + empDetatils.Data.LastName);
+            var row = pimPage.SearchEmployeenew(empDetatils.Data.FirstName + " " + empDetatils.Data.MiddleName);
             Assert.That(row, Is.Not.Null, "Employee not found in the table");
             AllureApi.Step("cleanup: deleting the employee..");
             await apiServices.DeleteEmployee(empDetatils.Data.EmpNumber);
@@ -101,7 +101,7 @@ namespace Selenium_POM_2026.Tests
             AllureApi.Step("Navigate to PIM");
             homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
             AllureApi.Step("Update employee details");
-            pimPage.UpdateEmployeeNew(empDetatils.Data.FirstName + " " + empDetatils.Data.MiddleName + " " + empDetatils.Data.LastName);
+            pimPage.UpdateEmployeeNew(empDetatils.Data.FirstName + " " + empDetatils.Data.MiddleName);
             AllureApi.Step("Verify toast message");
             Assert.Multiple(() =>
             {
@@ -126,7 +126,7 @@ namespace Selenium_POM_2026.Tests
             loginPage.Login();
             AllureApi.Step("Navigate to PIM");
             homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
-            var row = pimPage.SearchEmployeenew(empDetatils.Data.FirstName + " " + empDetatils.Data.MiddleName + " " + empDetatils.Data.LastName);
+            var row = pimPage.SearchEmployeenew(empDetatils.Data.FirstName + " " + empDetatils.Data.MiddleName);
             AllureApi.Step("Delete employee...");
             pimPage.DeleteEmployeeByRow(row);
             AllureApi.Step("Verify toast message");

@@ -8,15 +8,15 @@ using Selenium_POM_2026.Models;
 using Selenium_POM_2026.Pages;
 using Selenium_POM_2026.Utilities;
 
-namespace Selenium_POM_2026.Tests
+namespace Selenium_POM_2026.Tests.LoginTests
 {
     [TestFixture]
     [AllureNUnit]
     //[TestFixture("chrome")]
     //[TestFixture("edge")]
-    [TestFixture("firefox")]
+    //[TestFixture("firefox")]
     [Category("Login")]
-    [AllureSuite("Login Moduel")]
+    [AllureSuite("Login Module")]
     [Author("Siva Mohan")]
     internal class LoginTests : BaseTest
     {

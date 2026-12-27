@@ -53,8 +53,7 @@ namespace Selenium_POM_2026
         public By SearchEmployeenew(string username)
         {
             AllureApi.Step($"Search for user {username}");
-            By expectedRow = By.XPath($"//div[@role='row'][.//div[@role='cell'][3]" +
-                $"[normalize-space()='{username}']]");
+            By expectedRow = By.XPath($"//div[@role='row'][.//div[@role='cell'][3][normalize-space()='{username}']]");
             WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, UserTable);
             WaitHelper.WaitTableSpinnerToDisappear(DriverFactory.Driver);
             if (WaitHelper.IsDisplayed(DriverFactory.Driver, UserTable))
@@ -133,7 +132,7 @@ namespace Selenium_POM_2026
                 new Actions(DriverFactory.Driver)
                     .MoveToElement(DriverFactory.Driver.FindElement(SaveButton));
                 DriverFactory.Driver.FindElement(SaveButton).Click();
-                var empFullName = firstName + " " + middleName + " " + lastName;
+                var empFullName = firstName + " " + middleName;
                 return empFullName;
             }
             return null;
