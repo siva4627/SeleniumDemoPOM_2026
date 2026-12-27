@@ -65,6 +65,8 @@ namespace Selenium_POM_2026
                 WaitHelper.WaitTableSpinnerToDisappear(DriverFactory.Driver);
                 while (true)
                 {
+                    WaitHelper.WaitUntilElementVisible(DriverFactory.Driver,
+                        By.XPath("//*[@class='orangehrm-paper-container']//span[contains(., ' Found')]"));
                     IList<IWebElement> content = DriverFactory.Driver.FindElements(UserTable);
                     if (content.Count == 0)
                         break;

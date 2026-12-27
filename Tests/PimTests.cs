@@ -12,9 +12,9 @@ namespace Selenium_POM_2026.Tests.PimTests
 {
     [TestFixture]
     [AllureNUnit]
-    //[TestFixture("chrome")]
-    //[TestFixture("edge")]
-    //[TestFixture("firefox")]
+    [TestFixture("chrome")]
+    [TestFixture("edge")]
+    [TestFixture("firefox")]
     [AllureSuite("Pim Module")]
     [Category("Pim")]
     public class PimTests : BaseTest
