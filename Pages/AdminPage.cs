@@ -116,48 +116,49 @@ namespace Selenium_POM_2026.Pages
             WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, AddUserForm);
             DriverFactory.Driver.FindElement(RoleDropdown).Click();
             AllureApi.Step("Select Admin Role");
-            WaitHelper.WaitAndClick(DriverFactory.Driver, ListBox("Admin"));
-            DriverFactory.Driver.FindElement(StatusDropdown).Click();
+            //WaitHelper.WaitAndClick(DriverFactory.Driver, ListBox("Admin"));
+            DriverFactory.Driver.FindElement(ListBox("Admin")).Click();
+
             AllureApi.Step("Select Enabled Status");
-            WaitHelper.WaitAndClick(DriverFactory.Driver, ListBox("Enabled"));
-            AllureApi.Step("Select Employee Name");
-            DriverFactory.Driver.FindElement(EmployeeName).Click();
-            DriverFactory.Driver.FindElement(EmployeeName).SendKeys("a");
-            var wait = new DefaultWait<IWebDriver>(DriverFactory.Driver)
-            {
-                Timeout = TimeSpan.FromSeconds(15),
-                PollingInterval = TimeSpan.FromMilliseconds(300),
-                Message = "Waiting for the autocomplete suggestions to appear"
-            };
-            wait.IgnoreExceptionTypes(
-                typeof(NoSuchElementException),
-                typeof(StaleElementReferenceException),
-                typeof(ElementClickInterceptedException)
-            );
+            DriverFactory.Driver.FindElement(StatusDropdown).Click();
+            //WaitHelper.WaitAndClick(DriverFactory.Driver, ListBox("Enabled"));
+            DriverFactory.Driver.FindElement(ListBox("Enabled")).Click();
 
-            IWebElement firstValidOption = wait.Until(driver =>
-            {
-                var options = driver.FindElements(By.XPath("//div[@role='listbox']//div[@role='option']//span"));
-                return options.FirstOrDefault(opt =>
-                    opt.Displayed &&
-                    !string.IsNullOrWhiteSpace(opt.Text) &&
-                    !opt.Text.Contains("Searching", StringComparison.OrdinalIgnoreCase) &&
-                    !opt.Text.Contains("No Records Found", StringComparison.OrdinalIgnoreCase));
-            });
 
-            firstValidOption.Click();
-            //wait.Until(driver =>
-            //    driver.FindElements(By.XPath("//div[@role='listbox']//span")).Count > 0);
-            //new Actions(DriverFactory.Driver)
-            //    .SendKeys(Keys.ArrowDown)
-            //    .SendKeys(Keys.Enter)
-            //    .Perform();
+            //DriverFactory.Driver.FindElement(EmployeeName).Click();
+            //DriverFactory.Driver.FindElement(EmployeeName).SendKeys("a");
+            //var wait = new DefaultWait<IWebDriver>(DriverFactory.Driver)
+            //{
+            //    Timeout = TimeSpan.FromSeconds(20),
+            //    PollingInterval = TimeSpan.FromMilliseconds(300),
+            //    Message = "Waiting for the autocomplete suggestions to appear"
+            //};
+            //wait.IgnoreExceptionTypes(
+            //    typeof(NoSuchElementException),
+            //    typeof(StaleElementReferenceException),
+            //    typeof(ElementClickInterceptedException)
+            //);
+
+            //IWebElement firstValidOption = wait.Until(driver =>
+            //{
+            //    var options = driver.FindElements(By.XPath("//div[@role='listbox']//div[@role='option']//span"));
+            //    return options.FirstOrDefault(opt =>
+            //        opt.Displayed &&
+            //        !string.IsNullOrWhiteSpace(opt.Text) &&
+            //        !opt.Text.Contains("Searching", StringComparison.OrdinalIgnoreCase) &&
+            //        !opt.Text.Contains("No Records Found", StringComparison.OrdinalIgnoreCase));
+            //});
+
+            //firstValidOption.Click();
             AllureApi.Step("Enter Username and Password");
             DriverFactory.Driver.FindElement(Username).SendKeys(userName);
             DriverFactory.Driver.FindElement(Password).SendKeys("Test@987456");
             DriverFactory.Driver.FindElement(ConfirmPassword).SendKeys("Test@987456");
+
+            AllureApi.Step("Select Employee Name");
+            SelectAutoCompleteOption(EmployeeName, "a");
             var values = DriverFactory.Driver.FindElements(UserCreationValues);
-            List<string> selectedValues = [];
+            List<string> selectedValues = new List<string>();
             foreach (var value in values)
             {
                 var autocomplete = value.FindElements(By.XPath(".//input"));
@@ -214,6 +215,33 @@ namespace Selenium_POM_2026.Pages
                 DriverFactory.Driver.FindElement(row).FindElement(TrashCan).Click();
                 DriverFactory.Driver.FindElement(DeleteConfirm).Click();
             }
+        }
+        public void SelectAutoCompleteOption(By locator, string inputText)
+        {
+            var wait = new DefaultWait<IWebDriver>(DriverFactory.Driver)
+            {
+                Timeout = TimeSpan.FromSeconds(20),
+                PollingInterval = TimeSpan.FromMilliseconds(300),
+                Message = "Waiting for the autocomplete suggestions to appear"
+            };
+            wait.IgnoreExceptionTypes(
+                typeof(NoSuchElementException),
+                typeof(StaleElementReferenceException),
+                typeof(ElementClickInterceptedException)
+            );
+            DriverFactory.Driver.FindElement(locator).Click();
+            DriverFactory.Driver.FindElement(locator).SendKeys(inputText);
+            IWebElement desiredOption = null;
+            desiredOption = wait.Until(driver =>
+            {
+                var options = driver.FindElements(By.XPath("//div[@role='listbox']//div[@role='option']//span"));
+                return options.FirstOrDefault(opt =>
+                    opt.Displayed &&
+                    !string.IsNullOrWhiteSpace(opt.Text) &&
+                    !opt.Text.Contains("Searching", StringComparison.OrdinalIgnoreCase) &&
+                    !opt.Text.Contains("No Records Found", StringComparison.OrdinalIgnoreCase));
+            });
+            desiredOption.Click();
         }
 
         public void PaginationCase(string name)
