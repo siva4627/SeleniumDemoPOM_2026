@@ -133,7 +133,7 @@ namespace Selenium_POM_2026
                 new Actions(DriverFactory.Driver)
                     .MoveToElement(DriverFactory.Driver.FindElement(SaveButton));
                 DriverFactory.Driver.FindElement(SaveButton).Click();
-                var empFullName = firstName + " " + middleName;
+                var empFullName = firstName + " " + middleName + " " + lastName;
                 return empFullName;
             }
             return null;

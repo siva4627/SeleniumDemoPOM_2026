@@ -163,7 +163,7 @@ namespace Selenium_POM_2026.Tests.Automation_Suites.SmokeTests
             AllureApi.Step("Navigate to PIM");
             homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
             AllureApi.Step("Update employee details");
-            pimPage.UpdateEmployeeNew(empDetatils.Data.FirstName + " " + empDetatils.Data.MiddleName);
+            pimPage.UpdateEmployeeNew(empDetatils.Data.FirstName + " " + empDetatils.Data.MiddleName + " " + empDetatils.Data.LastName);
             AllureApi.Step("Verify toast message");
             Assert.Multiple(() =>
             {
@@ -188,7 +188,7 @@ namespace Selenium_POM_2026.Tests.Automation_Suites.SmokeTests
             loginPage.Login();
             AllureApi.Step("Navigate to PIM");
             homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
-            var row = pimPage.SearchEmployeenew(empDetatils.Data.FirstName + " " + empDetatils.Data.MiddleName);
+            var row = pimPage.SearchEmployeenew(empDetatils.Data.FirstName + " " + empDetatils.Data.MiddleName + " " + empDetatils.Data.LastName);
             AllureApi.Step("Delete employee...");
             pimPage.DeleteEmployeeByRow(row);
             AllureApi.Step("Verify toast message");
