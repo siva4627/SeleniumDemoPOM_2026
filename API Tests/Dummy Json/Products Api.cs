@@ -1,5 +1,4 @@
-﻿using Allure.NUnit;
-using NUnit.Framework;
+﻿using NUnit.Framework;
 using RestSharp;
 using Selenium_POM_2026.API_Tests.API_Models.API_ResponseModels.Admin_Module;
 using System.Net;
@@ -7,9 +6,6 @@ using System.Text.Json.Serialization;
 
 namespace Selenium_POM_2026.API_Tests
 {
-    [TestFixture]
-    [NUnit.Framework.Category("API")]
-    [AllureNUnit]
     public class ProductsApi
     {
         private RestClient _restClient;
