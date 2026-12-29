@@ -25,9 +25,9 @@ namespace Selenium_POM_2026.Pages
         private readonly By EditUserForm = By.XPath("//*[text()='Edit User']");
         private readonly By UserCreationValues = By.XPath("//div[@class='orangehrm-card-container']//*[contains(@class, '--active')]");
         private readonly By BaseAdminElement = By.XPath("//label[contains(text(), 'User Role')] //ancestor::div[contains(@class, 'oxd-grid-item--gutters')]");
-        private readonly By RoleDropdown = By.XPath("//label[contains(text(), 'User Role')] //ancestor::div[contains(@class, 'oxd-grid-item--gutters')] //descendant::i");
+        private readonly By RoleDropdown = By.XPath("//label[normalize-space()='User Role']/ancestor::div[contains(@class, 'oxd-input-group')]//div[contains(@class, 'oxd-select-text')]");
         private readonly By EmployeeName = By.XPath("//label[contains(text(), 'Employee Name')] //ancestor::div[contains(@class, 'oxd-grid-item--gutters')] //descendant::input");
-        private readonly By StatusDropdown = By.XPath("//label[contains(text(), 'Status')] //ancestor::div[contains(@class, 'oxd-grid-item--gutters')] //descendant::i");
+        private readonly By StatusDropdown = By.XPath("//label[normalize-space()='Status']/ancestor::div[contains(@class, 'oxd-input-group')]//div[contains(@class, 'oxd-select-text')]");
         private readonly By Username = By.XPath("//label[contains(text(), 'Username')] //ancestor::div[contains(@class, 'oxd-grid-item--gutters')] //descendant::input");
         private readonly By Password = By.XPath("//label[(text()='Password')] //ancestor::div[contains(@class, 'oxd-grid-item--gutters')] //descendant::input");
         private readonly By ConfirmPassword = By.XPath("//label[(text()='Confirm Password')] //ancestor::div[contains(@class, 'oxd-grid-item--gutters')] //descendant::input");
