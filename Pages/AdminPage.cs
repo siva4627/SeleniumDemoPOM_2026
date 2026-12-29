@@ -293,29 +293,25 @@ namespace Selenium_POM_2026.Pages
 
             wait.Until(d =>
             {
-                // Wait if OrangeHRM's form loader overlay is covering the dropdown
+                // 1. Wait if OrangeHRM's form loader overlay is visible
                 if (d.FindElements(By.CssSelector("div.oxd-form-loader")).Any(e => e.Displayed))
                     return false;
 
-                // If the dropdown option isn't visible yet, click the dropdown trigger to open it
-                var options = d.FindElements(optionLocator);
-                if (!options.Any(o => o.Displayed))
+                // 2. Only click the dropdown trigger if NO listbox is currently open
+                bool isListBoxOpen = d.FindElements(By.XPath("//div[@role='listbox']")).Any(lb => lb.Displayed);
+                if (!isListBoxOpen)
                 {
                     d.FindElement(dropdownTrigger).Click();
-                    WaitHelper.WaitUntilElementVisible(d, listBox);
-                    return false; // Wait for next 400ms poll so the listbox renders cleanly
+                    return false;
                 }
 
-                // Option is visible—click it
-                if (d.FindElements(listBoxOptions).Count > 1)
-                {
-                    options.First(o => o.Displayed).Click();
-                    return true;
-                }
-                else
-                {
-                    throw new Exception($"Dropdown option {optionLocator} not found or not visible.");
-                }
+                // 3. Listbox is open—find and click the target option
+                var option = d.FindElements(optionLocator).FirstOrDefault(o => o.Displayed);
+                if (option == null)
+                    return false;
+
+                option.Click();
+                return true;
             });
         }
 

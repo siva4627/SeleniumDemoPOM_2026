@@ -151,6 +151,7 @@ namespace Selenium_POM_2026.Tests.Automation_Suites.SmokeTests
                 Assert.That(TestHelper.GetToast(DriverFactory.Driver, pimPage.ToastHeader), Is.EqualTo("Success"));
                 Assert.That(TestHelper.GetToast(DriverFactory.Driver, pimPage.ToastMessage), Is.EqualTo("Successfully Saved"));
             });
+            WaitHelper.WaitFormSpinnerToDisappear(DriverFactory.Driver);
             AllureApi.Step("cleanup: deleting the employee..");
             homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
             var row = pimPage.SearchEmployeenew(empname);
