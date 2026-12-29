@@ -61,42 +61,65 @@ namespace Selenium_POM_2026.Pages
         {
             AllureApi.Step($"Search for user {username}");
             By expectedRow = By.XPath($"//div[@role='row'][.//div[@role='cell'][2][normalize-space()='{username}']]");
+
             WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, UserTable);
             WaitHelper.WaitTableSpinnerToDisappear(DriverFactory.Driver);
-            if (WaitHelper.IsDisplayed(DriverFactory.Driver, UserTable, 10))
+
+            DriverFactory.Driver.FindElement(UserNameTextBox).SendKeys(username);
+            DriverFactory.Driver.FindElement(SearchButton).Click();
+
+            // Give OrangeHRM a brief moment to start & finish the table loader
+            WaitHelper.WaitTableSpinnerToDisappear(DriverFactory.Driver);
+
+            var wait = new DefaultWait<IWebDriver>(DriverFactory.Driver)
             {
-                DriverFactory.Driver.FindElement(UserNameTextBox).SendKeys(username);
-                DriverFactory.Driver.FindElement(SearchButton).Click();
+                Timeout = TimeSpan.FromSeconds(15),
+                PollingInterval = TimeSpan.FromMilliseconds(250),
+                Message = $"Timed out waiting for user '{username}' to appear in the list"
+            };
+            wait.IgnoreExceptionTypes(
+                typeof(NoSuchElementException),
+                typeof(StaleElementReferenceException)
+            );
 
-                WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, UserTable);
-                WaitHelper.WaitTableSpinnerToDisappear(DriverFactory.Driver);
-                while (true)
+            while (true)
+            {
+                // Re-fetch fresh rows from 'd' on every retry so a stale row never gets reused
+                bool foundOnCurrentPage = wait.Until(d =>
                 {
-                    WaitHelper.WaitUntilElementVisible(DriverFactory.Driver,
-                        By.XPath("//*[@class='orangehrm-paper-container']//span[contains(., ' Found')]"));
-                    IList<IWebElement> content = DriverFactory.Driver.FindElements(UserTable);
-                    if (content.Count == 0)
-                        break;
+                    // Keep waiting while any table/form loading spinner is visible
+                    if (d.FindElements(By.CssSelector("div.oxd-table-loader, div.oxd-loading-spinner")).Any(e => e.Displayed))
+                        return false;
 
-                    for (int i = 0; i < content.Count; i++)
-                    {
-                        var cell = content[i].FindElement(By.XPath(".//div[@role='cell'][2]"));
-                        if (cell.Text.Trim() == username)
-                        {
-                            return expectedRow;
-                        }
-                    }
+                    // Ensure "(X) Records Found" or "No Records Found" header is visible
+                    var recordsLabel = d.FindElements(By.XPath("//div[@class='orangehrm-paper-container']//span[contains(., 'Found')]"));
+                    if (!recordsLabel.Any(e => e.Displayed))
+                        return false;
 
-                    var nextPages = DriverFactory.Driver.FindElements(NextButton);
-                    if (!nextPages.Any())
-                        break;
+                    // Check if target user row exists directly in the fresh DOM
+                    if (d.FindElements(expectedRow).Any(e => e.Displayed))
+                        return true;
 
-                    nextPages[0].Click();
+                    // If table rows are loaded (or "No Records Found") and user isn't on this page, stop polling this page
+                    var rows = d.FindElements(UserTable);
+                    if (rows.Count > 0 || recordsLabel.Any(e => e.Text.Contains("No Records", StringComparison.OrdinalIgnoreCase)))
+                        return true;
 
-                    // 3. Wait for next page's table spinner to finish before reading page 2 rows
-                    WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, UserTable);
-                    WaitHelper.WaitTableSpinnerToDisappear(DriverFactory.Driver);
+                    return false;
+                });
+
+                // Re-verify on the settled DOM if the target row is on this page
+                if (DriverFactory.Driver.FindElements(expectedRow).Any(e => e.Displayed))
+                {
+                    return expectedRow;
                 }
+
+                var nextPages = DriverFactory.Driver.FindElements(NextButton);
+                if (!nextPages.Any())
+                    break;
+
+                nextPages[0].Click();
+                WaitHelper.WaitTableSpinnerToDisappear(DriverFactory.Driver);
             }
 
             throw new Exception($"User '{username}' is not in the list");

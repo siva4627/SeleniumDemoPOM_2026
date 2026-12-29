@@ -14,27 +14,25 @@ namespace Selenium_POM_2026.Utilities
         public static bool WaitFormSpinnerToDisappear(IWebDriver driver, int timeoutInSeconds = 20)
         {
             By formSpinner = By.XPath("//div[@class='oxd-form-loader'] //div[@class='oxd-loading-spinner']");
+            By form = By.CssSelector("form.oxd-form");
             try
             {
                 WebDriverWait wait = new(driver, TimeSpan.FromSeconds(timeoutInSeconds))
                 {
-                    PollingInterval = TimeSpan.FromMilliseconds(100)
+                    PollingInterval = TimeSpan.FromMilliseconds(250)
                 };
+
                 return wait.Until(x =>
                 {
                     try
                     {
-                        return !x.FindElements(formSpinner).Any(e => e.Displayed);
-                    }
-                    catch (NoSuchElementException)
-                    {
-                        return false;
+                        var spinners = x.FindElements(formSpinner);
+                        bool noSpinnerVisible = spinners.Count == 0 || spinners.All(s => !s.Displayed);
+                        bool hasForm = x.FindElements(form).Any(b => b.Displayed);
+
+                        return noSpinnerVisible && hasForm;
                     }
                     catch (StaleElementReferenceException)
-                    {
-                        return false;
-                    }
-                    catch (ElementClickInterceptedException)
                     {
                         return false;
                     }
@@ -50,21 +48,23 @@ namespace Selenium_POM_2026.Utilities
         public static bool WaitTableSpinnerToDisappear(IWebDriver driver, int timeoutInSeconds = 20)
         {
             By tableSpinner = By.XPath("//div[@class='oxd-table-loader'] //div[@class='oxd-loading-spinner']");
+            By tableBody = By.XPath("//div[@class='oxd-table-body']");
             try
             {
                 WebDriverWait wait = new(driver, TimeSpan.FromSeconds(timeoutInSeconds))
                 {
                     PollingInterval = TimeSpan.FromMilliseconds(250)
                 };
+
                 return wait.Until(x =>
                 {
                     try
                     {
-                        return !x.FindElements(tableSpinner).Any(e => e.Displayed);
-                    }
-                    catch (NoSuchElementException)
-                    {
-                        return false;
+                        var spinners = x.FindElements(tableSpinner);
+                        bool noSpinnerVisible = spinners.Count == 0 || spinners.All(s => !s.Displayed);
+                        bool hasTableBody = x.FindElements(tableBody).Any(b => b.Displayed);
+
+                        return noSpinnerVisible && hasTableBody;
                     }
                     catch (StaleElementReferenceException)
                     {
@@ -74,7 +74,7 @@ namespace Selenium_POM_2026.Utilities
             }
             catch (WebDriverTimeoutException ex)
             {
-                TestContext.WriteLine($"Element was not visible within {timeoutInSeconds} seconds. Exception: {ex.Message}");
+                TestContext.WriteLine($"Table spinner did not disappear within {timeoutInSeconds} seconds. Exception: {ex.Message}");
                 return false;
             }
 
@@ -115,14 +115,14 @@ namespace Selenium_POM_2026.Utilities
             }
         }
 
-        public static bool IsDisplayed(IWebDriver driver, By locator, int timeoutInSeconds = 5)
+        public static bool IsDisplayed(IWebDriver driver, By locator, int timeoutInSeconds = 15)
         {
             try
             {
                 DefaultWait<IWebDriver> wait = new(driver)
                 {
                     Timeout = TimeSpan.FromSeconds(timeoutInSeconds),
-                    PollingInterval = TimeSpan.FromMilliseconds(500),
+                    PollingInterval = TimeSpan.FromMilliseconds(10),
                     Message = $"Timed out after {timeoutInSeconds}s waiting for locator: {locator}"
                 };
                 return wait.Until(x =>
