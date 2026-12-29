@@ -147,9 +147,14 @@ namespace Selenium_POM_2026.Pages
         {
             WaitHelper.WaitAndClick(DriverFactory.Driver, Add);
             WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, AddUserForm);
+            WaitHelper.WaitFormSpinnerToDisappear(DriverFactory.Driver);
             AllureApi.Step("Select Admin Role");
+            //DriverFactory.Driver.FindElement(RoleDropdown).Click();
+            //DriverFactory.Driver.FindElement(By.XPath("//div[@role='listbox']//span[normalize-space()='Admin']")).Click();
             SelectCustomDropdown(DriverFactory.Driver, RoleDropdown, ListBox("Admin"));
             AllureApi.Step("Select Enabled Status");
+            //DriverFactory.Driver.FindElement(StatusDropdown).Click();
+            //DriverFactory.Driver.FindElement(By.XPath("//div[@role='listbox']//span[normalize-space()='Enabled']")).Click();
             SelectCustomDropdown(DriverFactory.Driver, StatusDropdown, ListBox("Enabled"));
             AllureApi.Step("Enter Username and Password");
             DriverFactory.Driver.FindElement(Username).SendKeys(userName);
