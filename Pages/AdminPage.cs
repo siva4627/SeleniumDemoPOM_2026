@@ -149,12 +149,8 @@ namespace Selenium_POM_2026.Pages
             WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, AddUserForm);
             WaitHelper.WaitFormSpinnerToDisappear(DriverFactory.Driver);
             AllureApi.Step("Select Admin Role");
-            //DriverFactory.Driver.FindElement(RoleDropdown).Click();
-            //DriverFactory.Driver.FindElement(By.XPath("//div[@role='listbox']//span[normalize-space()='Admin']")).Click();
             SelectCustomDropdown(DriverFactory.Driver, RoleDropdown, ListBox("Admin"));
             AllureApi.Step("Select Enabled Status");
-            //DriverFactory.Driver.FindElement(StatusDropdown).Click();
-            //DriverFactory.Driver.FindElement(By.XPath("//div[@role='listbox']//span[normalize-space()='Enabled']")).Click();
             SelectCustomDropdown(DriverFactory.Driver, StatusDropdown, ListBox("Enabled"));
             AllureApi.Step("Enter Username and Password");
             DriverFactory.Driver.FindElement(Username).SendKeys(userName);
@@ -236,17 +232,18 @@ namespace Selenium_POM_2026.Pages
             By listBox = By.XPath("//div[@role='listbox']");
             By listBoxOption = By.XPath("//div[@role='listbox']//div[@role='option']");
 
-            var input = DriverFactory.Driver.FindElement(locator);
-            input.Click();
-            input.SendKeys(inputText);
-
-            WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, listBox);
-
             wait.Until(driver =>
             {
+                var input = DriverFactory.Driver.FindElement(locator);
+                By error = By.XPath("//label[contains(.,'Employee Name')]//ancestor::div[contains(@class, 'oxd-input-group')]//span");
+                bool errorMes = driver.FindElements(error).Any(e => e.Displayed);
                 var selections = driver.FindElements(listBoxOption);
-                if (selections.Count == 0)
+                if ((selections.Count == 0 && errorMes) || input.GetAttribute("value") == string.Empty)
                 {
+                    input.Click();
+                    input.SendKeys(Keys.Control + "a");
+                    input.SendKeys(Keys.Backspace);
+                    input.SendKeys(inputText);
                     return false;
                 }
 
