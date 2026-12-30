@@ -3,6 +3,10 @@ pipeline {
         label 'docker-vm'
     }
 
+    triggers {
+        cron(env.BRANCH_NAME == 'main' ? 'TZ=Asia/Kolkata\n0 12 * * *' : '')
+    }
+
     environment {
         COMPOSE_FILE = "${env.BRANCH_NAME == 'main' ? 'compose.yaml' : 'compose.smokesuite.yaml'}"
     }
@@ -47,28 +51,32 @@ pipeline {
                    includeProperties: false,
                    results: [[path: 'allure-results']]
         }
-        success {
+        failure {
             emailext(
-                from: 'sivatesting4627@gmail.com',
                 to: 'sivatesting4627@gmail.com',
                 subject: "[FAILED] ${env.JOB_NAME} - Build #${env.BUILD_NUMBER}",
-                body: "<p>Build succeeded on branch <b>${env.BRANCH_NAME}</b>. Check the <a href='${env.BUILD_URL}allure'>Allure Report</a>.</p>"
-            )
-        }
-		failure {
-            emailext(
-                from: 'sivatesting4627@gmail.com',
-                to: 'sivatesting4627@gmail.com',
-                subject: "[FAILED] ${env.JOB_NAME} - Build #${env.BUILD_NUMBER}",
-                body: "<p>Build failed on branch <b>${env.BRANCH_NAME}</b>. Check the <a href='${env.BUILD_URL}allure'>Allure Report</a>.</p>"
+                body: """==================== JENKINS BUILD NOTIFICATION ====================
+
+						Status: ${currentBuild.currentResult}
+						Branch / PR: ${env.BRANCH_NAME}
+						Suite: ${env.COMPOSE_FILE}
+						Build URL: ${env.BUILD_URL}
+						Allure Report: ${env.BUILD_URL}allure
+					"""
             )
         }
         fixed {
             emailext(
-                from: 'sivatesting4627@gmail.com',
                 to: 'sivatesting4627@gmail.com',
                 subject: "[FIXED] ${env.JOB_NAME} - Build #${env.BUILD_NUMBER}",
-                body: "<p>Build is back to green on branch <b>${env.BRANCH_NAME}</b>! View the <a href='${env.BUILD_URL}allure'>Allure Report</a>.</p>"
+                body: """==================== JENKINS BUILD NOTIFICATION ====================
+
+						Status: ${currentBuild.currentResult}
+						Branch / PR: ${env.BRANCH_NAME}
+						Suite: ${env.COMPOSE_FILE}
+						Build URL: ${env.BUILD_URL}
+						Allure Report: ${env.BUILD_URL}allure
+					"""
             )
         }
     }
