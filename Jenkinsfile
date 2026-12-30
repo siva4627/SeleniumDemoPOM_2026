@@ -47,6 +47,14 @@ pipeline {
                    includeProperties: false,
                    results: [[path: 'allure-results']]
         }
+        success {
+            emailext(
+                from: 'sivatesting4627@gmail.com',
+                to: 'sivatesting4627@gmail.com',
+                subject: "[FAILED] ${env.JOB_NAME} - Build #${env.BUILD_NUMBER}",
+                body: "<p>Build succeeded on branch <b>${env.BRANCH_NAME}</b>. Check the <a href='${env.BUILD_URL}allure'>Allure Report</a>.</p>"
+            )
+        }
 		failure {
             emailext(
                 from: 'sivatesting4627@gmail.com',
