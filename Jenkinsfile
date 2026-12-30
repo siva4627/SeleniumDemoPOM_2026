@@ -4,7 +4,7 @@ pipeline {
     }
 
     environment {
-        COMPOSE_FILE = "${env.BRANCH_NAME == 'main' ? 'compose.yaml' : 'compose.smoketests.yaml'}"
+        COMPOSE_FILE = "${env.BRANCH_NAME == 'main' ? 'compose.yaml' : 'compose.smokesuite.yaml'}"
     }
 
     stages {
@@ -22,7 +22,7 @@ pipeline {
             steps {
                 sh '''
                     mkdir -p allure-results
-                    docker compose -f compose.smoketests.yaml up --build --abort-on-container-exit --exit-code-from tests
+                    docker compose -f compose.smokesuite.yaml up --build --abort-on-container-exit --exit-code-from tests
                 '''
             }
         }
