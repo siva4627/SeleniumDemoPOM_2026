@@ -49,7 +49,7 @@ pipeline {
         }
 		failure {
             emailext(
-                to: 'your-email@gmail.com',
+                to: 'sivatesting4627@gmail.com',
                 subject: "[FAILED] ${env.JOB_NAME} - Build #${env.BUILD_NUMBER}",
                 mimeType: 'text/html',
                 body: "<p>Build failed on branch <b>${env.BRANCH_NAME}</b>. Check the <a href='${env.BUILD_URL}allure'>Allure Report</a>.</p>"
@@ -57,7 +57,7 @@ pipeline {
         }
         fixed {
             emailext(
-                to: 'your-email@gmail.com',
+                to: 'sivatesting4627@gmail.com',
                 subject: "[FIXED] ${env.JOB_NAME} - Build #${env.BUILD_NUMBER}",
                 mimeType: 'text/html',
                 body: "<p>Build is back to green on branch <b>${env.BRANCH_NAME}</b>! View the <a href='${env.BUILD_URL}allure'>Allure Report</a>.</p>"
