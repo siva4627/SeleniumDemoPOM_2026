@@ -15,7 +15,7 @@ namespace Selenium_POM_2026.Driver
             set => driver.Value = value;
         }
 
-        public static IWebDriver InitializeDriver(string browser = "chrome", bool headless = false)
+        public static IWebDriver InitializeDriver(string browser = "chrome", bool headless = true)
         {
             var selectedBrowser = string.IsNullOrWhiteSpace(browser)
                 ? "chrome"

@@ -1,13 +1,9 @@
-﻿using Allure.NUnit;
-using NUnit.Framework;
+﻿using NUnit.Framework;
 using RestSharp;
 using System.Net;
 
 namespace Selenium_POM_2026.API_Tests
 {
-    [TestFixture]
-    [NUnit.Framework.Category("API")]
-    [AllureNUnit]
     public class BearerTokenAuth
     {
         private string _baseUrl = "https://dummyjson.com";
