@@ -52,14 +52,15 @@ pipeline {
                    results: [[path: 'allure-results']]
 
                 script {
-                    def commitMsg = sh(script: 'git log -1 --pretty=%B', returnStdout: true).trim()
-                    def matcher = (commitMsg =~ /SCRUM-\d+/)
-                    def jiraBranch = matcher.find() ? matcher.group(0) : env.BRANCH_NAME
+                    def jiraBranch = sh(
+                    script: "git log -1 --pretty=%B | grep -oE 'SCRUM-[0-9]+' | head -n 1 || true",
+                    returnStdout: true
+                ).trim() ?: env.BRANCH_NAME
 
-                    jiraSendBuildInfo(
-                        site: 'sivaeshwar1992.atlassian.net',
-                        branch: jiraBranch
-                    )
+                jiraSendBuildInfo(
+                    site: 'sivaeshwar1992.atlassian.net',
+                    branch: jiraBranch
+                )
                 }
             }
         failure {
