@@ -33,8 +33,7 @@ namespace Selenium_POM_2026.Pages
         private readonly By ConfirmPassword = By.XPath("//label[(text()='Confirm Password')] //ancestor::div[contains(@class, 'oxd-grid-item--gutters')] //descendant::input");
         private readonly By CancelButton = By.XPath("//div[@class='oxd-form-actions'] //button[@type='button']");
         private readonly By SaveButton = By.XPath("//div[@class='oxd-form-actions'] //button[@type='submit']");
-        private readonly By FormSpinner = By.XPath("//div[@class='oxd-form-loader'] //div[@class='oxd-loading-spinner']");
-        private readonly By TableSpinner = By.XPath("//div[@class='oxd-table-loader'] //div[@class='oxd-loading-spinner']");
+
 
         //Locators for delete user 
         private readonly By UserTable = By.XPath("//div[@class='oxd-table-body'] //div[@class='oxd-table-card']");
