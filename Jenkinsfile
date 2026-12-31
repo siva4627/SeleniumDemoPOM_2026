@@ -52,17 +52,16 @@ pipeline {
                    results: [[path: 'allure-results']]
 
                 script {
-                def commitMsg = sh(script: 'git log -1 --pretty=%B', returnStdout: true).trim()
-                def matchedKeys = (commitMsg =~ /SCRUM-\d+/).collect { it }.unique()
-                if (!matchedKeys) {
-                    matchedKeys = ['SCRUM-7']
+                    def commitMsg = sh(script: 'git log -1 --pretty=%B', returnStdout: true).trim()
+                    def matcher = (commitMsg =~ /SCRUM-\d+/)
+                    def jiraBranch = matcher.find() ? matcher.group(0) : env.BRANCH_NAME
+
+                    jiraSendBuildInfo(
+                        site: 'sivaeshwar1992.atlassian.net',
+                        branch: jiraBranch
+                    )
                 }
-                jiraSendBuildInfo(
-                    site: 'sivaeshwar1992.atlassian.net',
-                    issueKeys: matchedKeys
-                )
             }
-        }
         failure {
             emailext(
                 to: 'sivatesting4627@gmail.com',
