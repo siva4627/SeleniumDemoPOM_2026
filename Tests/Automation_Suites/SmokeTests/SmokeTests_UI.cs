@@ -126,9 +126,10 @@ namespace Selenium_POM_2026.Tests.Automation_Suites.SmokeTests
             LoginPage loginPage = new LoginPage(DriverFactory.Driver);
             HomePage homePage = new HomePage(DriverFactory.Driver);
             AllureApi.Step("Enter valid user name and password and click submit button");
-            loginPage.Login(name, pwd);
+            var loggedInUser = loginPage.Login(name, pwd);
             AllureApi.Step("Successful Valid Assertions");
-            Assert.That(loginPage.GetTitle(), Is.EqualTo("OrangeHRM"));
+            Assert.That(loggedInUser, Is.Not.Null);
+            Assert.That(TestHelper.GetTitle(DriverFactory.Driver), Is.EqualTo("OrangeHRM"));
             homePage.LogOut();
         }
 

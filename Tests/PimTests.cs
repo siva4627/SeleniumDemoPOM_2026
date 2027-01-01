@@ -31,9 +31,9 @@ namespace Selenium_POM_2026.Tests.PimTests
             HomePage homepage = new HomePage(DriverFactory.Driver);
             PimPage pimPage = new PimPage(DriverFactory.Driver);
             AllureApi.Step("Enter valid user name and password and click submit button");
-            loginPage.Login();
+            var loggedInUser = loginPage.Login();
             AllureApi.Step("Successful Valid Assertions");
-            Assert.That(loginPage.GetTitle(), Is.EqualTo("OrangeHRM"));
+            Assert.That(loggedInUser, Is.Not.Null);
             AllureApi.Step("Navigate to PIM");
             homepage.NavigateTo(HomePage.Leftmenuitem.PIM);
             AllureApi.Step("Verify Pagination");

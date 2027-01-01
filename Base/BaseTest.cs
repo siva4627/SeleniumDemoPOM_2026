@@ -18,7 +18,7 @@ namespace Selenium_POM_2026.Base
         public BaseTest(string browser)
         {
             this.browser = browser;
-            headless = Config.Config.Headless;
+            headless = true;
         }
 
         [OneTimeSetUp]

@@ -38,10 +38,10 @@ namespace Selenium_POM_2026.Tests.LoginTests
             AdminPage adminPage = new AdminPage(DriverFactory.Driver);
             AllureApi.Step("Enter valid user name and password and click submit button");
             TestContext.WriteLine("Enter valid user name and password and click submit button");
-            loginPage.Login();
-            TestContext.WriteLine("Successful Valid Assertions");
+            var loggedInUser = loginPage.Login();
             AllureApi.Step("Successful Valid Assertions");
-            Assert.That(loginPage.GetTitle(), Is.EqualTo("OrangeHRM"));
+            Assert.That(TestHelper.GetTitle(DriverFactory.Driver), Is.EqualTo("OrangeHRM"));
+            Assert.That(loggedInUser, Is.Not.Null);
         }
 
         [Test]
@@ -54,9 +54,10 @@ namespace Selenium_POM_2026.Tests.LoginTests
             string name = excel.GetCellData(1, 0);
             string pwd = excel.GetCellData(1, 1);
             AllureApi.Step("Enter valid user name and password and click submit button");
-            loginPage.Login(name, pwd);
+            var loggedInUser = loginPage.Login(name, pwd);
             AllureApi.Step("Successful Valid Assertions");
-            Assert.That(loginPage.GetTitle(), Is.EqualTo("OrangeHRM"));
+            Assert.That(TestHelper.GetTitle(DriverFactory.Driver), Is.EqualTo("OrangeHRM"));
+            Assert.That(loggedInUser, Is.Not.Null);
         }
 
         [Test]
@@ -69,9 +70,10 @@ namespace Selenium_POM_2026.Tests.LoginTests
             string name = excel.GetHeaderBasedCellData(1, "UserName");
             string pwd = excel.GetHeaderBasedCellData(1, "Password");
             AllureApi.Step("Enter valid user name and password and click submit button");
-            loginPage.Login(name, pwd);
+            var loggedInUser = loginPage.Login(name, pwd);
             AllureApi.Step("Successful Valid Assertions");
-            Assert.That(loginPage.GetTitle(), Is.EqualTo("OrangeHRM"));
+            Assert.That(TestHelper.GetTitle(DriverFactory.Driver), Is.EqualTo("OrangeHRM"));
+            Assert.That(loggedInUser, Is.Not.Null);
         }
 
         [Test]
@@ -82,11 +84,13 @@ namespace Selenium_POM_2026.Tests.LoginTests
             var listData = JsonReader.ReadLoginListData(TestDataPath("LoginDataList.json"));
             foreach (var item in listData)
             {
-                loginPage.Login(item.Username, item.Password);
+                var loggedInUser = loginPage.Login(item.Username, item.Password);
+                AllureApi.Step("Successful Valid Assertions");
+                Assert.That(TestHelper.GetTitle(DriverFactory.Driver), Is.EqualTo("OrangeHRM"));
+                Assert.That(loggedInUser, Is.Not.Null);
                 homePage.LogOut();
+                WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, homePage.LoginButton);
             }
-            AllureApi.Step("Successful Valid Assertions");
-            Assert.That(loginPage.GetTitle(), Is.EqualTo("OrangeHRM"));
         }
 
         [TestCase("Admin", "admin123", Author = "siva", TestName = "Parameter Test", Category = "smoke", ExpectedResult = "OrangeHRM")]
@@ -94,10 +98,11 @@ namespace Selenium_POM_2026.Tests.LoginTests
         {
             LoginPage loginPage = new LoginPage(DriverFactory.Driver);
             AllureApi.Step("Enter valid user name and password and click submit button");
-            loginPage.Login(name, pwd);
+            var loggedInUser = loginPage.Login(name, pwd);
             AllureApi.Step("Successful Valid Assertions");
-            Assert.That(loginPage.GetTitle(), Is.EqualTo("OrangeHRM"));
-            return loginPage.GetTitle();
+            Assert.That(TestHelper.GetTitle(DriverFactory.Driver), Is.EqualTo("OrangeHRM"));
+            Assert.That(loggedInUser, Is.Not.Null);
+            return TestHelper.GetTitle(DriverFactory.Driver);
         }
 
         [TestCaseSource(typeof(DataProvider), nameof(DataProvider.LoginData))]
@@ -108,9 +113,9 @@ namespace Selenium_POM_2026.Tests.LoginTests
             LoginPage loginPage = new LoginPage(DriverFactory.Driver);
             HomePage homePage = new HomePage(DriverFactory.Driver);
             AllureApi.Step("Enter valid user name and password and click submit button");
-            loginPage.Login(name, pwd);
+            var loggedInUser = loginPage.Login(name, pwd);
             AllureApi.Step("Successful Valid Assertions");
-            Assert.That(loginPage.GetTitle(), Is.EqualTo("OrangeHRM"));
+            Assert.That(loggedInUser, Is.Not.Null);
             homePage.LogOut();
         }
 

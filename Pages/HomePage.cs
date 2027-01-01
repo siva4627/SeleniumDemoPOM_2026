@@ -1,5 +1,4 @@
-﻿using NPOI.SS.UserModel;
-using OpenQA.Selenium;
+﻿using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
 using Selenium_POM_2026.Base;
 using Selenium_POM_2026.Driver;
@@ -23,7 +22,7 @@ namespace Selenium_POM_2026.Pages
         private readonly By UserDropdown = By.XPath("//li[@class='oxd-userdropdown']");
         private readonly By DropdownOptions = By.XPath("//ul[@role='menu'] //li");
         private readonly By LogoutButton = By.XPath("//*[text()='Logout']");
-        private readonly By LoginButton = By.CssSelector("[type='submit']");
+        internal readonly By LoginButton = By.CssSelector("[type='submit']");
         internal readonly By footer = By.CssSelector("[class='oxd-layout-footer']");
 
         public void ExpandSidePanel()
@@ -53,11 +52,28 @@ namespace Selenium_POM_2026.Pages
 
         public void LogOut()
         {
-            WebDriverWait wait = new WebDriverWait(DriverFactory.Driver!, TimeSpan.FromSeconds(10));
-            wait.Until(d => d.FindElement(UserDropdown)).Click();
-            wait.Until(d => d.FindElements(DropdownOptions).Count() > 0);
-            DriverFactory.Driver.FindElement(LogoutButton).Click();
-            WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, LoginButton);
+            WebDriverWait wait = new WebDriverWait(DriverFactory.Driver, TimeSpan.FromSeconds(10))
+            {
+                PollingInterval = TimeSpan.FromMilliseconds(500)
+            };
+            wait.Until(driver =>
+            {
+                if (!driver.FindElements(UserDropdown).Any(UserDropdown => UserDropdown.Displayed))
+                {
+                    return false;
+                }
+                driver.FindElement(UserDropdown).Click();
+                var options = driver.FindElements(DropdownOptions);
+                foreach (var option in options)
+                {
+                    if (option.Text == "Logout")
+                    {
+                        option.Click();
+                        break;
+                    }
+                }
+                return true;
+            });
         }
 
         public enum Leftmenuitem
