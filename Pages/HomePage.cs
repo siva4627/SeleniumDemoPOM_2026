@@ -44,10 +44,30 @@ namespace Selenium_POM_2026.Pages
 
         public void NavigateTo(Leftmenuitem menu)
         {
-            DriverFactory.Driver?.FindElement(LeftMenuItems(menu.ToString())).Click();
-            var loctor = MenuHeader(menu.ToString());
-            WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, loctor);
-            WaitHelper.WaitUntilElementVisible(DriverFactory.Driver, footer);
+            switch (menu)
+            {
+                case Leftmenuitem.Admin:
+                    DriverFactory.Driver.FindElement(LeftMenuItems(menu.ToString())).Click();
+                    WaitHelper.WaitTableSpinnerToDisappear(driver: DriverFactory.Driver);
+                    break;
+                case Leftmenuitem.PIM:
+                    DriverFactory.Driver.FindElement(LeftMenuItems(menu.ToString())).Click();
+                    WaitHelper.WaitTableSpinnerToDisappear(driver: DriverFactory.Driver);
+                    break;
+                case Leftmenuitem.Leave:
+                case Leftmenuitem.Time:
+                case Leftmenuitem.Recruitment:
+                case Leftmenuitem.MyInfo:
+                case Leftmenuitem.Performance:
+                case Leftmenuitem.Dashboard:
+                case Leftmenuitem.Directory:
+                case Leftmenuitem.Maintenance:
+                case Leftmenuitem.Claim:
+                case Leftmenuitem.Buzz:
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(menu), menu, null);
+            }
         }
 
         public void LogOut()
