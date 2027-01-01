@@ -51,25 +51,7 @@ pipeline {
                    includeProperties: false,
                    results: [[path: 'allure-results']]
 
-                script {
-                    def jiraBranch = sh(
-                        script: "git log -1 --pretty=%B | grep -oE 'SCRUM-[0-9]+' | head -n 1 || true",
-                        returnStdout: true
-                    ).trim() ?: env.BRANCH_NAME
-
-                    jiraSendBuildInfo(
-                        site: 'sivaeshwar1992.atlassian.net',
-                        branch: jiraBranch
-                    )
-
-                    jiraSendDeploymentInfo(
-                        site: 'sivaeshwar1992.atlassian.net',
-                        environmentId: 'qa-docker-vm',
-                        environmentName: 'QA Docker VM',
-                        environmentType: 'testing',
-                        issueKeys: [jiraBranch]
-                    )
-                }
+            jiraSendBuildInfo(site: 'sivaeshwar1992.atlassian.net')
             }
         failure {
             emailext(
