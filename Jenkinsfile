@@ -50,7 +50,9 @@ pipeline {
             allure commandline: 'allure',
                    includeProperties: false,
                    results: [[path: 'allure-results']]
-        }
+
+            jiraSendBuildInfo(site: 'sivaeshwar1992.atlassian.net')
+            }
         failure {
             emailext(
                 to: 'sivatesting4627@gmail.com',

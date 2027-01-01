@@ -21,6 +21,27 @@ namespace Selenium_POM_2026.Base
             headless = Config.Config.Headless;
         }
 
+        [OneTimeSetUp]
+        public void ClearAllureResults()
+        {
+            string path = Path.Combine(
+                Directory.GetCurrentDirectory(),
+                "../../../allure-results");
+
+            Console.WriteLine($"Path = {path}");
+            Console.WriteLine($"Exists = {Directory.Exists(path)}");
+            if (!Directory.Exists(path))
+            {
+                Directory.CreateDirectory(path);
+                return;
+            }
+
+            foreach (var file in Directory.GetFiles(path))
+            {
+                File.Delete(file);
+            }
+        }
+
         [SetUp]
         public void Setup()
         {

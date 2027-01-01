@@ -61,8 +61,6 @@ namespace Selenium_POM_2026
 
             DriverFactory.Driver.FindElement(EmpNameTextBox).SendKeys(username);
             DriverFactory.Driver.FindElement(SearchButton).Click();
-
-            // Give OrangeHRM a brief moment to start & finish the table loader
             WaitHelper.WaitTableSpinnerToDisappear(DriverFactory.Driver);
 
             var wait = new DefaultWait<IWebDriver>(DriverFactory.Driver)
@@ -269,7 +267,7 @@ namespace Selenium_POM_2026
             }
         }
 
-        public IWebElement NavigateToPIMTabs()                                //This will navigate to EmployeeList tabs
+        public IWebElement NavigateToPIMTabs()
         {
             var element = DriverFactory.Driver.FindElement(MenuItem("Employee List"));
             element.Click();
